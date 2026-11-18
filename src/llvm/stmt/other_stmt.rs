@@ -171,8 +171,6 @@ impl<'ctx> Codegen<'ctx>{
 
 
     pub fn get_var_ptr(&self, input_key : Key) -> PointerValue<'ctx>{
-        dbg!(&self.parser.table.var_keys);
-        dbg!(&self.variables);
         for (i, key) in self.parser.table.var_keys.iter().enumerate(){
             if input_key == *key{
                 return self.variables[i];
