@@ -32,19 +32,19 @@ fn main() -> Result<(), ParserIssue> {
     if parser.lexer.error.has_error{
         parser.output_parser_error();
     }
-    let context = Context::create();
-    let mut llvm = Codegen::init(&context, parser);
-    llvm.compile();
+    //let context = Context::create();
+    //let mut llvm = Codegen::init(&context, parser);
+    //llvm.compile();
 
 
-     let engine = llvm.module.create_jit_execution_engine(OptimizationLevel::None).unwrap();
+     //let engine = llvm.module.create_jit_execution_engine(OptimizationLevel::None).unwrap();
 
-      unsafe {
-          let main_fn: inkwell::execution_engine::JitFunction<unsafe extern "C" fn()> =
-              engine.get_function("main").unwrap();
+      //unsafe {
+      //    let main_fn: inkwell::execution_engine::JitFunction<unsafe extern "C" fn()> =
+      //        engine.get_function("main").unwrap();
 
-          main_fn.call();
-      }
+        //  main_fn.call();
+      //}
 
     Ok(())
 
