@@ -1,21 +1,27 @@
 use crate::lexer::tokenizer::source::token::Token;
-use crate::parser::diagnostic::source::issue::{ParserIssue};
 use crate::parser::tree::ast::{NodeIdx, NONE};
 use crate::parser::center::par::Parser;
-use crate::parser::tree::node::Key;
 
 impl Parser{
     pub fn parse_scope(&mut self) -> NodeIdx{
         let current_scope_len = self.stmt.scope_recorder.len();
-        self.matches_token(&Token::Lbrace);
-         while !matches!(self.peek(), Token::Rbrace){
+        if self.mismatch_tok(&Token::Lbrace){return NONE}
+         'outer : while !matches!(self.peek(), Token::EOF) && !matches!(self.peek(), Token::Rbrace){
              let stmt_idx = self.matches_stmts();
             self.stmt.scope_recorder.push(stmt_idx);
+             if stmt_idx == NONE{
+                 while !matches!(self.peek(), Token::EOF) && !is_stmt(self.peek()){
+                     if is_stmt(self.peek()){
+                         break 'outer;
+                     }
+                     self.eat();
+                 }
+             }
         }
         if self.peek() == &Token::Rbrace{
             self.stmt.scope_recorder.push(NONE);
         }
-       self.unclosed_delimiter();
+        if self.unclosed_delimiter(){return NONE}
         let edge_start  = self.ast.edge_start();
         self.ast.edges.extend(self.stmt.scope_recorder.drain(current_scope_len..));
         let edge_end  = self.ast.edge_end();
@@ -49,6 +55,9 @@ fn is_stmt(peek : &Token) -> bool{
         Token::While|
         Token::Ident|
         Token::Elif|
-        Token::Else
+        Token::Else | 
+        Token::Ret |
+        Token::Brk | 
+        Token::Ctn 
     )
 }

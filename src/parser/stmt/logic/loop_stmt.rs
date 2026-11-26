@@ -1,25 +1,22 @@
 use crate::lexer::tokenizer::source::token::Token;
 use crate::parser::center::par::Parser;
-use crate::parser::diagnostic::source::issue::ParserIssue;
 use crate::parser::tree::ast::{NONE, NodeIdx};
-use crate::parser::tree::node::Key;
 
 impl Parser{
     pub fn parse_for(&mut self) -> NodeIdx{
         self.eat();
-        let loop_ident_idx = self.push_leaf(Token::Ident, self.current as Key);
-        self.matches_token(&Token::Ident);
-
-        self.matches_token(&Token::In);
+        if self.mismatch_tok(&Token::Ident){return NONE}
+        let loop_ident_idx = self.push_leaf(Token::Ident, self.current - 1);
+        if self.mismatch_tok(&Token::In){return NONE}
 
         let start_number_idx =self.parse_expression();
 
-
-        self.matches_token(&Token::Range);
+        if self.mismatch_tok(&Token::Range){return NONE}
 
         let end_number_idx = self.parse_expression();
 
-       self.matches_token(&Token::Vertical);
+        if self.mismatch_tok(&Token::Vertical){return NONE}
+
 
         let step_number_idx = self.parse_expression();
 
@@ -56,7 +53,7 @@ impl Parser{
 
         self.eat();
 
-        self.matches_token(&Token::Scolon);
+        if self.mismatch_tok(&Token::Scolon){return NONE}
 
         self.push_leaf(Token::BrkKw, brk_key)
     }
@@ -66,7 +63,7 @@ impl Parser{
         let ctn_key = self.current as u32;
         self.eat();
 
-        self.matches_token(&Token::Scolon);
+        if self.mismatch_tok(&Token::Scolon){return NONE}
 
         self.push_leaf(Token::CtnKw, ctn_key)
 

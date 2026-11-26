@@ -3,7 +3,7 @@ use crate::lexer::tokenizer::source::interval::Interval;
 use crate::parser::center::par::Parser;
 use crate::parser::tree::ast::NodeIdx;
 use crate::parser::tree::node::Node;
-use crate::semantic::control_flow::data::control_flow::Flow;
+//use crate::semantic::control_flow::data::control_flow::Flow;
 use crate::semantic::symbol::data::function_symbol::FunctionSymbol;
 use crate::semantic::symbol::data::variable_symbol::VariableSymbol;
 
@@ -14,7 +14,7 @@ pub struct Semantic{
     pub intervals : Vec<Interval>,
     pub v_symbol  : VariableSymbol,
     pub f_symbol  : FunctionSymbol,
-    pub flow      : Flow,
+    //pub flow      : Flow,
     pub error     : Error,
 
 }
@@ -28,7 +28,7 @@ impl Semantic{
             nodes     : parser.ast.nodes,
             edges     : parser.ast.edges,
             intervals : parser.intervals, 
-            flow      : Flow::init(alloc_size / 2),
+            //flow      : Flow::init(alloc_size / 2),
             v_symbol  : VariableSymbol::init(),
             f_symbol  : FunctionSymbol::init(),
             error     : parser.error,

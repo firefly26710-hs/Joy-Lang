@@ -9,7 +9,7 @@ impl Parser {
         &mut self,
         correct_token: &Token,
         wrong_tok_key: usize,
-    ) -> ParserIssue {
+    ){
         self.error.has_error = true;
 
         let span_id = if wrong_tok_key >= self.error.span_ids.len() {
@@ -24,8 +24,8 @@ impl Parser {
         } else {
             &self.intervals[wrong_tok_key]
         };
-        let start = interval.start as usize;
-        let end = interval.length as usize;
+
+        let (start, end) = interval.get();
 
         let wrong_string = self.input[start..end].to_string();
         let correct_string = from_tok_to_string(correct_token).to_string();
@@ -39,30 +39,28 @@ impl Parser {
             .par_msg_data
             .push(ParserMsgData::new(issue.clone(), line, start, end, span_id));
 
-        issue
+        
     }
 
-    pub fn error_unexpected_expression(&mut self, wrong_tok_key: usize) -> ParserIssue {
+    pub fn error_unexpected_expression(&mut self, wrong_tok_key: usize){
         self.error.has_error = true;
         let span_id = self.error.span_ids[wrong_tok_key] as usize;
         let line = span_id + 1;
 
         let interval = &self.intervals[wrong_tok_key];
 
-        let start = interval.start as usize;
-        let end = interval.length as usize;
+        let (start, end) = interval.get();
 
         let wrong_string = self.input[start..end].to_string();
         let issue = ParserIssue::UnExpectedExpr { wrong_string };
 
         self.error
             .par_msg_data
-            .push({ ParserMsgData::new(issue.clone(), line, start, end, span_id) });
+            .push(ParserMsgData::new(issue.clone(), line, start, end, span_id) );
 
-        issue
     }
 
-    pub fn error_unclosed_delimiter_token(&mut self, wrong_start_key: Key) -> ParserIssue {
+    pub fn error_unclosed_delimiter_token(&mut self, wrong_start_key: Key){
         self.error.has_error = true;
 
         let span_id = if wrong_start_key as usize == self.error.span_ids.len() {
@@ -78,8 +76,7 @@ impl Parser {
             &self.intervals[wrong_start_key as usize]
         };
 
-        let start = interval.start as usize;
-        let end = interval.length as usize;
+        let (start, end) = interval.get();
 
         let issue = ParserIssue::UnclosedDelimiter;
 
@@ -87,26 +84,23 @@ impl Parser {
             .par_msg_data
             .push(ParserMsgData::new(issue.clone(), line, start, end, span_id));
 
-        issue
     }
 
-    pub fn error_comparison_op_chained(&mut self, op_key: Key) -> ParserIssue {
+    pub fn error_comparison_op_chained(&mut self, op_key: Key){
         self.error.has_error = true;
         let span_id = self.error.span_ids[op_key as usize] as usize;
         let line = span_id + 1;
 
         let interval = &self.intervals[op_key as usize];
 
-        let start = interval.start as usize;
-        let end = interval.length as usize;
+        let (start, end) = interval.get();
 
         let issue = ParserIssue::ComparisonOpChained;
 
         self.error
             .par_msg_data
-            .push({ ParserMsgData::new(issue.clone(), line, start, end, span_id) });
+            .push( ParserMsgData::new(issue.clone(), line, start, end, span_id));
 
-        issue
     }
 }
 
@@ -154,6 +148,7 @@ fn from_tok_to_string(tok: &Token) -> &str {
         Token::Vertical => "|",
         Token::Ident => "an identifier",
         Token::Type => "a Type",
+        Token::Range=> "..",
         _ => panic!("Expected Token : {:?}", tok),
     }
 }

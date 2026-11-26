@@ -52,11 +52,14 @@ fn main() {
 fn diag_test() {
     let input = "
     fn main() = void{
-        var x = 5;
-        var x = 6;
+        var x = ;
+        var x = ;
         if x == 5{
             return;
         }   
+    }
+
+    fn add() = void{
     }
     "
     .to_string();

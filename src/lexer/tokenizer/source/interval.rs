@@ -18,7 +18,7 @@ impl Interval {
     
     #[inline(always)]
     pub fn get(&self) -> (usize, usize){
-        (self.start as usize, self.length as usize)
+        (self.start as usize, (self.start + self.length as u32) as usize)
         
     }
 }

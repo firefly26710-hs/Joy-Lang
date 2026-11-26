@@ -1,7 +1,5 @@
-use crate::parser::tree::ast::{NONE, NodeIdx};
-use crate::parser::tree::node::Key;
+use crate::parser::tree::ast::{NONE};
 use crate::semantic::center::sema::Semantic;
-use crate::semantic::diagnostic::data::type_issue::TypeIssue;
 use crate::semantic::scope::data::scope_kind::ScopeKind;
 use crate::semantic::symbol::data::ty::Type;
 use crate::semantic::type_check::data::type_state::TypeState;

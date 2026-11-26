@@ -43,16 +43,16 @@ impl Parser{
             Token::Lparen => {
                 self.eat();
                 let expr_idx = self.expr(0.0);
-                self.matches_token(&Token::Rparen);
+                if self.mismatch_tok(&Token::Rparen){return NONE}
                 self.stmt.comparison_op_counter = 0;
                 expr_idx
             }
             Token::LogicNot => {
                 let key = self.current as Key;
                 self.eat();
-                self.matches_token(&Token::Lparen);
+                if self.mismatch_tok(&Token::Lparen){return NONE}
                 let expr_idx = self.expr(0.0);
-                self.matches_token(&Token::Rparen);
+                if self.mismatch_tok(&Token::Rparen){return NONE}
                 self.stmt.comparison_op_counter = 0;
                 let start = self.ast.edge_start();
                 self.ast.edges.push(NONE);
@@ -69,7 +69,10 @@ impl Parser{
                     self.push_leaf(Token::Ident, ident_key)
                 }
             }
-            _ => todo!()
+            _ => {
+                self.error_unexpected_expression(self.current as usize);
+                return NONE;
+            }
         };
 
 

@@ -1,4 +1,3 @@
-use std::fmt::format;
 use std::process::exit;
 use colored::Colorize;
 use crate::parser::center::par::Parser;
@@ -29,7 +28,6 @@ impl Parser{
             let length = sentence.len();
             sentence = &sentence[..length - 1];
         }
-
         let rlt_start = wrong_tok_start - span_start;
         let rlt_end = wrong_tok_end - span_start;
 

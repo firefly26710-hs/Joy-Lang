@@ -12,7 +12,7 @@ pub struct Parser{
     pub intervals : Vec<Interval>,
     pub tokens : Vec<Token>,
     pub stmt  : Stmt,
-    pub current : usize,
+    pub current : Key,
     pub curr_func_key : Key,
     pub error: Error
 
@@ -34,7 +34,7 @@ impl Parser{
     }
 
     pub fn build_tree(&mut self){
-        while self.tokens[self.current] != Token::EOF{
+        while self.tokens[self.current as usize] != Token::EOF{
             let func_idx = self.parse_function();
             self.stmt.programs.push(func_idx)
         }

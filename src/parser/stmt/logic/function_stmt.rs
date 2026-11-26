@@ -10,23 +10,26 @@ use crate::parser::stmt::logic::expr::is_expr_val;
 impl Parser{
     pub fn parse_function(&mut self) -> NodeIdx{
 
-        self.matches_token(&Token::Fn);
-        let func_name_node_idx = self.push_leaf(Token::Ident, self.current as Key);
+        if self.mismatch_tok(&Token::Fn){return NONE;}
+        let func_name_node_idx = self.push_leaf(Token::Ident, self.current - 1);
         self.curr_func_key = self.current as Key;
         self.stmt.func_recorder.push(func_name_node_idx);
-        self.matches_token(&Token::Ident);
+        if self.mismatch_tok(&Token::Ident){return NONE}
 
-        self.matches_token(&Token::Lparen);
+        if self.mismatch_tok(&Token::Lparen){return NONE}
 
         let has_declared_arg = self.peek() == &Token::Ident;
 
         if has_declared_arg{
             loop{
-                let arg_idx =self.push_leaf(Token::Ident, self.current as Key);
-                self.matches_token(&Token::Ident);
-                self.matches_token(&Token::Colon);
-                let type_idx = self.push_leaf(Token::Type, self.current as Key);
-                self.matches_token(&Token::Type);
+                if self.mismatch_tok(&Token::Ident){return NONE}
+                let arg_idx =self.push_leaf(Token::Ident, self.current - 1);
+
+                if self.mismatch_tok(&Token::Colon){return NONE}
+
+                if self.mismatch_tok(&Token::Type){return NONE}
+                let type_idx = self.push_leaf(Token::Type, self.current - 1);
+
                 self.stmt.func_recorder.push(arg_idx);
                 self.stmt.func_recorder.push(type_idx);
 
@@ -38,13 +41,12 @@ impl Parser{
             }
         }
 
+        if self.mismatch_tok(&Token::Rparen){return NONE}
+        if self.mismatch_tok(&Token::Eq){return NONE}
 
-        self.matches_token(&Token::Rparen);
-        self.matches_token(&Token::Eq);
-        
-        let ret_type_idx = self.push_leaf(Token::Type, self.current as Key);
+        if self.mismatch_tok(&Token::Type){return NONE}
+        let ret_type_idx = self.push_leaf(Token::Type, self.current - 1);
         self.stmt.func_recorder.push(ret_type_idx);
-        self.matches_token(&Token::Type);
 
 
 
@@ -69,7 +71,8 @@ impl Parser{
         }else{
             None
         };
-        self.matches_token(&Token::Scolon);
+        if self.mismatch_tok(&Token::Scolon){return NONE}
+
 
         let start = self.ast.edge_start();
 
@@ -87,9 +90,7 @@ impl Parser{
 
     pub fn parse_func_call(&mut self) -> NodeIdx{
         let expr_func_idx = self.expr_func_call();
-
-       self.matches_token(&Token::Scolon);
-
+        if self.mismatch_tok(&Token::Colon){return NONE}
         expr_func_idx
     }
 
@@ -102,7 +103,8 @@ impl Parser{
         };
 
         self.stmt.func_call_recorder.push(func_name_idx);
-        self.matches_token(&Token::Lparen);
+        if self.mismatch_tok(&Token::Lparen){return NONE}
+
 
 
         let has_param = self.peek() != &Token::Rparen;
@@ -119,7 +121,7 @@ impl Parser{
                 };
             }
         }
-        self.matches_token(&Token::Rparen);
+        if self.mismatch_tok(&Token::Rparen){return NONE}
 
         let start = self.ast.edge_start();
         self.ast.edges.extend(self.stmt.func_call_recorder.drain(..));
@@ -132,15 +134,18 @@ impl Parser{
     pub fn parse_print(&mut self) -> NodeIdx{
         self.eat();
 
-       self.matches_token(&Token::Lparen);
-        let type_idx = self.push_leaf(Token::Type, self.current as Key);
-        self.matches_token(&Token::Type);
+        if self.mismatch_tok(&Token::Lparen){return NONE}
 
-        self.matches_token(&Token::Comma);
+        if self.mismatch_tok(&Token::Type){return NONE}
+        let type_idx = self.push_leaf(Token::Type, self.current - 1);
+
+
+        if self.mismatch_tok(&Token::Comma){return NONE}
         let expr_idx = self.parse_expression();
-        
-        self.matches_token(&Token::Rparen);
-        self.matches_token(&Token::Scolon);
+
+        if self.mismatch_tok(&Token::Rparen){return NONE}
+        if self.mismatch_tok(&Token::Scolon){return NONE}
+
 
         let edges_start = self.ast.edge_start();
         self.ast.edges.push(type_idx);
