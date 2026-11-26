@@ -3,6 +3,8 @@ use crate::semantic::symbol::data::source_kind::SourceKind;
 
 impl Semantic {
     pub fn analyze_function(&mut self, func_idx: usize) {
+        
+        
         let node = &self.nodes[func_idx];
         let (start, end) = node.usize_get();
         let edges = &self.edges[start..=end];

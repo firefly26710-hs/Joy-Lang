@@ -15,21 +15,21 @@ pub struct Semantic{
     pub f_symbol  : FunctionSymbol,
     pub error     : Error,
 
+    pub loop_count   : u8,
 }
 
 impl Semantic{
     pub fn init(parser : Parser) -> Self{
-        let alloc_size = parser.ast.nodes.len();
-        
+
         Self{
             input     : parser.input,
             nodes     : parser.ast.nodes,
             edges     : parser.ast.edges,
             intervals : parser.intervals, 
-            //flow      : Flow::init(alloc_size / 2),
             v_symbol  : VariableSymbol::init(),
             f_symbol  : FunctionSymbol::init(),
             error     : parser.error,
+            loop_count: 0,
         }
         
     }

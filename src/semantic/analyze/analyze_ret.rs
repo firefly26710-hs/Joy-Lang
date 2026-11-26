@@ -3,7 +3,7 @@ use crate::semantic::center::sema::Semantic;
 use crate::semantic::symbol::data::ty::Type;
 
 impl Semantic{
-    pub fn analyze_return(&mut self, ret_idx : usize, depth : u8){
+    pub fn analyze_ret(&mut self, ret_idx : usize, depth : u8){
         let node = &self.nodes[ret_idx];
         let(start, end) = node.usize_get();
         let edge = &self.edges[start..=end];

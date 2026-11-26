@@ -1,4 +1,3 @@
-use std::os::unix::raw::uid_t;
 use crate::lexer::tokenizer::source::token::Token;
 use crate::parser::tree::data::ast::NodeIdx;
 use crate::semantic::center::sema::Semantic;
@@ -12,16 +11,16 @@ impl Semantic{
             let node_idx = self.edges[start..=end][i] as usize;
             let kw_tok = &self.nodes[node_idx].token;
             match kw_tok{
-                Token::VarKw   => todo!(),
+                Token::VarKw   => self.analyze_var(node_idx, depth),
                 Token::IfKw    => todo!(),
                 Token::ForKw   => todo!(),
                 Token::WhileKw => todo!(),
                 Token::BrkKw   => todo!(),
                 Token::CtnKw   => todo!(),
-                Token::UpdateKw=> todo!(),
-                Token::PrintKw => todo!(),
-                Token::CallKw  => todo!(),
-                Token::RetKw   => todo!(),
+                Token::UpdateKw=> self.analyze_update(node_idx, depth),
+                Token::PrintKw => self.analyze_print(node_idx, depth),
+                Token::CallKw  => self.analyze_call(node_idx, depth),
+                Token::RetKw   => self.analyze_ret(node_idx, depth),
                 _ => unreachable!()
             }
         }
