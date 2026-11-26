@@ -32,7 +32,7 @@ fn main() {
     parser.build_tree();
 
     let mut semantic = Semantic::init(parser);
-    semantic.analyze()
+    semantic.analyze_tree();
     // let context = Context::create();
     //let mut llvm = Codegen::init(&context, parser);
     // llvm.compile();
@@ -52,8 +52,8 @@ fn main() {
 fn diag_test() {
     let input = "
     fn main() = void{
-        var x = ;
-        var x = ;
+        var x = 1 + 1;
+        var x = 1 + 1;
         if x == 5{
             return;
         }   
@@ -69,10 +69,10 @@ fn diag_test() {
     // lexer.print_output();
     let mut parser = Parser::init(lexer);
     parser.build_tree();
-    parser.print_node();
+   // parser.print_node();
 
-    //let mut semantic = Semantic::init(parser);
-    //semantic.analyze();
+    let mut semantic = Semantic::init(parser);
+    semantic.analyze_tree();
     //semantic.print_control_flow();
     //semantic.print_variable_symbol();
     //  let context = Context::create();

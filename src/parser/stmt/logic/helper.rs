@@ -1,9 +1,7 @@
-use crate::parser::diagnostic::source::issue::{ParserIssue};
 use crate::lexer::tokenizer::source::token::Token;
 use crate::parser::center::par::Parser;
-use crate::parser::tree::node::Key;
-impl Parser{
-    pub fn mismatch_tok(&mut self, expected_tok : &Token) -> bool{
+impl Parser {
+    pub fn mismatch_tok(&mut self, expected_tok: &Token) -> bool {
         let curr_tok = self.peek();
         let cur_key = self.current as usize;
 

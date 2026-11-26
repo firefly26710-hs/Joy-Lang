@@ -1,7 +1,7 @@
-use crate::semantic::type_check::data::type_state::TypeState;
-use crate::parser::tree::node::Key;
-use crate::semantic::symbol::data::ty::Type;
+use crate::parser::tree::data::node::Key;
 use crate::semantic::center::sema::Semantic;
+use crate::semantic::symbol::data::ty::Type;
+use crate::semantic::type_check::data::type_state::TypeState;
 
 impl Semantic{
 
@@ -16,7 +16,7 @@ impl Semantic{
     fn parse_neg_type(&mut self, key : Key) -> Type{
         let interval = &self.intervals[key as usize];
         let start = interval.start as usize;
-        let end = interval.length as usize;
+        let end = interval.end as usize;
         let int_val: u128 = match self.input[start..end].parse() {
             Ok(val) => val,
             Err(val) => {
@@ -36,7 +36,7 @@ impl Semantic{
     fn parse_pos_type(&mut self, key : Key) -> Type{
         let interval = &self.intervals[key as usize];
         let start = interval.start as usize;
-        let end = interval.length as usize;
+        let end = interval.end as usize;
         let int_val: u128 = match self.input[start..end].parse() {
             Ok(val) => val,
             Err(val) => {
@@ -58,7 +58,7 @@ impl Semantic{
     pub fn parse_flt_type(&mut self, key: Key) -> Type{
         let interval = &self.intervals[key as usize];
         let start = interval.start as usize;
-        let end = interval.length as usize;
+        let end = interval.end as usize;
         let flt_val: f64 = match self.input[start..end].parse() {
             Ok(val) => val,
             _ => panic!("Parse Float Error")

@@ -1,12 +1,10 @@
 use crate::semantic::center::sema::Semantic;
-use crate::semantic::scope::data::scope_kind::ScopeKind;
+use crate::semantic::symbol::data::source_kind::SourceKind;
 
 impl Semantic {
-    pub fn analyze_function(&mut self, func_idx: usize, depth: u8) {
+    pub fn analyze_function(&mut self, func_idx: usize) {
         let node = &self.nodes[func_idx];
-        let span = &node.edge_span;
-        let start = span.start as usize;
-        let end = span.length as usize;
+        let (start, end) = node.usize_get();
         let edges = &self.edges[start..=end];
         let has_param = edges.len() > 3;
         let len = edges.len();
@@ -31,19 +29,19 @@ impl Semantic {
                 self.symbol_insert_variable(
                     param_key,
                     param_type,
-                    ScopeKind::Fn,
+                    SourceKind::Fn,
                     name_key,
-                    depth + 1,
+                    1
                 )
             }
         }
+
+        self.analyze_scope(self.edges[start..=end][len - 1], 1);
     }
 
     pub fn analyze_call(&mut self, call_idx: usize, depth: u8) {
         let node = &self.nodes[call_idx];
-        let span = &node.edge_span;
-        let start = span.start as usize;
-        let end = span.length as usize;
+        let(start, end) = node.usize_get();
         let edge = &self.edges[start..=end];
         let len = edge.len();
         
@@ -64,9 +62,7 @@ impl Semantic {
 
     pub fn analyze_print(&mut self, print_idx : usize, depth : u8){
         let node = &self.nodes[print_idx];
-        let span = &node.edge_span;
-        let start = span.start as usize;
-        let end = span.length as usize;
+        let(start, end) = node.usize_get();
         let edge = &self.edges[start..=end];
 
         let type_key = self.nodes[edge[0] as usize].key;

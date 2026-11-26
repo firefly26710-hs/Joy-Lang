@@ -1,33 +1,25 @@
-use crate::lexer::tokenizer::source::interval::{Interval, NO_E, NO_S};
-use crate::parser::tree::ast::{NONE, NodeIdx};
-use crate::parser::tree::node::Key;
+use crate::lexer::tokenizer::source::interval::Interval;
+use crate::parser::tree::data::ast::{NONE, NodeIdx};
+use crate::parser::tree::data::node::Key;
 use crate::semantic::center::sema::Semantic;
 use crate::semantic::diagnostic::logic::error_handling::type_issue_handling::from_type_to_string;
-use crate::semantic::scope::data::scope_data::ScopeData;
-use crate::semantic::scope::data::scope_kind::{ScopeKind, from_scope_kind_to_string};
+use crate::semantic::symbol::data::source_kind::{SourceKind, from_scope_kind_to_string};
 use crate::semantic::symbol::data::ty::Type;
+use crate::semantic::symbol::data::var_info::VarInfo;
 use crate::semantic::type_check::data::type_state::TypeState;
 
 impl Semantic {
     pub fn assign_function(&mut self, func_idx: NodeIdx) {
         let node = &self.nodes[func_idx as usize];
-        let span = &node.edge_span;
-        let start = span.start as usize;
-        let end = span.length as usize;
+        let (start, end) = node.usize_get();
         let name_node = self.edges[start..=end][0];
         let name_key = self.nodes[name_node as usize].key;
         if !self.f_symbol.func_keys.is_empty() {
             let len = self.f_symbol.func_keys.len();
             for i in 0..len {
                 let cur_func_key = self.f_symbol.func_keys[i] as usize;
-                let name_interval = &self.intervals[name_key as usize];
-                let cur_name_interval = &self.intervals[cur_func_key];
-
-                let name_start = name_interval.start as usize;
-                let name_end = name_interval.length as usize;
-
-                let cur_name_start = cur_name_interval.start as usize;
-                let cur_name_end = cur_name_interval.length as usize;
+                let (name_start, name_end) = self.intervals[name_key as usize].get();
+                let (cur_name_start, cur_name_end) = self.intervals[cur_func_key].get();
 
                 let name_str = &self.input[name_start..name_end];
                 let cur_name_str = &self.input[cur_name_start..cur_name_end];
@@ -57,7 +49,7 @@ impl Semantic {
 
         let name_interval = &self.intervals[name_key as usize];
         let name_start = name_interval.start as usize;
-        let name_end = name_interval.length as usize;
+        let name_end = name_interval.end as usize;
 
         let len = self.v_symbol.var_types.len();
 
@@ -65,15 +57,15 @@ impl Semantic {
         for i in 0..len {
 
             let scope_kind = &self.v_symbol.var_scopes[i].kind;
-            if !matches!(scope_kind, ScopeKind::Fn)
-                || matches!(scope_kind, ScopeKind::Local | ScopeKind::Global)
+            if !matches!(scope_kind, SourceKind::Fn)
+                || matches!(scope_kind, SourceKind::Local | SourceKind::Global)
             {
                 continue;
             }
 
             let cur_func_interval = &self.v_symbol.scope_name_intervals[i];
             let start = cur_func_interval.start as usize;
-            let end = cur_func_interval.length as usize;
+            let end = cur_func_interval.end as usize;
 
             let bytes = self.input[name_start..name_end].as_bytes();
             let cur_bytes = &self.v_symbol.name_buf[start..=end];
@@ -89,7 +81,7 @@ impl Semantic {
         let mut param_count = 0;
         for i in param_start..len {
             let scope_kind = &self.v_symbol.var_scopes[i].kind;
-            if !matches!(scope_kind, ScopeKind::Fn) {
+            if !matches!(scope_kind, SourceKind::Fn) {
                 break;
             }
 
@@ -155,7 +147,7 @@ impl Semantic {
         &mut self,
         var_key: Key,
         var_ty: Type,
-        scope_kind: ScopeKind,
+        scope_kind: SourceKind,
         scope_name_key: Key,
         cur_depth: u8,
     ) {
@@ -163,28 +155,27 @@ impl Semantic {
         self.v_symbol.var_types.push(var_ty);
         self.v_symbol
             .var_scopes
-            .push(ScopeData::new(scope_kind, cur_depth));
+            .push(VarInfo::new(scope_kind, cur_depth));
 
         let name_interval = if scope_name_key != NONE {
             let interval = &self.intervals[scope_name_key as usize];
             let start = interval.start as usize;
-            let end = interval.length as usize;
+            let end = interval.end as usize;
             let bytes = self.input[start..end].as_bytes();
             let byte_start = self.v_symbol.name_buf.len();
             self.v_symbol.name_buf.extend_from_slice(bytes);
             let byte_end = self.v_symbol.name_buf.len() - 1;
-            Interval::new(byte_start as u32, (byte_end - byte_start) as u16)
+            Interval::new(byte_start as u32, byte_end as u32)
         } else {
-            Interval::new(NO_S,NO_E )
+            Interval::new(NONE, NONE)
         };
 
         self.v_symbol.scope_name_intervals.push(name_interval);
     }
 
     pub fn type_mapping(&self, key: Key) -> Type {
-        let interval = &self.intervals[key as usize];
-        let start = interval.start as usize;
-        let end = interval.length as usize;
+
+        let (start, end) = self.intervals[key as usize].get();
         let str = &self.input[start..end];
         match str {
             "i8" => Type::i8,
@@ -206,8 +197,8 @@ impl Semantic {
         for (i, _) in self.v_symbol.var_keys.iter().enumerate() {
             let scope_name_interval = &self.v_symbol.scope_name_intervals[i];
             let name_start = scope_name_interval.start;
-            let name_end = scope_name_interval.length;
-            let scope_name = if name_start == NO_S && name_end == NO_E {
+            let name_end = scope_name_interval.end;
+            let scope_name = if name_start == NONE && name_end == NONE {
                 "No Name"
             } else {
                 let bytes = &self.v_symbol.name_buf[name_start as usize..=name_end as usize];
@@ -216,7 +207,7 @@ impl Semantic {
 
             let var_name_interval = &self.intervals[self.v_symbol.var_keys[i] as usize];
             let name_start = var_name_interval.start as usize;
-            let name_end = var_name_interval.length as usize;
+            let name_end = var_name_interval.end as usize;
             let var_name = &self.input[name_start..name_end];
             let var_type = from_type_to_string(&self.v_symbol.var_types[i]);
             let scope_data = &self.v_symbol.var_scopes[i];

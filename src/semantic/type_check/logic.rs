@@ -1,6 +1,5 @@
-use crate::lexer::tokenizer::source::interval::{NO_E, NO_S};
 use crate::lexer::tokenizer::source::token::Token;
-use crate::parser::tree::ast::{NONE, NodeIdx};
+use crate::parser::tree::data::ast::{NONE, NodeIdx};
 use crate::semantic::center::sema::Semantic;
 use crate::semantic::symbol::data::ty::Type;
 use crate::semantic::type_check::data::type_state::TypeState;
@@ -97,12 +96,10 @@ impl Semantic {
         let node = &self.nodes[expr_idx as usize];
         let tok = &node.token;
         let key = node.key;
-        let edge_span = &node.edge_span;
-        let left_span = edge_span.start;
-        let right_span = edge_span.length;
-        
+        let(left_span, right_span) = node.u32_get();
+
         match(left_span, right_span){
-            (NO_S, NO_E) => match tok{
+            (NONE, NONE) => match tok{
                 Token::Int                  => TypeState::Integer(key, false),
                 Token::Float                => TypeState::Float(key),
                 Token::True | Token::False  => TypeState::Bool(key),

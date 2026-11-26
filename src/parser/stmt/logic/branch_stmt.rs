@@ -1,11 +1,9 @@
 use crate::lexer::tokenizer::source::token::Token;
 use crate::parser::center::par::Parser;
-use crate::parser::diagnostic::source::issue::ParserIssue;
-use crate::parser::tree::ast::{NONE, NodeIdx};
+use crate::parser::tree::data::ast::{NONE, NodeIdx};
 
 impl Parser {
-    pub fn parse_if(&mut self) -> NodeIdx{
-        
+    pub fn parse_if(&mut self) -> NodeIdx {
         let b_recorder_start = self.stmt.branch_recorder.len();
         self.record_branch_idx(b_recorder_start);
 

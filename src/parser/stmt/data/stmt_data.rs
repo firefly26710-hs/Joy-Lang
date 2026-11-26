@@ -1,7 +1,6 @@
-use crate::parser::tree::ast::{NodeIdx};
-use crate::parser::tree::node::Key;
+use crate::parser::tree::data::ast::NodeIdx;
 
-const RECORDER_SIZE : usize = 256;
+const RECORDER_SIZE: usize = 256;
 
 pub struct Stmt{
     pub programs           : Vec<NodeIdx>,

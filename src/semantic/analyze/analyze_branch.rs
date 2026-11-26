@@ -3,10 +3,8 @@ use crate::{semantic::center::sema::Semantic, semantic::symbol::data::ty::Type};
 impl Semantic {
     pub fn analyze_if(&mut self, kw_idx: usize, depth: u8) {
         let node = &self.nodes[kw_idx];
-        let span = &node.edge_span;
+        let (start, end) = node.usize_get();
 
-        let start = span.start as usize;
-        let end = span.length as usize;
 
         let len = self.edges[start..end].len();
         for i in 0..(len / 2) {

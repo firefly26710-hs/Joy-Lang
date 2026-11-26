@@ -1,4 +1,4 @@
-use crate::parser::tree::node::Key;
+use crate::parser::tree::data::node::Key;
 use crate::semantic::symbol::data::ty::Type;
 
 #[derive(Debug, Clone, PartialEq)]

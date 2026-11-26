@@ -1,9 +1,8 @@
 use crate::lexer::diagnostic::source::data::Error;
 use crate::lexer::tokenizer::source::interval::Interval;
 use crate::parser::center::par::Parser;
-use crate::parser::tree::ast::NodeIdx;
-use crate::parser::tree::node::Node;
-//use crate::semantic::control_flow::data::control_flow::Flow;
+use crate::parser::tree::data::ast::NodeIdx;
+use crate::parser::tree::data::node::Node;
 use crate::semantic::symbol::data::function_symbol::FunctionSymbol;
 use crate::semantic::symbol::data::variable_symbol::VariableSymbol;
 
@@ -14,7 +13,6 @@ pub struct Semantic{
     pub intervals : Vec<Interval>,
     pub v_symbol  : VariableSymbol,
     pub f_symbol  : FunctionSymbol,
-    //pub flow      : Flow,
     pub error     : Error,
 
 }

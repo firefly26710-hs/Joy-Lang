@@ -8,9 +8,7 @@ impl Lexer{
         self.tokenizer.tokens.push(token);
         self.error.span_ids.push(self.error.span_id);
         self.tokenizer.intervals.push(
-            Interval::new(
-                self.tokenizer.start,
-                (self.tokenizer.current - self.tokenizer.start) as u16)
+            Interval::new(self.tokenizer.start, self.tokenizer.current)
         );
     }
     

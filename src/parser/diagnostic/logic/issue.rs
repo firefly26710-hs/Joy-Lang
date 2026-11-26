@@ -2,7 +2,7 @@ use crate::lexer::tokenizer::source::token::Token;
 use crate::parser::center::par::Parser;
 use crate::parser::diagnostic::source::issue::ParserIssue;
 use crate::parser::diagnostic::source::msg_data::ParserMsgData;
-use crate::parser::tree::node::Key;
+use crate::parser::tree::data::node::Key;
 
 impl Parser {
     pub fn error_unexpected_token(

@@ -1,5 +1,5 @@
-use crate::parser::tree::ast::NodeIdx;
-use crate::parser::tree::node::Key;
+use crate::parser::tree::data::ast::NodeIdx;
+use crate::parser::tree::data::node::Key;
 use crate::semantic::center::sema::Semantic;
 use crate::semantic::diagnostic::data::type_issue::TypeIssue;
 use crate::semantic::diagnostic::data::type_msg_data::TypeMsgData;
@@ -22,7 +22,7 @@ impl Semantic{
         let start = start_interval.start as usize;
 
         let end_interval = &self.intervals[end_tok_key];
-        let end = end_interval.length as usize;
+        let end = (end_interval.start  + end_interval.end as u32) as usize;
 
         let op_string = self.from_op_to_string(op_key);
         let left_literal_type = from_type_state_to_string(&l_node_type);
@@ -57,11 +57,11 @@ impl Semantic{
 
         let interval = &self.intervals[error_literal_key as usize];
         let start = interval.start as usize;
-        let end = interval.length as usize;
+        let end = interval.end as usize;
 
         let interval = &self.intervals[op_key as usize];
         let op_start = interval.start as usize;
-        let op_end = interval.length as usize;
+        let op_end = interval.end as usize;
         let op_string = self.input[op_start..op_end].to_string();
         let correct_literal_type = from_type_state_to_string(&corr_literal_type);
         let error_literal_type = from_type_state_to_string(&error_literal_type);
@@ -92,9 +92,7 @@ impl Semantic{
         let span_id = self.error.span_ids[op_key as usize] as usize;
         let line = span_id + 1;
 
-        let interval = &self.intervals[op_key as usize];
-        let start = interval.start as usize;
-        let end = interval.length as usize;
+        let (start, end) = self.intervals[op_key as usize].get();
 
         let left_literal_type = from_type_state_to_string(l_node_type).to_string();
         let right_literal_type =  from_type_state_to_string(r_node_type).to_string();
@@ -130,7 +128,8 @@ impl Semantic{
         let start = start_interval.start as usize;
 
         let end_interval = &self.intervals[end_tok_key];
-        let end = end_interval.length as usize;
+        let end = (end_interval.start  + end_interval.end as u32) as usize;
+
 
 
         let expected_type_string = from_type_to_string(&expected_type).to_string();
@@ -160,9 +159,8 @@ impl Semantic{
         let span_id = self.error.span_ids[error_literal_key as usize] as usize;
         let line = span_id + 1;
 
-        let interval = &self.intervals[error_literal_key as usize];
-        let start = interval.start as usize;
-        let end = interval.length as usize;
+        let (start, end) = self.intervals[error_literal_key as usize].get();
+
 
         let expected_type = from_type_state_to_string(correct_literal_type);
         let actual_type = from_type_state_to_string(error_literal_type);
@@ -198,7 +196,8 @@ impl Semantic{
         let start = start_interval.start as usize;
 
         let end_interval = &self.intervals[end_tok_key];
-        let end = end_interval.length as usize;
+        let end = (end_interval.start  + end_interval.end as u32) as usize;
+
 
         let expected_type = from_type_to_string(declared_type).to_string();
         let actual_type =  from_type_to_string(expr_type).to_string();
@@ -234,11 +233,11 @@ impl Semantic{
         let start = start_interval.start as usize;
 
         let end_interval = &self.intervals[end_tok_key];
-        let end = end_interval.length as usize;
+        let end = (end_interval.start  + end_interval.end as u32) as usize;
 
         let interval = &self.intervals[op_key as usize];
         let op_start = interval.start as usize;
-        let op_end = interval.length as usize;
+        let op_end = interval.end as usize;
         
         let unary_op = self.input[op_start..op_end].to_string();
         let right_type = from_type_state_to_string(&error_expr_type);

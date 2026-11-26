@@ -1,4 +1,4 @@
-use crate::parser::tree::node::Node;
+use crate::parser::tree::data::node::Node;
 pub const NONE : u32 = u32::MAX;
 pub const MAX_SIZE : usize = 1024;
 

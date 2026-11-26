@@ -1,7 +1,7 @@
 use crate::lexer::tokenizer::source::token::Token;
 use crate::parser::center::par::Parser;
-use crate::parser::tree::ast::{NodeIdx, NONE};
-use crate::parser::tree::node::Key;
+use crate::parser::tree::data::ast::{NONE, NodeIdx};
+use crate::parser::tree::data::node::Key;
 
 impl Parser{
     pub fn parse_expression(&mut self) ->NodeIdx{

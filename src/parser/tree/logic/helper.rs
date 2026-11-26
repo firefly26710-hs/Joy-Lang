@@ -1,20 +1,18 @@
-use crate::lexer::tokenizer::source::interval::{Interval, NO_E, NO_S};
 use crate::lexer::tokenizer::source::token::Token;
-use crate::parser::diagnostic::source::issue::ParserIssue;
-use crate::parser::tree::ast::{NodeIdx, NONE};
-use crate::parser::tree::node::{Key, Node};
 use crate::parser::center::par::Parser;
+use crate::parser::tree::data::ast::{NONE, NodeIdx};
+use crate::parser::tree::data::node::{Key, Node};
 
-impl Parser{
+impl Parser {
     pub fn push_node(
         &mut self,
-        tok : Token,
-        key : Key,
+        tok  : Token,
+        key  : Key,
         start: u32,
-        end: u16
+        len  : u16
     ) -> NodeIdx{
         self.ast.nodes.push(
-            Node::new(tok, key, Interval::new(start, end))
+            Node::new(tok, key, start, len)
         );
 
         (self.ast.nodes.len() - 1) as NodeIdx
@@ -25,7 +23,7 @@ impl Parser{
         tok : Token,
         key : Key
     ) ->NodeIdx{
-        self.push_node(tok, key, NO_S, NO_E)
+        self.push_node(tok, key, NONE, u16::MAX)
     }
 
     pub fn print_node(&mut self){
@@ -33,11 +31,9 @@ impl Parser{
             println!("Number : {i}");
             println!("Node : {:?}", node);
 
-            let idxs = &node.edge_span;
-            let l_idx = idxs.start;
-            let r_idx = idxs.length;
+            let(l_idx, r_idx)  = node.u32_get();
 
-            if l_idx != NO_S && r_idx != NO_E {
+            if l_idx != NONE && r_idx != NONE {
                 println!("Edge : {:?}", &self.ast.edges[l_idx as usize..=(l_idx + r_idx as u32) as usize]);
             }
 
@@ -45,7 +41,7 @@ impl Parser{
             if key == NONE{continue}
             let interval = &self.intervals[key as usize];
             let start = interval.start as usize;
-            let end   = interval.length as usize;
+            let end   = interval.end as usize;
             println!("String : {:?}\n", &self.input[start..start+end]);
         }
     }

@@ -1,6 +1,6 @@
 use crate::lexer::tokenizer::source::token::Token;
-use crate::parser::tree::ast::{NodeIdx, NONE};
 use crate::parser::center::par::Parser;
+use crate::parser::tree::data::ast::{NONE, NodeIdx};
 
 impl Parser{
     pub fn parse_scope(&mut self) -> NodeIdx{

@@ -3,8 +3,8 @@ use crate::lexer::diagnostic::source::data::Error;
 use crate::lexer::tokenizer::source::interval::Interval;
 use crate::lexer::tokenizer::source::token::Token;
 use crate::parser::stmt::data::stmt_data::Stmt;
-use crate::parser::tree::ast::{AST, NONE};
-use crate::parser::tree::node::Key;
+use crate::parser::tree::data::ast::{AST, NONE};
+use crate::parser::tree::data::node::Key;
 
 pub struct Parser{
     pub input : String,
@@ -42,9 +42,7 @@ impl Parser{
         let start = self.ast.edge_start();
         self.ast.edges.extend(self.stmt.programs.drain(..));
         let end = self.ast.edge_end();
-        if self.error.has_error {
-            self.output_parser_error();
-        }
+
        
         self.push_node(Token::Program, NONE, start, (end - start) as u16);
 

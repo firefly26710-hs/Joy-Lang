@@ -1,13 +1,13 @@
 use crate::lexer::tokenizer::source::interval::Interval;
+use crate::parser::tree::data::node::Key;
 use crate::semantic::symbol::data::ty::Type;
-use crate::parser::tree::node::Key;
-use crate::semantic::scope::data::scope_data::ScopeData;
+use crate::semantic::symbol::data::var_info::VarInfo;
 
 const VAR_PART_ALLOC_SIZE: usize = 128;
 pub struct VariableSymbol {
     pub var_keys                 : Vec<Key>,
     pub var_types                : Vec<Type>,
-    pub var_scopes               : Vec<ScopeData>,
+    pub var_scopes               : Vec<VarInfo>,
     pub scope_name_intervals     : Vec<Interval>,
     pub name_buf                 : Vec<u8>
 }

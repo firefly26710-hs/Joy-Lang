@@ -1,20 +1,19 @@
 use crate::lexer::tokenizer::source::token::Token;
-use crate::parser::tree::ast::NONE;
-use crate::parser::tree::ast::NodeIdx;
-use crate::parser::tree::node::Key;
+use crate::parser::tree::data::ast::NONE;
+use crate::parser::tree::data::ast::NodeIdx;
+use crate::parser::tree::data::node::Key;
 
 use crate::parser::center::par::Parser;
-use crate::parser::diagnostic::source::issue::ParserIssue;
 use crate::parser::stmt::logic::expr::is_expr_val;
 
-impl Parser{
+impl Parser {
     pub fn parse_function(&mut self) -> NodeIdx{
 
         if self.mismatch_tok(&Token::Fn){return NONE;}
-        let func_name_node_idx = self.push_leaf(Token::Ident, self.current - 1);
         self.curr_func_key = self.current as Key;
-        self.stmt.func_recorder.push(func_name_node_idx);
         if self.mismatch_tok(&Token::Ident){return NONE}
+        let func_name_node_idx = self.push_leaf(Token::Ident, self.current - 1);
+        self.stmt.func_recorder.push(func_name_node_idx);
 
         if self.mismatch_tok(&Token::Lparen){return NONE}
 

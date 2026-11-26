@@ -1,6 +1,5 @@
-use crate::lexer::tokenizer::source::interval::{NO_E, NO_S};
-use crate::parser::tree::ast::NONE;
-use crate::parser::tree::node::Key;
+use crate::parser::tree::data::ast::NONE;
+use crate::parser::tree::data::node::Key;
 use crate::semantic::center::sema::Semantic;
 
 impl Semantic{
@@ -15,16 +14,15 @@ impl Semantic{
     pub fn dfs(&mut self, expr_idx: usize, max_key : &mut Key, min_key : &mut Key){
         let node = &self.nodes[expr_idx];
         let mut key = node.key;
-        let span = &node.edge_span;
-        let span_start = span.start;
-        let span_end = span.length;
+        let(span_start, span_end) = node.u32_get();
+
 
 
 
         *max_key = *max_key.max(&mut key);
         *min_key = *min_key.min(&mut key);
 
-        if span_start == NO_S && span_end == NO_E{
+        if span_start == NONE && span_end == NONE{
             return;
         }
 
@@ -45,7 +43,7 @@ impl Semantic{
     pub fn from_op_to_string(&self, op_key : Key) -> String{
         let interval = &self.intervals[op_key as usize];
         let start = interval.start as usize;
-        let end = interval.length as usize;
+        let end = interval.end as usize;
         let str = &self.input[start..end];
         match str{
             "+" => "add",
