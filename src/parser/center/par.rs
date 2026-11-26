@@ -35,20 +35,8 @@ impl Parser{
 
     pub fn build_tree(&mut self){
         while self.tokens[self.current] != Token::EOF{
-              match self.parse_function(){
-                Ok(function_idx) =>  self.stmt.programs.push(function_idx),
-                Err(_) => {
-                    self.stmt.recorder_init();
-                    while self.peek() != &Token::EOF{
-                        if self.peek() == &Token::Fn{
-                            break;
-                        }
-                        self.eat();
-                    }
-                }
-            };
-
-           
+            let func_idx = self.parse_function();
+            self.stmt.programs.push(func_idx)
         }
 
         let start = self.ast.edge_start();
@@ -58,7 +46,7 @@ impl Parser{
             self.output_parser_error();
         }
        
-        self.push_node(Token::Program, NONE, start, end);
+        self.push_node(Token::Program, NONE, start, (end - start) as u16);
 
 
     }

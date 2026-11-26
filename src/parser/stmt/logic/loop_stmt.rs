@@ -5,27 +5,27 @@ use crate::parser::tree::ast::{NONE, NodeIdx};
 use crate::parser::tree::node::Key;
 
 impl Parser{
-    pub fn parse_for(&mut self) -> Result<NodeIdx, ParserIssue>{
+    pub fn parse_for(&mut self) -> NodeIdx{
         self.eat();
-        let loop_ident_idx = self.push_leaf(Token::Ident, self.current as Key)?;
-        self.matches_token(&Token::Ident)?;
+        let loop_ident_idx = self.push_leaf(Token::Ident, self.current as Key);
+        self.matches_token(&Token::Ident);
 
-        self.matches_token(&Token::In)?;
+        self.matches_token(&Token::In);
 
-        let start_number_idx =self.parse_expression()?;
-
-
-        self.matches_token(&Token::Range)?;
-
-        let end_number_idx = self.parse_expression()?;
-
-       self.matches_token(&Token::Vertical)?;
-
-        let step_number_idx = self.parse_expression()?;
+        let start_number_idx =self.parse_expression();
 
 
+        self.matches_token(&Token::Range);
 
-        let block_idx = self.parse_scope()?;
+        let end_number_idx = self.parse_expression();
+
+       self.matches_token(&Token::Vertical);
+
+        let step_number_idx = self.parse_expression();
+
+
+
+        let block_idx = self.parse_scope();
 
         let start = self.ast.edge_start();
         self.ast.edges.push(loop_ident_idx);
@@ -34,39 +34,39 @@ impl Parser{
         self.ast.edges.push(step_number_idx);
         self.ast.edges.push(block_idx);
         let end = self.ast.edge_end();
-        Ok(self.push_node(Token::ForKw, NONE, start, end))
+        self.push_node(Token::ForKw, NONE, start, (end - start) as u16)
     }
 
-    pub fn parse_while(&mut self) -> Result<NodeIdx, ParserIssue>{
+    pub fn parse_while(&mut self) -> NodeIdx{
         self.eat();
-        let expr_idx = self.parse_expression()?;
+        let expr_idx = self.parse_expression();
 
-        let stmts_idx = self.parse_scope()?;
+        let stmts_idx = self.parse_scope();
 
         let start = self.ast.edge_start();
         self.ast.edges.push(expr_idx);
         self.ast.edges.push(stmts_idx);
         let end = self.ast.edge_end();
-        Ok(self.push_node(Token::WhileKw, NONE, start, end))
+        self.push_node(Token::WhileKw, NONE, start, (end - start) as u16)
     }
 
-    pub fn parse_break(&mut self) -> Result<NodeIdx, ParserIssue>{
+    pub fn parse_break(&mut self) -> NodeIdx{
 
         let brk_key = self.current as u32;
 
         self.eat();
 
-        self.matches_token(&Token::Scolon)?;
+        self.matches_token(&Token::Scolon);
 
         self.push_leaf(Token::BrkKw, brk_key)
     }
 
-    pub fn parse_ctn(&mut self) -> Result<NodeIdx, ParserIssue>{
+    pub fn parse_ctn(&mut self) -> NodeIdx{
 
         let ctn_key = self.current as u32;
         self.eat();
 
-        self.matches_token(&Token::Scolon)?;
+        self.matches_token(&Token::Scolon);
 
         self.push_leaf(Token::CtnKw, ctn_key)
 

@@ -8,7 +8,7 @@ impl Semantic {
         let node = &self.nodes[stmt_idx];
         let span = &node.edge_span;
         let start = span.start as usize;
-        let end = span.end as usize;
+        let end = span.length as usize;
         let name_node_idx = self.edges[start..=end][0] as usize;
         let var_key = self.nodes[name_node_idx].key;
         self.symbol_insert_variable(var_key, Type::i128, ScopeKind::Local, NONE, depth + 1);
@@ -28,7 +28,7 @@ impl Semantic {
         let node = &self.nodes[kw_idx];
         let span = &node.edge_span;
         let start = span.start as usize;
-        let end = span.end as usize;
+        let end = span.length as usize;
 
         let expr_idx = self.edges[start..=end][0];
         self.type_check(&Type::bool, expr_idx, depth);

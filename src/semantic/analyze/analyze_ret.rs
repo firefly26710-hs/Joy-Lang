@@ -7,7 +7,7 @@ impl Semantic{
         let node = &self.nodes[ret_idx];
         let span = &node.edge_span;
         let start = span.start as usize;
-        let end = span.end as usize;
+        let end = span.length as usize;
         let edge = &self.edges[start..=end];
         let func_name_key = self.nodes[edge[0] as usize].key;
         let ret_type = self.look_up_ret_type(func_name_key);

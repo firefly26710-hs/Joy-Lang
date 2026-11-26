@@ -6,7 +6,7 @@ impl Semantic {
         let node = self.nodes.last().unwrap();
         let span = &node.edge_span;
         let start = span.start as usize;
-        let end = span.end as usize;
+        let end = span.length as usize;
         let len = self.edges[start..=end].len();
 
         for i in 0..len {

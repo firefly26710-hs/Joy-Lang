@@ -4,24 +4,24 @@ use crate::parser::diagnostic::source::issue::ParserIssue;
 use crate::parser::tree::ast::{NONE, NodeIdx};
 
 impl Parser {
-    pub fn parse_if(&mut self) -> Result<NodeIdx, ParserIssue>{
+    pub fn parse_if(&mut self) -> NodeIdx{
         
         let b_recorder_start = self.stmt.branch_recorder.len();
-        self.record_branch_idx(b_recorder_start)?;
+        self.record_branch_idx(b_recorder_start);
 
         let start = self.ast.edge_start();
         self.ast.edges.extend(self.stmt.branch_recorder.drain(..));
         let end = self.ast.edge_end();
 
-       Ok( self.push_node(Token::IfKw, NONE, start, end))
+        self.push_node(Token::IfKw, NONE, start, (end - start) as u16)
     }
 
-    fn record_branch_idx(&mut self, b_recorder_start : usize) -> Result<(), ParserIssue>{
+    fn record_branch_idx(&mut self, b_recorder_start : usize){
         match self.peek(){
             Token::If => {
                 self.eat();
-                let expr_idx = self.parse_expression()?;
-                let stmts_idx = self.parse_scope()?;
+                let expr_idx = self.parse_expression();
+                let stmts_idx = self.parse_scope();
 
                 self.stmt.branch_recorder.push(expr_idx);
                 self.stmt.branch_recorder.push(stmts_idx);
@@ -31,8 +31,8 @@ impl Parser {
                     panic!("[Line {:?}] Expected 'elif' token, but found 'if'", self.current_line())
                 }
                 self.eat();
-                let expr_idx = self.parse_expression()?;
-                let stmts_idx = self.parse_scope()?;
+                let expr_idx = self.parse_expression();
+                let stmts_idx = self.parse_scope();
 
 
                 self.stmt.branch_recorder.push(expr_idx);
@@ -44,7 +44,7 @@ impl Parser {
                 }
 
                 self.eat();
-                let stmts_idx = self.parse_scope()?;
+                let stmts_idx = self.parse_scope();
 
 
                 self.stmt.branch_recorder.push(NONE);
@@ -55,7 +55,7 @@ impl Parser {
 
         match self.peek(){
             Token::Elif | Token::Else => self.record_branch_idx(b_recorder_start),
-            _ => Ok(())
+            _ => return
         }
     }
 

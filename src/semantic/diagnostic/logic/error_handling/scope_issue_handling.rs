@@ -13,7 +13,7 @@ impl Semantic{
 
         let interval = &self.intervals[name_key as usize];
         let start = interval.start as usize;
-        let end = interval.end as usize;
+        let end = interval.length as usize;
 
         let var_string = self.input[start..end].to_string();
         let issue = ScopeIssue::VariableNotInScope { var_string };
@@ -37,7 +37,7 @@ impl Semantic{
 
         let interval = &self.intervals[name_key as usize];
         let start = interval.start as usize;
-        let end = interval.end as usize;
+        let end = interval.length as usize;
 
         let unknown_fn_string = self.input[start..end].to_string();
         let issue = ScopeIssue::FunctionNotFound { unknown_fn_string };
@@ -61,7 +61,7 @@ impl Semantic{
 
         let interval = &self.intervals[name_key as usize];
         let start = interval.start as usize;
-        let end = interval.end as usize;
+        let end = interval.length as usize;
 
         let fn_string = self.input[start..end].to_string();
         let issue = ScopeIssue::DuplicateFunctionName {fn_string };
@@ -84,7 +84,7 @@ impl Semantic{
 
         let interval = &self.intervals[key as usize];
         let start = interval.start as usize;
-        let end = interval.end as usize;
+        let end = interval.length as usize;
         let span_id = self.error.span_ids[key as usize] as usize;
         let line = span_id + 1;
 

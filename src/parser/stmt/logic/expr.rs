@@ -1,16 +1,14 @@
-use crate::lexer::tokenizer::source::interval::{End, Start};
 use crate::lexer::tokenizer::source::token::Token;
 use crate::parser::center::par::Parser;
-use crate::parser::diagnostic::source::issue::ParserIssue;
 use crate::parser::tree::ast::{NodeIdx, NONE};
 use crate::parser::tree::node::Key;
 
 impl Parser{
-    pub fn parse_expression(&mut self) -> Result<NodeIdx, ParserIssue>{
+    pub fn parse_expression(&mut self) ->NodeIdx{
         self.stmt.comparison_op_counter = 0;
         self.expr(0.0)
     }
-    fn expr(&mut self, min_bp : f32) -> Result<NodeIdx, ParserIssue>{
+    fn expr(&mut self, min_bp : f32) -> NodeIdx{
         let mut lhs_idx = match self.peek(){
             Token::Int =>{
                 let key = self.current as Key;
@@ -35,32 +33,32 @@ impl Parser{
             Token::Sub => {
                 let key = self.current as Key;
                 self.eat();
-                let expr_idx = self.expr(1000.0)?;
+                let expr_idx = self.expr(1000.0);
                 let start = self.ast.edge_start();
                 self.ast.edges.push(NONE);
                 self.ast.edges.push(expr_idx);
                 let end = self.ast.edge_end();
-                Ok(self.push_node(Token::Sub, key, start, end))
+                self.push_node(Token::Sub, key, start, (end - start) as u16)
             },
             Token::Lparen => {
                 self.eat();
-                let expr_idx = self.expr(0.0)?;
-                self.matches_token(&Token::Rparen)?;
+                let expr_idx = self.expr(0.0);
+                self.matches_token(&Token::Rparen);
                 self.stmt.comparison_op_counter = 0;
-                Ok(expr_idx)
+                expr_idx
             }
             Token::LogicNot => {
                 let key = self.current as Key;
                 self.eat();
-                self.matches_token(&Token::Lparen)?;
-                let expr_idx = self.expr(0.0)?;
-                self.matches_token(&Token::Rparen)?;
+                self.matches_token(&Token::Lparen);
+                let expr_idx = self.expr(0.0);
+                self.matches_token(&Token::Rparen);
                 self.stmt.comparison_op_counter = 0;
                 let start = self.ast.edge_start();
                 self.ast.edges.push(NONE);
                 self.ast.edges.push(expr_idx);
                 let end = self.ast.edge_end();
-                Ok(self.push_node(Token::LogicNot, key, start, end))
+                self.push_node(Token::LogicNot, key, start, (end - start) as u16)
             }
             Token::Ident =>{
                 if is_func_call(&self.peek_next()){
@@ -71,7 +69,7 @@ impl Parser{
                     self.push_leaf(Token::Ident, ident_key)
                 }
             }
-            _ => Err(self.error_unexpected_expression(self.current))
+            _ => todo!()
         };
 
 
@@ -94,17 +92,17 @@ impl Parser{
             if is_binary_op(&op_tok){ self.stmt.comparison_op_counter = 0; }
             if is_comparison_op(&op_tok){self.stmt.comparison_op_counter += 1;}
             if self.stmt.comparison_op_counter > 1{
-                return Err(self.error_comparison_op_chained(op_key))
+                todo!();
+                //return self.error_comparison_op_chained(op_key)
             }
             let rhs_idx = self.expr(r_bp);
 
-            let start : Start = self.ast.edges.len() as Start;
-            self.ast.expr_recorder.push(lhs_idx?);
-            self.ast.expr_recorder.push(rhs_idx?);
-            self.ast.edges.extend(self.ast.expr_recorder.drain(..));
-            let end : End = (self.ast.edges.len() - 1) as End;
+            let start  = self.ast.edge_start();
+            self.ast.edges.push(lhs_idx);
+            self.ast.edges.push(rhs_idx);
+            let end   = self.ast.edge_end() ;
 
-            lhs_idx =Ok(self.push_node(op_tok, op_key , start, end))
+            lhs_idx =self.push_node(op_tok, op_key , start, (end - start) as u16)
 
         }
         lhs_idx

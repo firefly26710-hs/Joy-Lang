@@ -6,7 +6,7 @@ impl Semantic {
         let node = &self.nodes[func_idx];
         let span = &node.edge_span;
         let start = span.start as usize;
-        let end = span.end as usize;
+        let end = span.length as usize;
         let edges = &self.edges[start..=end];
         let has_param = edges.len() > 3;
         let len = edges.len();
@@ -43,7 +43,7 @@ impl Semantic {
         let node = &self.nodes[call_idx];
         let span = &node.edge_span;
         let start = span.start as usize;
-        let end = span.end as usize;
+        let end = span.length as usize;
         let edge = &self.edges[start..=end];
         let len = edge.len();
         
@@ -66,7 +66,7 @@ impl Semantic {
         let node = &self.nodes[print_idx];
         let span = &node.edge_span;
         let start = span.start as usize;
-        let end = span.end as usize;
+        let end = span.length as usize;
         let edge = &self.edges[start..=end];
 
         let type_key = self.nodes[edge[0] as usize].key;

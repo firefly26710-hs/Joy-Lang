@@ -11,7 +11,7 @@ impl Semantic {
         let node = &self.nodes[var_idx];
         let span = &node.edge_span;
         let start = span.start as usize;
-        let end = span.end as usize;
+        let end = span.length as usize;
         let edges = &self.edges[start..=end];
 
         //name
@@ -34,7 +34,7 @@ impl Semantic {
         let node = &self.nodes[var_idx];
         let span = &node.edge_span;
         let start = span.start as usize;
-        let end = span.end as usize;
+        let end = span.length as usize;
 
         let name_node_idx = self.edges[start..=end][0] as usize;
         let name_key = self.nodes[name_node_idx].key;

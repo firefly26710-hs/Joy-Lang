@@ -7,14 +7,14 @@ impl Semantic{
         let node = &self.nodes[kw_idx as usize];
         let span = &node.edge_span;
         let start = span.start as usize;
-        let end = span.end as usize;
+        let end = span.length as usize;
         let len = self.edges[start..=end].len();
         let last = len - 1;
 
         let scope_node = &self.nodes[self.edges[start..=end][last] as usize];
         let scope_span =  &scope_node.edge_span;
         let s_start = scope_span.start as usize;
-        let s_end = scope_span.end as usize;
+        let s_end = scope_span.length as usize;
 
         let stmt_count = self.edges[s_start..=s_end].len();
 

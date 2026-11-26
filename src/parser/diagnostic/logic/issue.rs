@@ -25,7 +25,7 @@ impl Parser {
             &self.intervals[wrong_tok_key]
         };
         let start = interval.start as usize;
-        let end = interval.end as usize;
+        let end = interval.length as usize;
 
         let wrong_string = self.input[start..end].to_string();
         let correct_string = from_tok_to_string(correct_token).to_string();
@@ -50,7 +50,7 @@ impl Parser {
         let interval = &self.intervals[wrong_tok_key];
 
         let start = interval.start as usize;
-        let end = interval.end as usize;
+        let end = interval.length as usize;
 
         let wrong_string = self.input[start..end].to_string();
         let issue = ParserIssue::UnExpectedExpr { wrong_string };
@@ -79,7 +79,7 @@ impl Parser {
         };
 
         let start = interval.start as usize;
-        let end = interval.end as usize;
+        let end = interval.length as usize;
 
         let issue = ParserIssue::UnclosedDelimiter;
 
@@ -98,7 +98,7 @@ impl Parser {
         let interval = &self.intervals[op_key as usize];
 
         let start = interval.start as usize;
-        let end = interval.end as usize;
+        let end = interval.length as usize;
 
         let issue = ParserIssue::ComparisonOpChained;
 

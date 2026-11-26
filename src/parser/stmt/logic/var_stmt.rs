@@ -7,29 +7,29 @@ use crate::parser::tree::node::Key;
 
 impl Parser{
     
-    pub fn parse_var(&mut self) -> Result<NodeIdx, ParserIssue>{
+    pub fn parse_var(&mut self) -> NodeIdx{
         self.eat();
         //var name
-        let var_name_idx = self.push_leaf(Token::Ident, self.current as Key)?;
+        let var_name_idx = self.push_leaf(Token::Ident, self.current as Key);
 
 
-        self.matches_token(&Token::Ident)?;
+        self.matches_token(&Token::Ident);
 
         //type
         let var_type_idx = if !matches!(self.peek(), Token::Eq){
-            self.matches_token(&Token::Colon)?;
-            self.matches_token(&Token::Type)?;
-             self.push_leaf(Token::Type, (self.current - 1) as Key)?
+            self.matches_token(&Token::Colon);
+            self.matches_token(&Token::Type);
+             self.push_leaf(Token::Type, (self.current - 1) as Key)
         }else{
-            self.push_leaf(Token::Type, NONE)?
+            self.push_leaf(Token::Type, NONE)
         };
 
-        self.matches_token(&Token::Eq)?;
+        self.matches_token(&Token::Eq);
 
-        let expr_idx = self.parse_expression()?;
+        let expr_idx = self.parse_expression();
 
 
-        self.matches_token(&Token::Scolon)?;
+        self.matches_token(&Token::Scolon);
 
         let edge_start = self.ast.edge_start();
         self.ast.edges.push(var_name_idx);
@@ -37,11 +37,10 @@ impl Parser{
         self.ast.edges.push(expr_idx);
         let edge_end = self.ast.edge_end();
 
-        Ok(self.push_node(Token::VarKw, NONE, edge_start, edge_end))
-    }
+        self.push_node(Token::VarKw, NONE, edge_start, (edge_end - edge_start) as u16)    }
 
 
-    pub fn ident_branch(&mut self) -> Result<NodeIdx, ParserIssue>{
+    pub fn ident_branch(&mut self) -> NodeIdx{
         match self.peek_next(){
             Token::Lparen => self.parse_func_call(),
             Token::Eq |Token::AddEq | Token::SubEq | Token::MulEq | Token::DivEq
@@ -50,18 +49,18 @@ impl Parser{
         }
     }
 
-    fn parse_var_update(&mut self) -> Result<NodeIdx, ParserIssue>{
+    fn parse_var_update(&mut self) -> NodeIdx{
 
-        let ident_name_idx = self.push_leaf(Token::Ident, self.current as Key)?;
-        self.matches_token(&Token::Ident)?;
+        let ident_name_idx = self.push_leaf(Token::Ident, self.current as Key);
+        self.matches_token(&Token::Ident);
         
         let op_tok =self.eat();
         let op_idx = 
-            self.push_leaf(op_tok, (self.current - 1) as Key)?;
+            self.push_leaf(op_tok, (self.current - 1) as Key);
 
-        let expr_idx = self.parse_expression()?;
+        let expr_idx = self.parse_expression();
 
-       self.matches_token(&Token::Scolon)?;
+       self.matches_token(&Token::Scolon);
 
         let start = self.ast.edge_start();
         self.ast.edges.push(ident_name_idx);
@@ -70,7 +69,7 @@ impl Parser{
         let end = self.ast.edge_end();
 
 
-       Ok( self.push_node(UpdateKw, NONE, start, end))
+        self.push_node(UpdateKw, NONE, start, (end - start) as u16)
     }
 
 

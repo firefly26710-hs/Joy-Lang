@@ -1,4 +1,3 @@
-use crate::lexer::tokenizer::source::interval::{End, Start};
 use crate::parser::tree::node::Node;
 pub const NONE : u32 = u32::MAX;
 pub const MAX_SIZE : usize = 1024;
@@ -8,7 +7,6 @@ pub type NodeIdx = u32;
 pub struct AST{
     pub nodes : Vec<Node>,
     pub edges: Vec<NodeIdx>,
-    pub expr_recorder: Vec<NodeIdx>,
 
    
 }
@@ -18,7 +16,6 @@ impl AST{
         Self{
             nodes : Vec::with_capacity(MAX_SIZE),
             edges : Vec::with_capacity(MAX_SIZE),
-            expr_recorder : Vec::with_capacity(MAX_SIZE),
 
             
         }
@@ -28,15 +25,15 @@ impl AST{
         self.edges.push(idx);
     }
     
-    pub fn edge_start(&self) -> Start{
-        self.edges.len() as Start
+    pub fn edge_start(&self) -> u32{
+        self.edges.len() as u32
     }
     
-    pub fn edge_end(&self) -> End{
+    pub fn edge_end(&self) -> u32{
         if self.edges.len() == 0{
-            return 0;
+            return u32::MAX;
         }
-        (self.edges.len() - 1) as End
+        (self.edges.len() - 1) as u32
     }
 
 

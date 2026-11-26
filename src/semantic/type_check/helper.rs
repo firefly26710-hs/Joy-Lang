@@ -16,7 +16,7 @@ impl Semantic{
     fn parse_neg_type(&mut self, key : Key) -> Type{
         let interval = &self.intervals[key as usize];
         let start = interval.start as usize;
-        let end = interval.end as usize;
+        let end = interval.length as usize;
         let int_val: u128 = match self.input[start..end].parse() {
             Ok(val) => val,
             Err(val) => {
@@ -36,7 +36,7 @@ impl Semantic{
     fn parse_pos_type(&mut self, key : Key) -> Type{
         let interval = &self.intervals[key as usize];
         let start = interval.start as usize;
-        let end = interval.end as usize;
+        let end = interval.length as usize;
         let int_val: u128 = match self.input[start..end].parse() {
             Ok(val) => val,
             Err(val) => {
@@ -58,7 +58,7 @@ impl Semantic{
     pub fn parse_flt_type(&mut self, key: Key) -> Type{
         let interval = &self.intervals[key as usize];
         let start = interval.start as usize;
-        let end = interval.end as usize;
+        let end = interval.length as usize;
         let flt_val: f64 = match self.input[start..end].parse() {
             Ok(val) => val,
             _ => panic!("Parse Float Error")

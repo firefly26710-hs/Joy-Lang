@@ -8,7 +8,7 @@ impl Semantic{
         let node = &self.nodes[kw_idx as usize];
         let span = &node.edge_span;
         let start = span.start as usize;
-        let end = span.end as usize;
+        let end = span.length as usize;
         let len = self.edges[start..=end].len();
 
 
@@ -22,7 +22,7 @@ impl Semantic{
 
             let stmt_interval = &self.nodes[stmt_idx as usize].edge_span;
             let start = stmt_interval.start as usize;
-            let end = stmt_interval.end as usize;
+            let end = stmt_interval.length as usize;
             let stmt_count = self.edges[start..=end].len();
             for j in 0..stmt_count{
                 let kw_idx = self.edges[start..=end][j];

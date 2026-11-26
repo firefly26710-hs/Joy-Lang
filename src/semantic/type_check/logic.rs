@@ -1,3 +1,4 @@
+use crate::lexer::tokenizer::source::interval::{NO_E, NO_S};
 use crate::lexer::tokenizer::source::token::Token;
 use crate::parser::tree::ast::{NONE, NodeIdx};
 use crate::semantic::center::sema::Semantic;
@@ -98,10 +99,10 @@ impl Semantic {
         let key = node.key;
         let edge_span = &node.edge_span;
         let left_span = edge_span.start;
-        let right_span = edge_span.end;
-
+        let right_span = edge_span.length;
+        
         match(left_span, right_span){
-            (NONE, NONE) => match tok{
+            (NO_S, NO_E) => match tok{
                 Token::Int                  => TypeState::Integer(key, false),
                 Token::Float                => TypeState::Float(key),
                 Token::True | Token::False  => TypeState::Bool(key),
