@@ -21,15 +21,18 @@ impl Parser {
 
     pub fn unclosed_delimiter(&mut self) -> bool{
         let cur_tok = self.peek();
-        let cur_key = self.current;
 
         if cur_tok == &Token::Rbrace{
             self.stmt.lbrace_stack.pop();
             self.eat();
             false
         }else{
-            self.error_unclosed_delimiter_token(cur_key);
-            true
+            if self.stmt.lbrace_stack.is_empty(){
+                false
+            }else{
+            self.error_unclosed_delimiter_token(*self.stmt.lbrace_stack.last().unwrap());
+                true
+            }
         }
     }
 

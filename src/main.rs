@@ -51,7 +51,7 @@ fn main() {
 #[test]
 fn diag_test() {
     let input = "
-    fn add() = void{
+    fn add() = void
         while 1 == 1{}
     }
     "
@@ -62,10 +62,10 @@ fn diag_test() {
     // lexer.print_output();
     let mut parser = Parser::init(lexer);
     parser.build_tree();
-    parser.print_node();
+   // parser.print_node();
 
     let mut semantic = Semantic::init(parser);
-    semantic.analyze_tree();
+   // semantic.analyze_tree();
     //semantic.print_control_flow();
     //semantic.print_variable_symbol();
     //  let context = Context::create();

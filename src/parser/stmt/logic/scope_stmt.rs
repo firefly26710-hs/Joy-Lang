@@ -6,12 +6,12 @@ impl Parser{
     pub fn parse_scope(&mut self) -> NodeIdx{
         let current_scope_len = self.stmt.scope_recorder.len();
         if self.mismatch_tok(&Token::Lbrace){return NONE}
-        while !matches!(self.peek(), Token::Rbrace){
+        while !matches!(self.peek(), Token::Rbrace | Token::EOF | Token::Fn){
              let stmt_idx = self.matches_stmts();
             self.stmt.scope_recorder.push(stmt_idx);
 
              if stmt_idx == NONE{
-                 while !is_stmt(self.peek()){
+                 while !is_stmt(self.peek()) || !matches!(self.peek(), Token::EOF | Token::Fn){
                      self.eat();
                  }
              }
@@ -23,9 +23,10 @@ impl Parser{
         let edge_start  = self.ast.edge_start();
         self.ast.edges.extend(self.stmt.scope_recorder.drain(current_scope_len..));
         let edge_end  = self.ast.edge_end();
+        let idx =  self.push_node(Token::Scope, NONE, edge_start, edge_end);
+        if self.unclosed_delimiter() { return idx; }
+        idx
 
-        if self.unclosed_delimiter() { return NONE; }
-        self.push_node(Token::Scope, NONE, edge_start, edge_end)
     }
 
     fn matches_stmts(&mut self) -> NodeIdx{
