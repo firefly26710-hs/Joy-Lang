@@ -46,8 +46,7 @@ impl Semantic {
 
     pub fn analyze_ctn_or_brk(&mut self, stmt_data_idx : usize) {
         if self.loop_count == 0{
-            let key = self.nodes[stmt_data_idx].key;
-            self.error_out_of_loop(key);
+            self.error_out_of_loop(stmt_data_idx);
         }
     }
    

@@ -6,27 +6,26 @@ impl Parser{
     pub fn parse_scope(&mut self) -> NodeIdx{
         let current_scope_len = self.stmt.scope_recorder.len();
         if self.mismatch_tok(&Token::Lbrace){return NONE}
-         'outer : while !matches!(self.peek(), Token::EOF | Token::Rbrace){
+        while !matches!(self.peek(), Token::Rbrace){
              let stmt_idx = self.matches_stmts();
             self.stmt.scope_recorder.push(stmt_idx);
+
              if stmt_idx == NONE{
-                 while !matches!(self.peek(), Token::EOF) && !is_stmt(self.peek()){
-                     if is_stmt(self.peek()){
-                         break 'outer;
-                     }
+                 while !is_stmt(self.peek()){
                      self.eat();
                  }
              }
         }
-        // if self.peek() == &Token::Rbrace{
-        //     self.stmt.scope_recorder.push(NONE);
-        // }
-        if self.unclosed_delimiter(){return NONE}
+        if self.stmt.scope_recorder[current_scope_len..].len() == 0 && self.peek() == &Token::Rbrace{
+            self.stmt.scope_recorder.push(NONE);
+        }
+
         let edge_start  = self.ast.edge_start();
         self.ast.edges.extend(self.stmt.scope_recorder.drain(current_scope_len..));
         let edge_end  = self.ast.edge_end();
 
-         self.push_node(Token::Scope, NONE, edge_start, edge_end)
+        if self.unclosed_delimiter() { return NONE; }
+        self.push_node(Token::Scope, NONE, edge_start, edge_end)
     }
 
     fn matches_stmts(&mut self) -> NodeIdx{

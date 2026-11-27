@@ -6,6 +6,9 @@ impl Parser {
         let cur_key = self.current as usize;
 
         if curr_tok == expected_tok{
+            if curr_tok == &Token::Lbrace{
+                self.stmt.lbrace_stack.push(self.current);
+            }
             self.eat();
             false
         }else{
@@ -21,6 +24,7 @@ impl Parser {
         let cur_key = self.current;
 
         if cur_tok == &Token::Rbrace{
+            self.stmt.lbrace_stack.pop();
             self.eat();
             false
         }else{

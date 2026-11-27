@@ -7,6 +7,7 @@ use crate::semantic::type_check::helper::{is_in_same_set, weight};
 
 impl Semantic {
     pub fn type_check(&mut self, declared_type: &Type, expr_idx: NodeIdx, depth : u8) -> Type{
+        if expr_idx == NONE{return Type::phi;}
         let expr_type_state = self.get_expr_type_state(expr_idx, depth);
         if matches!(declared_type, Type::void){
             match expr_type_state{

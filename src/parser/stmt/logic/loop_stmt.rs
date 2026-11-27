@@ -50,7 +50,6 @@ impl Parser{
     pub fn parse_break(&mut self) -> NodeIdx{
 
         let brk_key = self.current as u32;
-
         self.eat();
 
         if self.mismatch_tok(&Token::Scolon){return NONE}

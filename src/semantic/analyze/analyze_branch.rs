@@ -1,4 +1,5 @@
 use crate::{semantic::center::sema::Semantic, semantic::symbol::data::ty::Type};
+use crate::parser::tree::data::ast::NONE;
 
 impl Semantic {
     pub fn analyze_if(&mut self, kw_idx: usize, depth: u8) {
@@ -11,6 +12,7 @@ impl Semantic {
             let expr_idx = self.edges[start..=end][2 * i];
             let stmt_idx = self.edges[start..=end][2 * i + 1];
             self.type_check(&Type::bool, expr_idx, depth);
+            
             self.analyze_scope(stmt_idx, depth + 1)
         }
         

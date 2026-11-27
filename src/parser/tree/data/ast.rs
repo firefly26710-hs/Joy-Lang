@@ -31,7 +31,7 @@ impl AST{
     
     pub fn edge_end(&self) -> u32{
         if self.edges.len() == 0{
-            return u32::MAX;
+            panic!("zero length ");
         }
         (self.edges.len() - 1) as u32
     }

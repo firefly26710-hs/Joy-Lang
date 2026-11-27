@@ -73,10 +73,10 @@ impl Semantic{
         );
     }
 
-    pub fn error_out_of_loop(&mut self, kw_node_idx : NodeIdx){
+    pub fn error_out_of_loop(&mut self, kw_node_idx : usize){
         self.error.has_error = true;
 
-        let key = self.nodes[kw_node_idx as usize].key;
+        let key = self.nodes[kw_node_idx].key;
 
         let (start, end) = self.intervals[key as usize].get();
 

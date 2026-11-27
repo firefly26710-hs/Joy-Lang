@@ -51,8 +51,8 @@ fn main() {
 #[test]
 fn diag_test() {
     let input = "
-    fn add() = i32{
-        return 5;
+    fn add() = void{
+        while 1 == 1{}
     }
     "
     .to_string();
