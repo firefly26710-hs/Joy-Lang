@@ -51,9 +51,10 @@ fn main() {
 #[test]
 fn diag_test() {
     let input = "
-    fn add() = void
+    fn add() = void{
         while 1 == 1{}
-    }
+    }}
+
     "
     .to_string();
     let input = input + "\n\0\0\0";
@@ -65,7 +66,7 @@ fn diag_test() {
    // parser.print_node();
 
     let mut semantic = Semantic::init(parser);
-   // semantic.analyze_tree();
+    semantic.analyze_tree();
     //semantic.print_control_flow();
     //semantic.print_variable_symbol();
     //  let context = Context::create();

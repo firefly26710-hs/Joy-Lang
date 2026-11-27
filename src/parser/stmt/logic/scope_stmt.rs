@@ -5,13 +5,16 @@ use crate::parser::tree::data::ast::{NONE, NodeIdx};
 impl Parser{
     pub fn parse_scope(&mut self) -> NodeIdx{
         let current_scope_len = self.stmt.scope_recorder.len();
-        if self.mismatch_tok(&Token::Lbrace){return NONE}
+        if self.mismatch_tok(&Token::Lbrace) && !is_stmt(self.peek()){ self.eat();}
+
         while !matches!(self.peek(), Token::Rbrace | Token::EOF | Token::Fn){
              let stmt_idx = self.matches_stmts();
             self.stmt.scope_recorder.push(stmt_idx);
 
              if stmt_idx == NONE{
                  while !is_stmt(self.peek()) || !matches!(self.peek(), Token::EOF | Token::Fn){
+                     if matches!(self.peek(), Token::Lparen){self.stmt.lbrace_stack.push(self.current)}
+                     if !self.stmt.lbrace_stack.is_empty() && matches!(self.peek(), Token::Rparen){self.stmt.lbrace_stack.pop();}
                      self.eat();
                  }
              }
