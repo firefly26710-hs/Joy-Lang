@@ -38,7 +38,7 @@ impl Parser{
                 self.ast.edges.push(NONE);
                 self.ast.edges.push(expr_idx);
                 let end = self.ast.edge_end();
-                self.push_node(Token::Sub, key, start, (end - start) as u16)
+                self.push_node(Token::Sub, key, start, end)
             },
             Token::Lparen => {
                 self.eat();
@@ -58,7 +58,7 @@ impl Parser{
                 self.ast.edges.push(NONE);
                 self.ast.edges.push(expr_idx);
                 let end = self.ast.edge_end();
-                self.push_node(Token::LogicNot, key, start, (end - start) as u16)
+                self.push_node(Token::LogicNot, key, start, end)
             }
             Token::Ident =>{
                 if is_func_call(&self.peek_next()){
@@ -105,7 +105,7 @@ impl Parser{
             self.ast.edges.push(rhs_idx);
             let end   = self.ast.edge_end() ;
 
-            lhs_idx =self.push_node(op_tok, op_key , start, (end - start) as u16)
+            lhs_idx =self.push_node(op_tok, op_key , start, end)
 
         }
         lhs_idx

@@ -44,7 +44,7 @@ impl Parser{
         let end = self.ast.edge_end();
 
        
-        self.push_node(Token::Program, NONE, start, (end - start) as u16);
+        self.push_node(Token::Program, NONE, start, end);
 
 
     }

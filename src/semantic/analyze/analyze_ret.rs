@@ -1,4 +1,5 @@
-use crate::parser::tree::data::ast::NONE;
+use crate::lexer::tokenizer::source::token::Token;
+use crate::parser::tree::data::ast::{NodeIdx, NONE};
 use crate::semantic::center::sema::Semantic;
 use crate::semantic::symbol::data::ty::Type;
 
@@ -30,7 +31,47 @@ impl Semantic{
         }
 
 
+    }
 
+    pub fn is_last_type_ret(&self, scope_idx: NodeIdx) -> bool{
+        let (start, end) = self.nodes[scope_idx as usize].usize_get();
+        let last_stmt_idx = *self.edges[start..=end].last().unwrap();
+        if last_stmt_idx == NONE{
+            return false;
+        }
+        let tok = &self.nodes[last_stmt_idx as usize].token;
+        if tok == &Token::RetKw{
+            true
+        }else{
+            false
+        }
+    }
+
+    pub fn is_branch_type_ret(&self, scope_idx : NodeIdx) -> bool{
+        let (a_start, a_end) = self.nodes[scope_idx as usize].usize_get();
+        let len = self.edges[a_start..=a_end].len();
+        for i in 0..len{
+            let kw_idx = self.edges[a_start..=a_end][i];
+            if kw_idx == NONE{continue};
+            let tok = &self.nodes[kw_idx as usize].token;
+            if tok == &Token::IfKw{
+                let (b_start, b_end) = self.nodes[kw_idx as usize].usize_get();
+                let b_len = self.edges[b_start..=b_end].len();
+                if self.edges[b_start..=b_end][b_len - 2] != NONE{
+                    return false;
+                }
+
+                for j in 0..b_len / 2{
+                    let scope_idx = self.edges[b_start..=b_end][1 + 2 * j];
+                    if self.is_last_type_ret(scope_idx) || self.is_branch_type_ret(scope_idx){
+                        return true;
+                    }
+                }
+
+            }
+        }
+
+        false
 
     }
 }

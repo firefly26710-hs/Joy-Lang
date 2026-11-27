@@ -34,7 +34,8 @@ impl Parser{
         self.ast.edges.push(expr_idx);
         let edge_end = self.ast.edge_end();
 
-        self.push_node(Token::VarKw, NONE, edge_start, (edge_end - edge_start) as u16)    }
+        self.push_node(Token::VarKw, NONE, edge_start, edge_end)
+    }
 
 
     pub fn ident_branch(&mut self) -> NodeIdx{
@@ -66,7 +67,7 @@ impl Parser{
         let end = self.ast.edge_end();
 
 
-        self.push_node(UpdateKw, NONE, start, (end - start) as u16)
+        self.push_node(UpdateKw, NONE, start, end)
     }
 
 

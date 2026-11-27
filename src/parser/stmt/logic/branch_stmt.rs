@@ -11,7 +11,7 @@ impl Parser {
         self.ast.edges.extend(self.stmt.branch_recorder.drain(..));
         let end = self.ast.edge_end();
 
-        self.push_node(Token::IfKw, NONE, start, (end - start) as u16)
+        self.push_node(Token::IfKw, NONE, start, end)
     }
 
     fn record_branch_idx(&mut self, b_recorder_start : usize){

@@ -1,3 +1,4 @@
+use crate::semantic::symbol::data::ty::Type;
 use crate::semantic::center::sema::Semantic;
 use crate::semantic::symbol::data::source_kind::SourceKind;
 
@@ -16,8 +17,8 @@ impl Semantic {
 
         let ret_type_idx = edges[len - 2] as usize;
         let ret_type_key = self.nodes[ret_type_idx].key;
-        let ret_type = self.type_mapping(ret_type_key);
-        self.symbol_insert_function(name_key, ret_type);
+        let ret_type = &self.type_mapping(ret_type_key);
+        self.symbol_insert_function(name_key, ret_type.clone());
         if has_param {
             let param_count = (len - 3) / 2;
             for i in 0..param_count {
@@ -38,7 +39,16 @@ impl Semantic {
             }
         }
 
-        self.analyze_scope(self.edges[start..=end][len - 1], 1);
+        let scope_idx = self.edges[start..=end][len - 1];
+        self.analyze_scope(scope_idx, 1);
+
+        if ret_type == &Type::void{
+            return;
+        }else{
+            if !self.is_last_type_ret(scope_idx) && !self.is_branch_type_ret(scope_idx){
+                panic!("Mismatch Return");
+            }
+        }
     }
 
     pub fn analyze_call(&mut self, call_idx: usize, depth: u8) {
@@ -72,6 +82,10 @@ impl Semantic {
 
         let expr_idx = edge[1];
         self.type_check(ty, expr_idx, depth);
+
+    }
+
+    pub fn seek_is_last_stmt_ret(func_idx : usize){
 
     }
 }

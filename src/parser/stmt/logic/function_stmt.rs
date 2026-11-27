@@ -50,13 +50,13 @@ impl Parser {
 
 
         let stmt_idx = self.parse_scope();
-
-        let start = self.ast.edge_start();
         self.stmt.func_recorder.push(stmt_idx);
+        dbg!(&self.stmt.func_recorder);
+        let start = self.ast.edge_start();
         self.ast.edges.extend(self.stmt.func_recorder.drain(..));
         let end = self.ast.edge_end();
 
-         self.push_node(Token::FuncKw, NONE, start, (end - start) as u16)
+         self.push_node(Token::FuncKw, NONE, start, end)
 
 
     }
@@ -84,7 +84,7 @@ impl Parser {
         }
         let end = self.ast.edge_end();
 
-        self.push_node(Token::RetKw, NONE, start, (end - start) as u16)
+        self.push_node(Token::RetKw, NONE, start, end)
     }
 
     pub fn parse_func_call(&mut self) -> NodeIdx{
@@ -126,7 +126,7 @@ impl Parser {
         self.ast.edges.extend(self.stmt.func_call_recorder.drain(..));
         let end = self.ast.edge_end();
 
-        self.push_node(Token::CallKw, NONE, start, (end - start) as u16)
+        self.push_node(Token::CallKw, NONE, start, end)
     }
 
 
@@ -151,7 +151,7 @@ impl Parser {
         self.ast.edges.push(expr_idx);
         let edges_end = self.ast.edge_end();
 
-        self.push_node(Token::PrintKw, NONE, edges_start, (edges_end) as u16)
+        self.push_node(Token::PrintKw, NONE, edges_start, edges_end)
 
 
     }

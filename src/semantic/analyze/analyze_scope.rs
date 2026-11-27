@@ -1,5 +1,5 @@
 use crate::lexer::tokenizer::source::token::Token;
-use crate::parser::tree::data::ast::NodeIdx;
+use crate::parser::tree::data::ast::{NodeIdx, NONE};
 use crate::semantic::center::sema::Semantic;
 
 impl Semantic{
@@ -9,14 +9,15 @@ impl Semantic{
 
         for i in 0..len{
             let node_idx = self.edges[start..=end][i] as usize;
+            if node_idx as u32 == NONE{continue};
             let kw_tok = &self.nodes[node_idx].token;
             match kw_tok{
                 Token::VarKw   => self.analyze_var(node_idx, depth),
-                Token::IfKw    => todo!(),
-                Token::ForKw   => todo!(),
-                Token::WhileKw => todo!(),
-                Token::BrkKw   => todo!(),
-                Token::CtnKw   => todo!(),
+                Token::IfKw    => self.analyze_if(node_idx, depth),
+                Token::ForKw   => self.analyze_for(node_idx, depth),
+                Token::WhileKw => self.analyze_while(node_idx, depth),
+                Token::BrkKw   => self.analyze_ctn_or_brk(node_idx),
+                Token::CtnKw   => self.analyze_ctn_or_brk(node_idx),
                 Token::UpdateKw=> self.analyze_update(node_idx, depth),
                 Token::PrintKw => self.analyze_print(node_idx, depth),
                 Token::CallKw  => self.analyze_call(node_idx, depth),

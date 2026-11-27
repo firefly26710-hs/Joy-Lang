@@ -1,5 +1,6 @@
 use crate::lexer::tokenizer::source::interval::Interval;
 use crate::lexer::tokenizer::source::token::Token;
+use crate::parser::tree::data::ast::NONE;
 
 pub type Key = u32;
 
@@ -21,11 +22,16 @@ impl Node {
         }
     }
 
-    pub fn u32_get(&self) -> (u32, u32){
-        (self.start, self.start + self.len as u32)
-    }
-
     pub fn usize_get(&self) -> (usize, usize){
         (self.start as usize, (self.start + self.len as u32) as usize)
     }
+
+    pub fn u32_get(&self) -> (u32, u32){
+        if self.start == NONE{
+            return (NONE, NONE)
+        }
+        (self.start, self.start + self.len as u32)
+    }
+
+
 }

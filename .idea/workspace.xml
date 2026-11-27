@@ -13,10 +13,18 @@
   <component name="ChangeListManager">
     <list default="true" id="de8d06d8-26bf-44f7-8fa3-8534debefe3c" name="Changes" comment="">
       <change beforePath="$PROJECT_DIR$/.idea/workspace.xml" beforeDir="false" afterPath="$PROJECT_DIR$/.idea/workspace.xml" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/src/main.rs" beforeDir="false" afterPath="$PROJECT_DIR$/src/main.rs" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/src/parser/stmt/logic/scope_stmt.rs" beforeDir="false" afterPath="$PROJECT_DIR$/src/parser/stmt/logic/scope_stmt.rs" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/src/parser/tree/data/node.rs" beforeDir="false" afterPath="$PROJECT_DIR$/src/parser/tree/data/node.rs" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/src/parser/tree/logic/helper.rs" beforeDir="false" afterPath="$PROJECT_DIR$/src/parser/tree/logic/helper.rs" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/src/semantic/analyze/analyze_branch.rs" beforeDir="false" afterPath="$PROJECT_DIR$/src/semantic/analyze/analyze_branch.rs" afterDir="false" />
       <change beforePath="$PROJECT_DIR$/src/semantic/analyze/analyze_function.rs" beforeDir="false" afterPath="$PROJECT_DIR$/src/semantic/analyze/analyze_function.rs" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/src/semantic/analyze/analyze_loop.rs" beforeDir="false" afterPath="$PROJECT_DIR$/src/semantic/analyze/analyze_loop.rs" afterDir="false" />
       <change beforePath="$PROJECT_DIR$/src/semantic/analyze/analyze_ret.rs" beforeDir="false" afterPath="$PROJECT_DIR$/src/semantic/analyze/analyze_ret.rs" afterDir="false" />
       <change beforePath="$PROJECT_DIR$/src/semantic/analyze/analyze_scope.rs" beforeDir="false" afterPath="$PROJECT_DIR$/src/semantic/analyze/analyze_scope.rs" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/src/semantic/center/sema.rs" beforeDir="false" afterPath="$PROJECT_DIR$/src/semantic/center/sema.rs" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/src/semantic/analyze/analyze_tree.rs" beforeDir="false" afterPath="$PROJECT_DIR$/src/semantic/analyze/analyze_tree.rs" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/src/semantic/analyze/analyze_var.rs" beforeDir="false" afterPath="$PROJECT_DIR$/src/semantic/analyze/analyze_var.rs" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/src/semantic/symbol/logic/logic.rs" beforeDir="false" afterPath="$PROJECT_DIR$/src/semantic/symbol/logic/logic.rs" afterDir="false" />
     </list>
     <option name="SHOW_DIALOG" value="false" />
     <option name="HIGHLIGHT_CONFLICTS" value="true" />
@@ -238,7 +246,7 @@
         </line-breakpoint>
         <line-breakpoint enabled="true" type="com.jetbrains.cidr.execution.debugger.OCBreakpointType">
           <url>file://$PROJECT_DIR$/src/semantic/analyze/analyze_scope.rs</url>
-          <line>13</line>
+          <line>14</line>
           <option name="timeStamp" value="16" />
         </line-breakpoint>
       </breakpoints>

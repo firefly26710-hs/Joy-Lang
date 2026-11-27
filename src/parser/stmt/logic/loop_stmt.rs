@@ -31,7 +31,7 @@ impl Parser{
         self.ast.edges.push(step_number_idx);
         self.ast.edges.push(block_idx);
         let end = self.ast.edge_end();
-        self.push_node(Token::ForKw, NONE, start, (end - start) as u16)
+        self.push_node(Token::ForKw, NONE, start, end)
     }
 
     pub fn parse_while(&mut self) -> NodeIdx{
@@ -44,7 +44,7 @@ impl Parser{
         self.ast.edges.push(expr_idx);
         self.ast.edges.push(stmts_idx);
         let end = self.ast.edge_end();
-        self.push_node(Token::WhileKw, NONE, start, (end - start) as u16)
+        self.push_node(Token::WhileKw, NONE, start, end)
     }
 
     pub fn parse_break(&mut self) -> NodeIdx{

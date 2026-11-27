@@ -51,15 +51,8 @@ fn main() {
 #[test]
 fn diag_test() {
     let input = "
-    fn main() = void{
-        var x = 1 + 1;
-        var x = 1 + 1;
-        if x == 5{
-            return;
-        }   
-    }
-
-    fn add() = void{
+    fn add() = i32{
+        return 5;
     }
     "
     .to_string();
@@ -69,7 +62,7 @@ fn diag_test() {
     // lexer.print_output();
     let mut parser = Parser::init(lexer);
     parser.build_tree();
-   // parser.print_node();
+    parser.print_node();
 
     let mut semantic = Semantic::init(parser);
     semantic.analyze_tree();

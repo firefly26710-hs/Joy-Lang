@@ -10,9 +10,8 @@ impl Semantic {
         for i in 0..len{
             self.assign_function(self.edges[start..=end][i]);
         }
-        if self.error.has_error{ self.output_semantic_error(); }
         for i in 0..len{
-            self.analyze_function(self.edges[start..=end][i] as usize, 1);
+            self.analyze_function(self.edges[start..=end][i] as usize);
         }
         if self.error.has_error{ self.output_semantic_error(); }
 

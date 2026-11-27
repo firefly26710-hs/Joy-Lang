@@ -9,10 +9,10 @@ impl Parser {
         tok  : Token,
         key  : Key,
         start: u32,
-        len  : u16
+        end  : u32
     ) -> NodeIdx{
         self.ast.nodes.push(
-            Node::new(tok, key, start, len)
+            Node::new(tok, key, start, (end - start) as u16)
         );
 
         (self.ast.nodes.len() - 1) as NodeIdx
@@ -23,7 +23,7 @@ impl Parser {
         tok : Token,
         key : Key
     ) ->NodeIdx{
-        self.push_node(tok, key, NONE, u16::MAX)
+        self.push_node(tok, key, NONE, NONE)
     }
 
     pub fn print_node(&mut self){
@@ -31,10 +31,9 @@ impl Parser {
             println!("Number : {i}");
             println!("Node : {:?}", node);
 
-            let(l_idx, r_idx)  = node.u32_get();
-
-            if l_idx != NONE && r_idx != NONE {
-                println!("Edge : {:?}", &self.ast.edges[l_idx as usize..=(l_idx + r_idx as u32) as usize]);
+            let (l_idx, r_idx) = node.u32_get();
+            if l_idx != NONE && r_idx != NONE{
+                println!("Edge : {:?}", &self.ast.edges[l_idx as usize..=r_idx as usize]);
             }
 
             let key = node.key;
@@ -42,7 +41,7 @@ impl Parser {
             let interval = &self.intervals[key as usize];
             let start = interval.start as usize;
             let end   = interval.end as usize;
-            println!("String : {:?}\n", &self.input[start..start+end]);
+            println!("String : {:?}\n", &self.input[start..end]);
         }
     }
 
