@@ -3,7 +3,7 @@ use crate::parser::center::par::Parser;
 use crate::parser::tree::data::ast::{NONE, NodeIdx};
 
 impl Parser{
-    pub fn parse_for(&mut self) -> NodeIdx{
+    pub fn parse_for(&mut self, expected_depth : usize) -> NodeIdx{
         self.eat();
         if self.mismatch_tok(&Token::Ident){return NONE}
         let loop_ident_idx = self.push_leaf(Token::Ident, self.current - 1);
@@ -22,7 +22,7 @@ impl Parser{
 
 
 
-        let block_idx = self.parse_scope();
+        let block_idx = self.parse_scope(expected_depth + 1);
 
         let start = self.ast.edge_start();
         self.ast.edges.push(loop_ident_idx);
@@ -34,11 +34,11 @@ impl Parser{
         self.push_node(Token::ForKw, NONE, start, end)
     }
 
-    pub fn parse_while(&mut self) -> NodeIdx{
+    pub fn parse_while(&mut self, expected_depth : usize) -> NodeIdx{
         self.eat();
         let expr_idx = self.parse_expression();
 
-        let stmts_idx = self.parse_scope();
+        let stmts_idx = self.parse_scope(expected_depth + 1);
 
         let start = self.ast.edge_start();
         self.ast.edges.push(expr_idx);

@@ -52,8 +52,8 @@ fn main() {
 fn diag_test() {
     let input = "
     fn add() = void{
-        while 1 == 1{}
-    }}
+        while 1 == 1{
+
 
     "
     .to_string();

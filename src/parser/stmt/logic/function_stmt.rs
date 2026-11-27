@@ -8,7 +8,6 @@ use crate::parser::stmt::logic::expr::is_expr_val;
 
 impl Parser {
     pub fn parse_function(&mut self) -> NodeIdx{
-
         if self.mismatch_tok(&Token::Fn){return NONE;}
         self.curr_func_key = self.current as Key;
         if self.mismatch_tok(&Token::Ident){return NONE}
@@ -49,7 +48,7 @@ impl Parser {
 
 
 
-        let stmt_idx = self.parse_scope();
+        let stmt_idx = self.parse_scope(1);
         self.stmt.func_recorder.push(stmt_idx);
         let start = self.ast.edge_start();
         self.ast.edges.extend(self.stmt.func_recorder.drain(..));

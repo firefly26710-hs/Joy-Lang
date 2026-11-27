@@ -34,7 +34,7 @@ impl Parser{
     }
 
     pub fn build_tree(&mut self){
-        while self.tokens[self.current as usize] != Token::EOF{
+        while self.peek() != &Token::EOF{
             let func_idx = self.parse_function();
             self.stmt.programs.push(func_idx)
         }

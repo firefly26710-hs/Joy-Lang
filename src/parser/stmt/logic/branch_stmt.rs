@@ -3,9 +3,9 @@ use crate::parser::center::par::Parser;
 use crate::parser::tree::data::ast::{NONE, NodeIdx};
 
 impl Parser {
-    pub fn parse_if(&mut self) -> NodeIdx {
+    pub fn parse_if(&mut self, expected_depth : usize) -> NodeIdx {
         let b_recorder_start = self.stmt.branch_recorder.len();
-        self.record_branch_idx(b_recorder_start);
+        self.record_branch_idx(b_recorder_start, expected_depth);
 
         let start = self.ast.edge_start();
         self.ast.edges.extend(self.stmt.branch_recorder.drain(..));
@@ -14,12 +14,12 @@ impl Parser {
         self.push_node(Token::IfKw, NONE, start, end)
     }
 
-    fn record_branch_idx(&mut self, b_recorder_start : usize){
+    fn record_branch_idx(&mut self, b_recorder_start : usize, expected_depth : usize){
         match self.peek(){
             Token::If => {
                 self.eat();
                 let expr_idx = self.parse_expression();
-                let stmts_idx = self.parse_scope();
+                let stmts_idx = self.parse_scope(expected_depth + 1);
 
                 self.stmt.branch_recorder.push(expr_idx);
                 self.stmt.branch_recorder.push(stmts_idx);
@@ -30,7 +30,7 @@ impl Parser {
                 }
                 self.eat();
                 let expr_idx = self.parse_expression();
-                let stmts_idx = self.parse_scope();
+                let stmts_idx = self.parse_scope(expected_depth + 1);
 
 
                 self.stmt.branch_recorder.push(expr_idx);
@@ -42,7 +42,7 @@ impl Parser {
                 }
 
                 self.eat();
-                let stmts_idx = self.parse_scope();
+                let stmts_idx = self.parse_scope(expected_depth + 1);
 
 
                 self.stmt.branch_recorder.push(NONE);
@@ -52,7 +52,7 @@ impl Parser {
         };
 
         match self.peek(){
-            Token::Elif | Token::Else => self.record_branch_idx(b_recorder_start),
+            Token::Elif | Token::Else => self.record_branch_idx(b_recorder_start, expected_depth),
             _ => return
         }
     }
