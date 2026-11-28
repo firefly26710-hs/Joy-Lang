@@ -30,7 +30,12 @@ impl Parser {
             if self.stmt.lbrace_stack.is_empty(){
                 false
             }else{
-            self.error_unclosed_delimiter_token(*self.stmt.lbrace_stack.last().unwrap());
+                dbg!(&self.stmt.lbrace_stack);
+                let len = self.stmt.lbrace_stack.len();
+                for i in 0..len{
+                    let key = self.stmt.lbrace_stack.pop();
+                    self.error_unclosed_delimiter_token(key.unwrap())
+                }
                 true
             }
         }
@@ -58,7 +63,11 @@ impl Parser {
 
 
     pub fn current_line(&self) -> u32{
-        self.error.span_ids[(self.current) as usize] + 1
+        if !self.current as usize ==  self.tokens.len() {
+            self.error.span_ids[(self.current) as usize] + 1
+        }else{
+            self.error.span_ids[(self.current - 1) as usize] + 1
+        }
     }
 
 }

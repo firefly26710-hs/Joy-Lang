@@ -48,7 +48,7 @@ impl Parser {
 
 
 
-        let stmt_idx = self.parse_scope(1);
+        let stmt_idx = self.parse_scope();
         self.stmt.func_recorder.push(stmt_idx);
         let start = self.ast.edge_start();
         self.ast.edges.extend(self.stmt.func_recorder.drain(..));
