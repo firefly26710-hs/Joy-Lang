@@ -1,14 +1,10 @@
 use crate::parser::tree::data::node::Key;
 use crate::semantic::center::sema::Semantic;
 use crate::semantic::symbol::data::ty::Type;
-use crate::semantic::type_check::data::type_state::TypeState;
 
 impl Semantic{
 
-    pub fn look_var_type(var : Key) -> TypeState{
-        todo!()
-    }
-    
+
     pub fn parse_int_type(&mut self, key : Key, is_neg : bool) -> Type{
         if is_neg{self.parse_neg_type(key)}
         else{self.parse_pos_type(key)}
@@ -17,12 +13,7 @@ impl Semantic{
         let interval = &self.intervals[key as usize];
         let start = interval.start as usize;
         let end = interval.end as usize;
-        let int_val: u128 = match self.input[start..end].parse() {
-            Ok(val) => val,
-            Err(val) => {
-                panic!("Expected Int but find {:?}", val)
-            }
-        };
+        let int_val: u128  = self.input[start..end].parse().unwrap();
 
         match int_val{
             0..=128 => Type::i8,
@@ -37,12 +28,7 @@ impl Semantic{
         let interval = &self.intervals[key as usize];
         let start = interval.start as usize;
         let end = interval.end as usize;
-        let int_val: u128 = match self.input[start..end].parse() {
-            Ok(val) => val,
-            Err(val) => {
-                panic!("Expected Int but find {:?}", val)
-            }
-        };
+        let int_val: u128 = self.input[start..end].parse().unwrap();
 
         match int_val{
             0..=127 => Type::i8,

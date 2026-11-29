@@ -9,26 +9,19 @@ impl Semantic{
     pub fn error_between_op_literal_literal(
         &mut self,
         op_key      : Key,
-        expr_idx    : NodeIdx,
         l_node_type : Type,
         r_node_type : Type
     ){
-        let (start_tok_key, end_tok_key)  = self.get_min_and_max_key(expr_idx as usize);
 
-        let span_id = self.error.span_ids[start_tok_key] as usize;
+        let span_id = self.error.span_ids[op_key as usize] as usize;
+        let(start, end) = self.intervals[op_key as usize].get();
         let line = span_id + 1;
-
-        let start_interval = &self.intervals[start_tok_key];
-        let start = start_interval.start as usize;
-
-        let end_interval = &self.intervals[end_tok_key];
-        let end = (end_interval.start  + end_interval.end as u32) as usize;
 
         let op_string = self.from_op_to_string(op_key);
         let left_literal_type = from_type_state_to_string(&l_node_type);
         let right_literal_type = from_type_state_to_string(&r_node_type);
 
-        let issue = TypeIssue::MismatchBetweenOpAndTwoLiterals {op_string, left_literal_type, right_literal_type};
+        let issue = TypeIssue::MismatchBetweenLiteralOpLiteral {op_string, left_literal_type, right_literal_type};
         self.error.type_msg_data.push(
             TypeMsgData::new(
                 issue.clone(),
@@ -45,24 +38,21 @@ impl Semantic{
     pub fn error_between_op_literal(
         &mut self,
         op_key              : Key,
-        error_literal_key   : Key,
         corr_literal_type   : Type,
         error_literal_type  : Type,
     ){
 
         self.error.has_error = true;
 
-        let span_id = self.error.span_ids[error_literal_key as usize] as usize;
+        let span_id = self.error.span_ids[op_key as usize] as usize;
         let line = span_id + 1;
 
-        let interval = &self.intervals[error_literal_key as usize];
+        let interval = &self.intervals[op_key as usize];
         let start = interval.start as usize;
         let end = interval.end as usize;
 
-        let interval = &self.intervals[op_key as usize];
-        let op_start = interval.start as usize;
-        let op_end = interval.end as usize;
-        let op_string = self.input[op_start..op_end].to_string();
+
+        let op_string = self.input[start..end].to_string();
         let correct_literal_type = from_type_state_to_string(&corr_literal_type);
         let error_literal_type = from_type_state_to_string(&error_literal_type);
         let issue = TypeIssue::MismatchBetweenOpLiteral {op_string, correct_literal_type, error_literal_type};
@@ -80,56 +70,17 @@ impl Semantic{
 
 
 
-    pub fn error_between_identifier_literal(
-        &mut self,
-        op_key: Key,
-        l_node_type      : &Type,
-        r_node_type      : &Type
-    ){
-        self.error.has_error = true;
-
-
-        let span_id = self.error.span_ids[op_key as usize] as usize;
-        let line = span_id + 1;
-
-        let (start, end) = self.intervals[op_key as usize].get();
-
-        let left_literal_type = from_type_state_to_string(l_node_type).to_string();
-        let right_literal_type =  from_type_state_to_string(r_node_type).to_string();
-
-        let issue = TypeIssue::MismatchBetweenIdentifierLiteral { left_literal_type,  right_literal_type };
-
-        self.error.type_msg_data.push(
-            TypeMsgData::new(
-                issue.clone(),
-                line,
-                start,
-                end,
-                span_id
-            )
-        );
-
-    }
-
 
     pub fn error_literal_out_of_range(
         &mut self,
-        expr_idx : NodeIdx,
+        op_key : Key,
         expected_type : &Type,
     ){
         self.error.has_error = true;
 
-        let (start_tok_key, end_tok_key)  = self.get_min_and_max_key(expr_idx as usize);
-
-        let span_id = self.error.span_ids[start_tok_key] as usize;
+        let (start, end) = self.intervals[op_key as usize].get();
+        let span_id = self.error.span_ids[op_key as usize] as usize;
         let line = span_id + 1;
-
-        let start_interval = &self.intervals[start_tok_key];
-        let start = start_interval.start as usize;
-
-        let end_interval = &self.intervals[end_tok_key];
-        let end = (end_interval.start  + end_interval.end as u32) as usize;
-
 
 
         let expected_type_string = from_type_to_string(&expected_type).to_string();
@@ -149,17 +100,17 @@ impl Semantic{
 
     pub fn error_mismatch_type_between_literal_literal(
         &mut self,
-        error_literal_key    : Key,
+        op_key               : Key,
         correct_literal_type : &Type,
-        error_literal_type: &Type
+        error_literal_type   : &Type
     ){
         self.error.has_error = true;
 
 
-        let span_id = self.error.span_ids[error_literal_key as usize] as usize;
+        let span_id = self.error.span_ids[op_key as usize] as usize;
         let line = span_id + 1;
 
-        let (start, end) = self.intervals[error_literal_key as usize].get();
+        let (start, end) = self.intervals[op_key as usize].get();
 
 
         let expected_type = from_type_state_to_string(correct_literal_type);
@@ -196,7 +147,7 @@ impl Semantic{
         let start = start_interval.start as usize;
 
         let end_interval = &self.intervals[end_tok_key];
-        let end = (end_interval.start  + end_interval.end as u32) as usize;
+        let end = end_interval.end  as usize;
 
 
         let expected_type = from_type_to_string(declared_type).to_string();
@@ -216,6 +167,35 @@ impl Semantic{
 
     }
 
+    pub fn error_expression_out_of_range(&mut self, expr_idx : NodeIdx, expected_type : &Type){
+        self.error.has_error = true;
+
+        let (start_tok_key, end_tok_key)  = self.get_min_and_max_key(expr_idx as usize);
+
+        let span_id = self.error.span_ids[start_tok_key] as usize;
+        let line = span_id + 1;
+
+        let start_interval = &self.intervals[start_tok_key];
+        let start = start_interval.start as usize;
+
+        let end_interval = &self.intervals[end_tok_key];
+        let end = end_interval.end as usize;
+
+
+        let expected_type_string = from_type_to_string(&expected_type).to_string();
+        let issue = TypeIssue::ExpressionLiteralOutOfRange {expected_type_string};
+
+        self.error.type_msg_data.push(
+            TypeMsgData::new(
+                issue.clone(),
+                line,
+                start,
+                end,
+                span_id
+            )
+        );
+    }
+
     pub fn error_unary_mismatch_type(
         &mut self,
         op_key : Key,
@@ -233,7 +213,7 @@ impl Semantic{
         let start = start_interval.start as usize;
 
         let end_interval = &self.intervals[end_tok_key];
-        let end = (end_interval.start  + end_interval.end as u32) as usize;
+        let end = end_interval.end as usize;
 
         let interval = &self.intervals[op_key as usize];
         let op_start = interval.start as usize;

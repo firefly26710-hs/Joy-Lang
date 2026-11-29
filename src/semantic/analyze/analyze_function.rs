@@ -4,8 +4,6 @@ use crate::semantic::symbol::data::source_kind::SourceKind;
 
 impl Semantic {
     pub fn analyze_function(&mut self, func_idx: usize) {
-        
-        
         let node = &self.nodes[func_idx];
         let (start, end) = node.usize_get();
         let edges = &self.edges[start..=end];
@@ -46,7 +44,7 @@ impl Semantic {
             return;
         }else{
             if !self.is_last_type_ret(scope_idx) && !self.is_branch_type_ret(scope_idx){
-                panic!("Mismatch Return");
+                self.error_no_void_no_ret(ret_type_key, ret_type);
             }
         }
     }
@@ -85,7 +83,5 @@ impl Semantic {
 
     }
 
-    pub fn seek_is_last_stmt_ret(func_idx : usize){
 
-    }
 }

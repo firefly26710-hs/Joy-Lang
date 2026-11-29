@@ -8,10 +8,10 @@ impl Semantic{
         let node = &self.nodes[ret_idx];
         let(start, end) = node.usize_get();
         let edge = &self.edges[start..=end];
-        let func_name_key = self.nodes[edge[0] as usize].key;
+        let func_name_key = self.nodes[edge[1] as usize].key;
         let ret_type = self.look_up_ret_type(func_name_key);
 
-        let expr_idx = edge[1];
+        let expr_idx = edge[2];
 
 
 
@@ -20,10 +20,12 @@ impl Semantic{
                 return;
             },
             (Type::void, expr_idx) if expr_idx == NONE => {
-                panic!("Expected Return Void but find expr");
+                let expr_type = self.type_check(&Type::void, expr_idx, depth);
+                self.error_void_but_expr(expr_idx, &expr_type);
             },
             (any, expr_idx) if any != &Type::void && expr_idx == NONE => {
-                panic!("Mismatch return type")
+                let ret_key = self.nodes[edge[0] as usize].key;
+                self.error_no_void_no_expr(ret_key, &any.clone());
             },
             (any, expr_idx) => {
                 self.type_check(&any.clone(), expr_idx, depth);

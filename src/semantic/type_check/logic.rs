@@ -31,7 +31,7 @@ impl Semantic {
                 TypeState::Stable(ty) => {
                     ty
                 },
-                TypeState::Phi(key) => {
+                TypeState::Phi(_) => {
                     Type::phi
                 }
             }
@@ -45,7 +45,7 @@ impl Semantic {
                     }
 
                     if weight(declared_type) <  weight(expr_type) {
-                        self.error_mismatch_type_with_expression(expr_idx, declared_type, expr_type);
+                       self.error_expression_out_of_range(expr_idx, declared_type);
                     }
 
                     declared_type.clone()
@@ -63,7 +63,7 @@ impl Semantic {
 
                     declared_type.clone()
                 },
-                TypeState::Bool(key) => {
+                TypeState::Bool(_) => {
                     if declared_type != &Type::bool{
                         self.error_mismatch_type_with_expression(expr_idx, declared_type, &Type::bool);
                     }
@@ -73,16 +73,16 @@ impl Semantic {
                 },
                 TypeState::Stable(expr_type) => {
                     if !is_in_same_set(declared_type, &expr_type){
-                        panic!("Expected {:?}, find {:?}", declared_type, expr_type);
+                        self.error_mismatch_type_with_expression(expr_idx, declared_type, &expr_type);
                         return declared_type.clone();
                     }
 
                     if weight(declared_type) < weight(&expr_type){
-                        panic!("Expression out of range for {:?}", declared_type);
+                       self.error_expression_out_of_range(expr_idx, declared_type);
                     }
 
                     if weight(declared_type) > weight(&expr_type){
-                        panic!("Expected {:?}, find {:?}", declared_type, expr_type);
+                        self.error_mismatch_type_with_expression(expr_idx, declared_type, &expr_type)
                     }
 
                     declared_type.clone()
@@ -132,7 +132,12 @@ impl Semantic {
 
                                     },
                                     TypeState::Stable(ty) => {
-                                        todo!()
+                                        if weight(&ty) == 0{
+                                        self.error_unary_mismatch_type(key, r_idx, Type::bool);
+                                        }
+
+                                        TypeState::Stable(ty)
+
                                     },
                                     TypeState::Phi(_) => {
                                         TypeState::Phi(key)
@@ -156,7 +161,12 @@ impl Semantic {
                                         TypeState::Bool(key)
                                     },
                                     TypeState::Stable(ty) => {
-                                        todo!()
+                                        if weight(&ty) > 0{
+                                            self.error_unary_mismatch_type(key, r_idx, ty);
+                                            return TypeState::Phi(key);
+                                        }
+
+                                        TypeState::Bool(key)
                                     },
                                     TypeState::Phi(_) => {
                                         TypeState::Phi(key)
@@ -185,7 +195,7 @@ impl Semantic {
                             Token::LogicAnd | Token::LogicOr => {
                                 let l_state = self.get_expr_type_state(l_idx, var_depth);
                                 let r_state = self.get_expr_type_state(r_idx, var_depth);
-                                self.check_binary_op_matches(&l_state, &r_state, expr_idx, key)
+                                self.check_binary_op_matches(&l_state, &r_state, expr_idx)
                             },
                             _ => unreachable!()
                         }

@@ -1,5 +1,4 @@
 use crate::{semantic::center::sema::Semantic, semantic::symbol::data::ty::Type};
-use crate::parser::tree::data::ast::NONE;
 
 impl Semantic {
     pub fn analyze_if(&mut self, kw_idx: usize, depth: u8) {

@@ -2,15 +2,16 @@ pub mod lexer;
 pub mod parser;
 pub mod semantic;
 
-//use crate::llvm::codegen::Codegen;
+//use crate::::codegen::Codegen;
 use crate::lexer::center::lex::Lexer;
 use crate::parser::center::par::Parser;
 use crate::semantic::center::sema::Semantic;
-//use inkwell::OptimizationLevel;
-//use inkwell::context::Context;
+use inkwell::OptimizationLevel;
+use inkwell::context::Context;
 use std::env;
 use std::fs::File;
 use std::io::Read;
+use comp::llvm::codegen::Codegen;
 
 fn main() {
     let args: Vec<String> = env::args().collect();
@@ -51,28 +52,22 @@ fn main() {
 #[test]
 fn diag_test() {
     let input = "
-    fn add() = void{
-        while 1 == 1{
-           var = 5;
-
-
-
+    fn main() = void{
+        var x = 5;
+    }
     "
     .to_string();
     let input = input + "\n\0\0\0";
     let mut lexer = Lexer::init(input, "main.joy".to_string());
     lexer.tokenize();
-     lexer.print_output();
     let mut parser = Parser::init(lexer);
     parser.build_tree();
-   // parser.print_node();
 
     let mut semantic = Semantic::init(parser);
     semantic.analyze_tree();
-    //semantic.print_control_flow();
-    //semantic.print_variable_symbol();
-    //  let context = Context::create();
-    //  let mut llvm = Codegen::init(&context, parser);
-    //  llvm.compile();
-    //  llvm.module.print_to_stderr();
+
+    let context = Context::create();
+      let mut llvm = Codegen::init(&context, semantic);
+      llvm.compile();
+      llvm.module.print_to_stderr();
 }

@@ -3,6 +3,8 @@ use colored::Colorize;
 use crate::parser::diagnostic::source::issue::ParserIssue;
 use crate::parser::diagnostic::source::msg_data::ParserMsgData;
 use crate::semantic::center::sema::Semantic;
+use crate::semantic::diagnostic::data::func_issue::FunctionIssue;
+use crate::semantic::diagnostic::data::func_msg_data::FuncMsgData;
 use crate::semantic::diagnostic::data::scope_issue::ScopeIssue;
 use crate::semantic::diagnostic::data::scope_msg_data::ScopeMsgData;
 use crate::semantic::diagnostic::data::type_issue::TypeIssue;
@@ -22,6 +24,11 @@ impl Semantic{
         for msg_data in &self.error.scope_msg_data{
             let data = msg_data;
             self.build_scope_message(data);
+        }
+
+        for msg_data in &self.error.func_msg_data{
+            let data = msg_data;
+            self.build_func_message(data);
         }
         exit(1);
     }
@@ -91,16 +98,11 @@ impl Semantic{
                 }.to_string()
 
             },
-            TypeIssue::MismatchBetweenOpAndTwoLiterals {op_string, left_literal_type, right_literal_type } => {
+            TypeIssue::MismatchBetweenLiteralOpLiteral {op_string, left_literal_type, right_literal_type } => {
                 format!("cannot '{op_string}' with {left_literal_type} and {right_literal_type}")
             }
             TypeIssue::LiteralOutOfRange {expected_type_string} => {
                 format!("literal out of range for {expected_type_string}")
-            },
-            TypeIssue::MismatchBetweenIdentifierLiteral {
-                left_literal_type, right_literal_type
-            } => {
-                format!("cannot use {right_literal_type} after {left_literal_type}")
             },
             TypeIssue::MismatchType {
                 expected_type, actual_type} => {
@@ -112,9 +114,10 @@ impl Semantic{
                     "not" => format!("cannot apply unary operator 'not' to the type {right_type}"),
                     _ => unreachable!()
                 }
+            },
+            TypeIssue::ExpressionLiteralOutOfRange {  expected_type_string } => {
+                format!("expression out of range for {expected_type_string}")
             }
-
-
         };
 
 
@@ -175,9 +178,6 @@ impl Semantic{
             ScopeIssue::FunctionNotFound {unknown_fn_string} => {
                 format!("cannot find function '{unknown_fn_string}'")
             },
-            ScopeIssue::DuplicateFunctionName {fn_string} => {
-                format!("found duplicate function name '{fn_string}'")
-            }
         };
 
 
@@ -185,6 +185,69 @@ impl Semantic{
         println!("    {line}|  {left_correct_part}{wrong_part}{right_correct_part}");
         println!("     |  {space}{yellow_notices}");
 
+    }
+
+    pub fn build_func_message(&self, msg_data : &FuncMsgData){
+        let issue = &msg_data.issue;
+        let line = msg_data.line.to_string().blue().bold();
+        let wrong_tok_start = msg_data.token_start;
+        let wrong_tok_end = msg_data.token_end;
+
+        let span_id =msg_data.span_id;
+        let span = self.error.spans[span_id];
+        let span_start = span.0 as usize;
+        let span_length = span.1 as usize;
+        let mut sentence = &self.input[span_start..span_length];
+
+        if sentence.contains("\n"){
+            let length = sentence.len();
+            sentence = &sentence[..length - 1];
+        }
+        let rlt_start = wrong_tok_start - span_start;
+        let rlt_end = wrong_tok_end - span_start;
+
+
+        let left_correct_part = &sentence[0..rlt_start];
+        let wrong_part = &sentence[rlt_start..rlt_end].red();
+        let right_correct_part = &sentence[rlt_end..];
+
+        let mut space = String::new();
+        for _ in 0..left_correct_part.len(){
+            space.push_str(" ");
+        }
+
+        let file_name = &self
+            .error.file_name;
+        let error = "error".red();
+        let col = (rlt_start + 1).to_string().blue().bold();
+
+        let mut no_color_notices = "^".to_string();
+        for _ in 0..wrong_part.len() - 1 {
+            no_color_notices.push_str("~");
+        }
+        let yellow_notices = no_color_notices.yellow();
+
+        let info = match issue{
+            FunctionIssue::DuplicateFunctionName {fn_string} => {
+                format!("the name {fn_string} is defined multiple times")
+            },
+            FunctionIssue::VoidButExpr {expr_type} => {
+                format!("expected return type void, found type {expr_type}")
+            },
+            FunctionIssue::NoVoidButNoExpr {ret_type} => {
+                format!("expected return type {ret_type}, found type void")
+            },
+            FunctionIssue::MismatchRetType {ret_type, expr_type} => {
+                format!("expected return type {ret_type}, found type {expr_type}")
+            },
+            FunctionIssue::NoVoidNoRet {ret_type} => {
+                format!("expected return type {ret_type}, found type void")
+            }
+        };
+
+        println!("{file_name}:{line}:{col}: {error}: {info} ");
+        println!("{:>5}|   {left_correct_part}{wrong_part}{right_correct_part}", line);
+        println!("{:>5}|   {space}{yellow_notices}", " ");
     }
 
 

@@ -1,7 +1,9 @@
 #[derive(Debug, Clone, PartialEq)]
 
 pub enum FunctionIssue{
-    MismatchesRetTypeWithExpr {ret_type_string : String, actual_type_string : String},
-    MismatchesRetTypeWithOutExpr{ret_type_string : String},
-    NotRetVoidButNoReturn{ret_type_string : String}
+    MismatchRetType{ret_type : String, expr_type : String},
+    VoidButExpr{expr_type : String},
+    NoVoidButNoExpr{ret_type : String},
+    DuplicateFunctionName{fn_string : String},
+    NoVoidNoRet {ret_type : String}
 }

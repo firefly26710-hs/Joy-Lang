@@ -1,4 +1,3 @@
-use crate::lexer::tokenizer::source::interval::Interval;
 use crate::lexer::tokenizer::source::token::Token;
 use crate::parser::tree::data::ast::NONE;
 

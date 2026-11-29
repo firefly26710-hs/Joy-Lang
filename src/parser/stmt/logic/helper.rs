@@ -32,7 +32,7 @@ impl Parser {
             }else{
                 dbg!(&self.stmt.lbrace_stack);
                 let len = self.stmt.lbrace_stack.len();
-                for i in 0..len{
+                for _ in 0..len{
                     let key = self.stmt.lbrace_stack.pop();
                     self.error_unclosed_delimiter_token(key.unwrap())
                 }

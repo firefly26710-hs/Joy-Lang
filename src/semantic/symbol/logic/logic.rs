@@ -10,6 +10,7 @@ use crate::semantic::type_check::data::type_state::TypeState;
 
 impl Semantic {
     pub fn assign_function(&mut self, func_idx: NodeIdx) {
+        if func_idx == NONE{return;}
         let node = &self.nodes[func_idx as usize];
         let (start, end) = (node.start as usize, (node.start + node.len as u32) as usize);
         let name_node = self.edges[start..=end][0];

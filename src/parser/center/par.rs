@@ -33,21 +33,7 @@ impl Parser{
         }
     }
 
-    pub fn build_tree(&mut self){
-        while self.peek() != &Token::EOF{
-            let func_idx = self.parse_function();
-            self.stmt.programs.push(func_idx)
-        }
-
-        let start = self.ast.edge_start();
-        self.ast.edges.extend(self.stmt.programs.drain(..));
-        let end = self.ast.edge_end();
-
-       
-        self.push_node(Token::Program, NONE, start, end);
-
-
-    }
+    
 
     
 

@@ -18,7 +18,12 @@ impl Parser{
 
 
              if stmt_idx == NONE{
+
                  while !matches!(self.peek(), Token::EOF | Token::Fn) && !is_stmt(self.peek()) {
+                     if matches!(self.peek(), Token::Rbrace){
+                         self.stmt.lbrace_stack.pop();
+                     }
+
                      self.eat();
                  }
              }
@@ -57,7 +62,7 @@ impl Parser{
         }
     }
 }
-fn is_stmt(peek : &Token) -> bool{
+pub fn is_stmt(peek : &Token) -> bool{
     matches!(peek,
         Token::Var|
         Token::If |

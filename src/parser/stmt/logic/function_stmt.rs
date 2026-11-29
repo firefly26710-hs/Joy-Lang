@@ -62,6 +62,7 @@ impl Parser {
 
 
     pub fn parse_ret(&mut self) -> NodeIdx{
+        let ret_tok_idx = self.push_leaf(Token::Ret, self.current);
         self.eat();
         let expr_idx : Option<NodeIdx> = if is_expr_val(&self.peek()){
             Some(self.parse_expression())
@@ -72,9 +73,11 @@ impl Parser {
 
 
         let start = self.ast.edge_start();
+        self.ast.edge_push(ret_tok_idx);
 
         let ident_node_idx =self.push_leaf(Token::Ident, self.curr_func_key);
         self.ast.edges.push(ident_node_idx);
+        
         if expr_idx != None{
             self.ast.edges.push(expr_idx.unwrap())
         }else{
