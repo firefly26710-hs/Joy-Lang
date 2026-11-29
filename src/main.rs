@@ -53,6 +53,8 @@ fn diag_test() {
     let input = "
     fn add() = void{
         while 1 == 1{
+           var = 5;
+
 
 
     "
@@ -60,7 +62,7 @@ fn diag_test() {
     let input = input + "\n\0\0\0";
     let mut lexer = Lexer::init(input, "main.joy".to_string());
     lexer.tokenize();
-    // lexer.print_output();
+     lexer.print_output();
     let mut parser = Parser::init(lexer);
     parser.build_tree();
    // parser.print_node();

@@ -11,7 +11,6 @@ impl Parser {
         start: u32,
         end  : u32
     ) -> NodeIdx{
-        dbg!(&tok);
         self.ast.nodes.push(
             Node::new(tok, key, start, (end - start) as u16)
         );

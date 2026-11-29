@@ -17,9 +17,7 @@ impl Parser{
 
         if self.mismatch_tok(&Token::Vertical){return NONE}
 
-
         let step_number_idx = self.parse_expression();
-
 
 
         let block_idx = self.parse_scope();

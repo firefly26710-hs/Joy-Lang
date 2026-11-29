@@ -9,14 +9,16 @@ impl Parser{
 
 
         while !matches!(self.peek(), Token::Rbrace){
-             let stmt_idx = self.matches_stmts();
-            self.stmt.scope_recorder.push(stmt_idx);
             if matches!(self.peek(), Token::Fn | Token::EOF){
                 break;
             }
 
+             let stmt_idx = self.matches_stmts();
+            self.stmt.scope_recorder.push(stmt_idx);
+
+
              if stmt_idx == NONE{
-                 while !is_stmt(self.peek()) || !matches!(self.peek(), Token::EOF | Token::Fn){
+                 while !matches!(self.peek(), Token::EOF | Token::Fn) && !is_stmt(self.peek()) {
                      self.eat();
                  }
              }
