@@ -1,5 +1,6 @@
 use inkwell::types::BasicTypeEnum;
-use inkwell::values::BasicValueEnum;
+use inkwell::values::{BasicValueEnum, PointerValue};
+use crate::lexer::tokenizer::source::token::Token;
 use crate::llvm::codegen::Codegen;
 use crate::parser::tree::data::node::Key;
 use crate::semantic::symbol::data::source_kind::SourceKind;
@@ -42,6 +43,16 @@ impl<'ctx> Codegen<'ctx>{
         }
 
         usize::MAX
+    }
+
+    pub fn get_var_ptr(&self, input_key : Key) -> PointerValue<'ctx>{
+        for (i, key) in self.semantic.v_symbol.var_keys.iter().enumerate(){
+            if self.semantic.matches_str(input_key, *key){
+                return self.variables[i];
+            }
+        }
+
+        panic!("Can't find variable")
     }
     
     pub fn get_type_context(&self, ty : &Type) -> BasicTypeEnum<'ctx>{
@@ -101,4 +112,16 @@ impl<'ctx> Codegen<'ctx>{
         else{false}
     }
 
+}
+
+pub fn is_comparison_op(tok : &Token) -> bool{
+    matches!(tok, Token::EqEq   | Token::NotEq | Token::Grt | Token::Les| Token::GrtEq  | Token::LesEq )
+}
+
+pub fn is_binary_op(tok : &Token) -> bool{
+    matches!(tok, Token::LogicAnd | Token::LogicOr)
+}
+
+pub fn is_expr(tok : &Token) -> bool{
+    matches!(tok, Token::Int| Token::Float | Token::True | Token::False | Token::Sub)
 }

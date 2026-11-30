@@ -107,7 +107,7 @@ impl<'ctx>Codegen<'ctx>{
         self.current_fn = Some(func);
 
         let scope_idx = *edges.last().unwrap();
-        self.build_stmts(scope_idx, 1);
+        self.build_scope(scope_idx, 1);
 
         if self.builder.get_insert_block().unwrap().get_terminator().is_none() {
             self.builder.build_return(None).unwrap();
@@ -142,13 +142,11 @@ impl<'ctx>Codegen<'ctx>{
         let name_key = name_node.key;
         let has_param = edges.len() > 1;
         if has_param{
-            let param_count = (edges.len() - 1) / 2;
-
-
-            let start = self.get_param_type_start(name_key);
+            let param_count = edges.len() - 1;
+            let b_start = self.get_param_type_start(name_key);
             for i in 0..param_count{
-                let expr_idx = self.semantic.edges[1 + i] as usize;
-                let ty = &self.semantic.v_symbol.var_types[start + i];
+                let expr_idx = self.semantic.edges[start..=end][1 + i] as usize;
+                let ty = &self.semantic.v_symbol.var_types[b_start + i];
                 let val = self.build_expr(expr_idx, &ty.clone(), depth);
                 self.call_param_types.push(val.into());
             }
@@ -163,6 +161,45 @@ impl<'ctx>Codegen<'ctx>{
         self.builder.build_call(func, &self.call_param_types, format!("function {name_str}").as_str()).unwrap();
         self.call_param_types.clear();
         
+    }
+
+    pub fn build_print_stmt(&mut self, start: usize, end: usize, depth : u8){
+        let print_func = match self.module.get_function("printf") {
+            Some(func) => func,
+            None => {
+                let i32_type = self.context.i32_type();
+                let i8_ptr_type = self.context.ptr_type(inkwell::AddressSpace::default());
+                let print_type = i32_type.fn_type(&[i8_ptr_type.into()], true);
+                self.module.add_function("printf", print_type, None)
+            }
+        };
+
+        let edges = &self.semantic.edges[start..=end];
+        let type_idx = edges[0];
+        let expr_idx = edges[1];
+
+        let key = self.get_node(type_idx).key;
+        let ty= &self.semantic.type_mapping(key);
+
+        let format = match ty{
+            Type::i32 | Type::bool    => "%d",
+            Type::f64    			  => "%f",
+            _ => unreachable!()
+        };
+
+        let expr_val = self.build_expr(expr_idx as usize, ty, depth);
+        let format_str = self.builder.build_global_string_ptr(
+            format, "print_fmt"
+        ).unwrap();
+        self.builder.build_call(
+            print_func,
+            &[
+                format_str.as_pointer_value().into(),
+                expr_val.into()
+            ],
+            "print_call"
+        ).unwrap();
+
     }
 
     pub fn get_func_ptr(&self, key : u32) -> FunctionValue<'ctx> {

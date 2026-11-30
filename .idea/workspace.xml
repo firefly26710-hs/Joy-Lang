@@ -12,19 +12,18 @@
   </component>
   <component name="ChangeListManager">
     <list default="true" id="de8d06d8-26bf-44f7-8fa3-8534debefe3c" name="Changes" comment="">
-      <change afterPath="$PROJECT_DIR$/src/llvm/stmt/var_stmt.rs" afterDir="false" />
       <change beforePath="$PROJECT_DIR$/.idea/workspace.xml" beforeDir="false" afterPath="$PROJECT_DIR$/.idea/workspace.xml" afterDir="false" />
       <change beforePath="$PROJECT_DIR$/src/llvm/expr.rs" beforeDir="false" afterPath="$PROJECT_DIR$/src/llvm/expr.rs" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/src/llvm/stmt/branch_stmt.rs" beforeDir="false" afterPath="$PROJECT_DIR$/src/llvm/stmt/branch_stmt.rs" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/src/llvm/stmt/func_stmt.rs" beforeDir="false" afterPath="$PROJECT_DIR$/src/llvm/stmt/func_stmt.rs" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/src/llvm/stmt/helper.rs" beforeDir="false" afterPath="$PROJECT_DIR$/src/llvm/stmt/helper.rs" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/src/llvm/stmt/loop_stmt.rs" beforeDir="false" afterPath="$PROJECT_DIR$/src/llvm/stmt/loop_stmt.rs" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/src/llvm/stmt/mod.rs" beforeDir="false" afterPath="$PROJECT_DIR$/src/llvm/stmt/mod.rs" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/src/llvm/stmt/other_stmt.rs" beforeDir="false" afterPath="$PROJECT_DIR$/src/llvm/stmt/other_stmt.rs" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/src/llvm/mod.rs" beforeDir="false" afterPath="$PROJECT_DIR$/src/llvm/mod.rs" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/src/llvm/stmt/branch_stmt.rs" beforeDir="false" afterPath="$PROJECT_DIR$/src/llvm/build/build_branch.rs" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/src/llvm/stmt/func_stmt.rs" beforeDir="false" afterPath="$PROJECT_DIR$/src/llvm/build/build_function.rs" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/src/llvm/stmt/helper.rs" beforeDir="false" afterPath="$PROJECT_DIR$/src/llvm/build/helper.rs" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/src/llvm/stmt/loop_stmt.rs" beforeDir="false" afterPath="$PROJECT_DIR$/src/llvm/build/build_loop.rs" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/src/llvm/stmt/mod.rs" beforeDir="false" afterPath="$PROJECT_DIR$/src/llvm/build/mod.rs" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/src/llvm/stmt/other_stmt.rs" beforeDir="false" afterPath="$PROJECT_DIR$/src/llvm/build/other_stmt.rs" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/src/llvm/stmt/var_stmt.rs" beforeDir="false" afterPath="$PROJECT_DIR$/src/llvm/build/var_stmt.rs" afterDir="false" />
       <change beforePath="$PROJECT_DIR$/src/main.rs" beforeDir="false" afterPath="$PROJECT_DIR$/src/main.rs" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/src/semantic/analyze/helper.rs" beforeDir="false" />
-      <change beforePath="$PROJECT_DIR$/src/semantic/analyze/mod.rs" beforeDir="false" afterPath="$PROJECT_DIR$/src/semantic/analyze/mod.rs" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/src/semantic/type_check/regular_op_part.rs" beforeDir="false" afterPath="$PROJECT_DIR$/src/semantic/type_check/regular_op_part.rs" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/src/parser/center/par.rs" beforeDir="false" afterPath="$PROJECT_DIR$/src/parser/center/par.rs" afterDir="false" />
     </list>
     <option name="SHOW_DIALOG" value="false" />
     <option name="HIGHLIGHT_CONFLICTS" value="true" />
@@ -218,7 +217,7 @@
     <breakpoint-manager>
       <breakpoints>
         <line-breakpoint enabled="true" type="com.jetbrains.cidr.execution.debugger.OCBreakpointType">
-          <url>file://$PROJECT_DIR$/src/llvm/expr.rs</url>
+          <url>file://$PROJECT_DIR$/src/llvm/build/expr.rs</url>
           <line>3</line>
           <option name="timeStamp" value="5" />
         </line-breakpoint>
@@ -236,8 +235,8 @@
           <option name="timeStamp" value="14" />
         </line-breakpoint>
         <line-breakpoint enabled="true" type="com.jetbrains.cidr.execution.debugger.OCBreakpointType">
-          <url>file://$PROJECT_DIR$/src/llvm/expr.rs</url>
-          <line>73</line>
+          <url>file://$PROJECT_DIR$/src/llvm/build/expr.rs</url>
+          <line>71</line>
           <option name="timeStamp" value="15" />
         </line-breakpoint>
         <line-breakpoint enabled="true" type="com.jetbrains.cidr.execution.debugger.OCBreakpointType">

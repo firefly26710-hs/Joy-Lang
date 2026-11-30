@@ -1,4 +1,5 @@
 use crate::llvm::codegen::Codegen;
+use crate::parser::tree::data::ast::NONE;
 use crate::semantic::symbol::data::ty::Type;
 
 impl<'ctx>Codegen<'ctx>{
@@ -37,7 +38,7 @@ impl<'ctx>Codegen<'ctx>{
                 let prev_stmt_idx = self.semantic.edges[start..=end][((i - 1) * 2) + 1];
 
 
-                let is_else = curr_expr_idx == 4294967295;
+                let is_else = curr_expr_idx == NONE;
 
                 if !is_else{
                     //prev cond
@@ -50,7 +51,7 @@ impl<'ctx>Codegen<'ctx>{
 
                     //prev body
                     self.builder.position_at_end(prev_body_bb);
-                    self.build_stmts(prev_stmt_idx, depth + 1);
+                    self.build_scope(prev_stmt_idx, depth + 1);
                     self.builder.build_unconditional_branch(end_bb).unwrap();
                 }else{
                     //prev cond
@@ -62,14 +63,14 @@ impl<'ctx>Codegen<'ctx>{
 
                     //prev body
                     self.builder.position_at_end(prev_body_bb);
-                    self.build_stmts(prev_stmt_idx, depth + 1);
+                    self.build_scope(prev_stmt_idx, depth + 1);
 
                     //cur cond
                     self.builder.position_at_end(cur_cond_bb);
                     self.builder.build_unconditional_branch(self.body_blocks[i]).unwrap();
 
                     self.builder.position_at_end(self.body_blocks[i]);
-                    self.build_stmts(curr_stmt_idx, depth + 1);
+                    self.build_scope(curr_stmt_idx, depth + 1);
                     self.builder.build_unconditional_branch(end_bb).unwrap();
                 }
             }
@@ -91,7 +92,7 @@ impl<'ctx>Codegen<'ctx>{
 
                 //prev body
                 self.builder.position_at_end(prev_body_bb);
-                self.build_stmts(last_stmt_idx, depth + 1);
+                self.build_scope(last_stmt_idx, depth + 1);
                 self.builder.build_unconditional_branch(end_bb).unwrap();
             }
         }else{
@@ -108,7 +109,7 @@ impl<'ctx>Codegen<'ctx>{
             self.builder.build_conditional_branch(cond_val, if_body, end_bb).unwrap();
 
             self.builder.position_at_end(if_body);
-            self.build_stmts(stmt_idx, depth + 1);
+            self.build_scope(stmt_idx, depth + 1);
             self.builder.build_unconditional_branch(end_bb).unwrap();
         }
 

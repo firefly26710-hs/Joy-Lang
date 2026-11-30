@@ -1,5 +1,4 @@
 use crate::llvm::codegen::Codegen;
-use inkwell::values::BasicValueEnum;
 use crate::semantic::symbol::data::ty::Type;
 
 impl<'ctx>Codegen<'ctx>{
@@ -63,7 +62,7 @@ impl<'ctx>Codegen<'ctx>{
         //for.body
 
         self.builder.position_at_end(body_bb);
-        self.build_stmts(scope_idx, depth + 1);
+        self.build_scope(scope_idx, depth + 1);
         self.builder.build_unconditional_branch(step_bb).unwrap();
 
 
@@ -106,7 +105,7 @@ impl<'ctx>Codegen<'ctx>{
 
         //while.body
         self.builder.position_at_end(body_bb);
-        self.build_stmts(stmt_idx, depth + 1);
+        self.build_scope(stmt_idx, depth + 1);
         self.builder.build_unconditional_branch(cond_bb).unwrap();
 
         //while.end

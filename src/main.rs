@@ -57,8 +57,7 @@ fn diag_test() {
     }
 
     fn main() = void{
-       var x = 1 + add(6, 7);
-       print(i32, x);
+       print(i32, add(6, 7));
     }
     "
     .to_string();
@@ -67,9 +66,10 @@ fn diag_test() {
     lexer.tokenize();
     let mut parser = Parser::init(lexer);
     parser.build_tree();
+    parser.print_node();
     let mut semantic = Semantic::init(parser);
     semantic.analyze_tree();
-    semantic.print_variable_symbol();
+    //semantic.print_variable_symbol();
     let context = Context::create();
     let mut llvm = Codegen::init(&context, semantic);
     llvm.compile();

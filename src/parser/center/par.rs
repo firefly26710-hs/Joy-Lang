@@ -3,7 +3,7 @@ use crate::lexer::diagnostic::source::data::Error;
 use crate::lexer::tokenizer::source::interval::Interval;
 use crate::lexer::tokenizer::source::token::Token;
 use crate::parser::stmt::data::stmt_data::Stmt;
-use crate::parser::tree::data::ast::{AST, NONE};
+use crate::parser::tree::data::ast::{AST};
 use crate::parser::tree::data::node::Key;
 
 pub struct Parser{
