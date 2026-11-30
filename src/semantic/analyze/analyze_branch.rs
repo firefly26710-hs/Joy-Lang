@@ -6,7 +6,7 @@ impl Semantic {
         let (start, end) = node.usize_get();
 
 
-        let len = self.edges[start..end].len();
+        let len = self.edges[start..=end].len();
         for i in 0..(len / 2) {
             let expr_idx = self.edges[start..=end][2 * i];
             let stmt_idx = self.edges[start..=end][2 * i + 1];

@@ -39,6 +39,7 @@ impl Parser{
 
 
     pub fn ident_branch(&mut self) -> NodeIdx{
+       
         match self.peek_next(){
             Token::Lparen => self.parse_func_call(),
             Token::Eq |Token::AddEq | Token::SubEq | Token::MulEq | Token::DivEq

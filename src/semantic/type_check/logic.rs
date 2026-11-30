@@ -98,6 +98,13 @@ impl Semantic {
         let tok = &node.token;
         let key = node.key;
         let(left_span, right_span) = node.u32_get();
+        if matches!(tok, Token::CallKw){
+             self.analyze_call(expr_idx as usize, var_depth);
+             let name_node_idx = self.edges[left_span as usize..=right_span as usize][0] as usize;
+             let func_key = self.nodes[name_node_idx].key;
+             return TypeState::Stable(self.look_up_ret_type(func_key).clone());
+        }
+
 
         match(left_span, right_span){
             (NONE, NONE) => match tok{
@@ -182,8 +189,6 @@ impl Semantic {
 
                                 let l_state = self.get_expr_type_state(l_idx, var_depth);
                                 let r_state = self.get_expr_type_state(r_idx, var_depth);
-                                dbg!(&l_state);
-                                dbg!(&r_state);
                                 self.check_regular_op_matches(&l_state, &r_state, expr_idx, key)
                             },
                             Token::Grt| Token::GrtEq | Token::Les | Token::LesEq|

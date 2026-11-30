@@ -1,17 +1,17 @@
 pub mod lexer;
 pub mod parser;
 pub mod semantic;
+pub mod llvm;
 
-//use crate::::codegen::Codegen;
 use crate::lexer::center::lex::Lexer;
 use crate::parser::center::par::Parser;
 use crate::semantic::center::sema::Semantic;
 use inkwell::OptimizationLevel;
-use inkwell::context::Context;
 use std::env;
 use std::fs::File;
 use std::io::Read;
-use comp::llvm::codegen::Codegen;
+use inkwell::context::Context;
+use crate::llvm::codegen::Codegen;
 
 fn main() {
     let args: Vec<String> = env::args().collect();
@@ -31,12 +31,12 @@ fn main() {
     // lexer.print_output();
     let mut parser = Parser::init(lexer);
     parser.build_tree();
-
+    parser.print_node();
     let mut semantic = Semantic::init(parser);
     semantic.analyze_tree();
-    // let context = Context::create();
-    //let mut llvm = Codegen::init(&context, parser);
-    // llvm.compile();
+    //let context = Context::create();
+    //let mut llvm = Codegen::init(&context, semantic);
+    //llvm.compile();
     //
     //
     // let engine = llvm.module.create_jit_execution_engine(OptimizationLevel::None).unwrap();
@@ -52,8 +52,14 @@ fn main() {
 #[test]
 fn diag_test() {
     let input = "
+    fn add(a : i32, b : i32) = i32{
+        return a + b;
+    }
+
     fn main() = void{
-        var x = 5;
+       for i in 0..5 | 1{
+            var x = 5;
+       }
     }
     "
     .to_string();
@@ -62,12 +68,22 @@ fn diag_test() {
     lexer.tokenize();
     let mut parser = Parser::init(lexer);
     parser.build_tree();
-
+   // parser.print_node();
     let mut semantic = Semantic::init(parser);
     semantic.analyze_tree();
-
+    semantic.print_variable_symbol();
     let context = Context::create();
-      let mut llvm = Codegen::init(&context, semantic);
-      llvm.compile();
-      llvm.module.print_to_stderr();
+    let mut llvm = Codegen::init(&context, semantic);
+    llvm.compile();
+    llvm.module.print_to_stderr();
+
+     let engine = llvm.module.create_jit_execution_engine(OptimizationLevel::None).unwrap();
+
+      unsafe {
+          let main_fn: inkwell::execution_engine::JitFunction<unsafe extern "C" fn()> =
+              engine.get_function("main").unwrap();
+
+          main_fn.call();
+      }
+
 }

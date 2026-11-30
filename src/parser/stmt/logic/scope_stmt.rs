@@ -18,9 +18,9 @@ impl Parser{
 
 
              if stmt_idx == NONE{
-
                  while !matches!(self.peek(), Token::EOF | Token::Fn) && !is_stmt(self.peek()) {
-                     if matches!(self.peek(), Token::Rbrace){
+                     if matches!(self.peek(), Token::Lbrace){self.stmt.lbrace_stack.push(self.current)}
+                     if !self.stmt.lbrace_stack.is_empty() && matches!(self.peek(), Token::Rbrace){
                          self.stmt.lbrace_stack.pop();
                      }
 

@@ -1,31 +1,29 @@
-use crate::lexer::tokenizer::source::interval::{End, Start};
 use crate::llvm::codegen::Codegen;
-use crate::parser::tree::ast::{NONE};
 use inkwell::types::BasicTypeEnum;
 use inkwell::values::BasicValueEnum;
 use inkwell::{FloatPredicate, IntPredicate};
 use crate::lexer::tokenizer::source::token::Token;
+use crate::parser::tree::data::ast::NONE;
+use crate::semantic::symbol::data::ty::Type;
 
 impl<'ctx>Codegen<'ctx>{
-    pub fn build_expr(&mut self, expr_idx : usize, ty : &Type) -> BasicValueEnum<'ctx>{
-        let tok = self.parser.ast.nodes[expr_idx].token.clone();
-        let key = self.parser.ast.nodes[expr_idx].key;
-        let idxs = &self.parser.ast.nodes[expr_idx].edge_span;
-        let start = idxs.start;
-        let end = idxs.end;
+    pub fn build_expr(&mut self, expr_idx : usize, depth : u8) -> BasicValueEnum<'ctx>{
+        let tok = self.semantic.nodes[expr_idx].token.clone();
+        let key = self.semantic.nodes[expr_idx].key;
+        let (start, end) = self.semantic.nodes[expr_idx].u32_get();
 
-        if matches!(tok, Token::CallStmt){
-           return self.build_expr_call(start, end)
+        if matches!(tok, Token::CallKw){
+            todo!()
+           //return self.build_expr_call(start, end)
         }
 
         match(start, end){
             (NONE, NONE) => match tok{
                 Token::Int => {
-                    let str_interval = &self.parser.lexer.tokenizer.intervals[key as usize];
-                    let str_s = str_interval.start as usize;
-                    let str_e = str_interval.end as usize;
-                    let int_ty = self.int_type_mapping(&ty);
-                    let var_str = &self.parser.lexer.tokenizer.input[str_s..str_e];
+                    let (a_start, a_end) = self.semantic.intervals[key as usize].get();
+                    let ty =& self.semantic.parse_int_type(key, false);
+                    let int_ty = self.int_type_mapping(ty);
+                    let var_str = &self.semantic.input[a_start..a_end];
 
                     let integer : u128 = var_str.parse().unwrap();
                     let two_parts = [integer as u64, (integer >> 64) as u64];
@@ -33,31 +31,21 @@ impl<'ctx>Codegen<'ctx>{
 
                 }
                 Token::Float => {
-                    let str_interval = &self.parser.lexer.tokenizer.intervals[key as usize];
-                    let str_s = str_interval.start as usize;
-                    let str_e = str_interval.end as usize;
-                    let flt_ty = self.flt_type_mapping(&ty);
-                    let var_str = &self.parser.lexer.tokenizer.input[str_s..str_e];
+                    let (a_start, a_end) = self.semantic.intervals[key as usize].get();
+                    let ty = &self.semantic.parse_flt_type(key);
+                    let flt_ty = self.flt_type_mapping(ty);
+                    let var_str = &self.semantic.input[a_start..a_end];
                     let float : f64 = var_str.parse().unwrap();
                     flt_ty.const_float(float).into()
                 },
                 Token::Ident => {
-                    let str_interval = &self.parser.lexer.tokenizer.intervals[key as usize];
-                    let str_s = str_interval.start as usize;
-                    let str_e = str_interval.end as usize;
-                    let name_str = &self.parser.lexer.tokenizer.input[str_s ..str_e];
+                    let (a_start, a_end) = self.semantic.intervals[key as usize].get();
+
                     let alloc = self.get_var_ptr(key);
-                    let var_type = self.parser.look_var_type(&key);
-                    let basic_ty: BasicTypeEnum<'ctx> = match var_type {
-                        Type::i8 |Type::i16|Type::i32 | Type::i64 | Type::i128 => self.int_type_mapping(var_type).into(),
-                        Type::f32 | Type::f64 => self.flt_type_mapping(var_type).into(),
-                        Type::bool => self.context.bool_type().into(),
-                        _ => panic!("Expected Type{:?}", var_type)
-                    };
-
-
+                    let var_type = &self.get_var_type(key, depth);
+                    let basic_ty: BasicTypeEnum<'ctx> = self.identifier_type_mapping(var_type);
+                    let name_str = &self.semantic.input[a_start ..a_end];
                     self.builder.build_load(basic_ty, alloc, name_str).unwrap()
-
 
                 },
 
@@ -73,10 +61,10 @@ impl<'ctx>Codegen<'ctx>{
                     _ => unreachable!()
                 },
                 (start, end) =>{
-                    let childs = self.get_edge_slice(start, end);
+                    let childs = &self.semantic.edges[start as usize..=end as usize];
                     match (childs[0], childs[1]){
                         (NONE, r_idx) => {
-                            let rhs = self.build_expr(r_idx as usize, ty);
+                            let rhs = self.build_expr(r_idx as usize, depth);
                             match tok{
                                 Token::Sub => match rhs{
                                     BasicValueEnum::IntValue(i_val) => {
@@ -97,17 +85,13 @@ impl<'ctx>Codegen<'ctx>{
                             }
                         },
                         (_, _) => {
-                            let idxs = self.get_edge_slice(start, end);
+                            let idxs = &self.semantic.edges[start as usize..=end as usize];
                             let lhs_idx = idxs[0] as usize;
                             let rhs_idx = idxs[1] as usize;
 
-                           
 
-
-
-                            let lhs = self.build_expr(lhs_idx, &ty);
-                            let rhs = self.build_expr(rhs_idx, &ty);
-
+                            let lhs = self.build_expr(lhs_idx, depth);
+                            let rhs = self.build_expr(rhs_idx, depth);
                             match(lhs, rhs){
 
                                 (BasicValueEnum::IntValue(l), BasicValueEnum::IntValue(r)) => match tok{
@@ -246,40 +230,40 @@ impl<'ctx>Codegen<'ctx>{
 
     }
 
-    fn build_expr_call(&mut self ,start : Start, end : End) -> BasicValueEnum<'ctx>{
-        let name_idx = self.get_edge_slice(start, end)[0];
-        let name_key = self.get_node(name_idx).key;
-        let has_param = self.get_edge_slice(start, end).len() > 1;
-        let len = self.get_edge_slice(start, end).len() - 1;
-
-
-        if has_param{
-            let params_idxs = &self.parser.look_param_interval(name_key);
-            let param_start = params_idxs.start as usize;
-            let param_end = params_idxs.end as usize;
-
-            for i in 0..len{
-                let ty = &self.parser.table.var_types[param_start..=param_end][i].clone();
-                let expr_idx = self.parser.ast.edges[(start as usize) + 1 + i] as usize;
-                let val = if ty != &Type::bool {
-                    self.build_expr(expr_idx, &ty)
-                } else {
-                    self.build_expr(expr_idx, &Type::i64)
-                };
-
-                self.call_param_types.push(val.into());
-            }
-        }
-
-        let func = self.get_func_ptr(name_key);
-        let str_interval = &self.parser.lexer.tokenizer.intervals[name_key as usize];
-        let str_s = str_interval.start as usize;
-        let str_e = str_interval.end as usize;
-        let name_str = &self.parser.lexer.tokenizer.input[str_s..str_e];
-        let func_call_val = self.builder.build_call(func, &self.call_param_types, format!("function {name_str}").as_str()).unwrap();
-        self.call_param_types.clear();
-        func_call_val.try_as_basic_value().unwrap_basic()
-    }
+    // fn build_expr_call(&mut self ,start : u32, end : u32) -> BasicValueEnum<'ctx>{
+    //     let name_idx = self.get_edge_slice(start, end)[0];
+    //     let name_key = self.get_node(name_idx).key;
+    //     let has_param = self.get_edge_slice(start, end).len() > 1;
+    //     let len = self.get_edge_slice(start, end).len() - 1;
+    //
+    //
+    //     if has_param{
+    //         let params_idxs = &self.parser.look_param_interval(name_key);
+    //         let param_start = params_idxs.start as usize;
+    //         let param_end = params_idxs.end as usize;
+    //
+    //         for i in 0..len{
+    //             let ty = &self.semantic.var_types[param_start..=param_end][i].clone();
+    //             let expr_idx = self.semantic.edges[(start as usize) + 1 + i] as usize;
+    //             let val = if ty != &Type::bool {
+    //                 self.build_expr(expr_idx, &ty)
+    //             } else {
+    //                 self.build_expr(expr_idx, &Type::i64)
+    //             };
+    //
+    //             self.call_param_types.push(val.into());
+    //         }
+    //     }
+    //
+    //     let func = self.get_func_ptr(name_key);
+    //     let str_interval = &self.semantic.intervals[name_key as usize];
+    //     let str_s = str_interval.start as usize;
+    //     let str_e = str_interval.end as usize;
+    //     let name_str = &self.semantic.input[str_s..str_e];
+    //     let func_call_val = self.builder.build_call(func, &self.call_param_types, format!("function {name_str}").as_str()).unwrap();
+    //     self.call_param_types.clear();
+    //     func_call_val.try_as_basic_value().unwrap_basic()
+    // }
 
 
 
@@ -300,6 +284,15 @@ impl<'ctx>Codegen<'ctx>{
             Type::f32 => self.context.f32_type().into(),
             Type::f64 => self.context.f64_type().into(),
             _ => panic!("Expected Type in Float : {:?}", ty),
+        }
+    }
+
+    fn identifier_type_mapping(&self, ty : &Type) -> BasicTypeEnum<'ctx>{
+        match ty{
+            Type::i8 |Type::i16|Type::i32 | Type::i64 | Type::i128 => self.int_type_mapping(ty).into(),
+            Type::f32 | Type::f64 => self.flt_type_mapping(ty).into(),
+            Type::bool => self.context.bool_type().into(),
+            _ => panic!("Expected Type{:?}", ty)
         }
     }
 

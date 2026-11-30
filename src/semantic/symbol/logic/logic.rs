@@ -47,7 +47,6 @@ impl Semantic {
 
     pub fn check_function_call_type(&mut self, name_key: Key, range: [usize; 2], depth: u8) {
 
-
         let name_interval = &self.intervals[name_key as usize];
         let name_start = name_interval.start as usize;
         let name_end = name_interval.end as usize;
@@ -64,12 +63,10 @@ impl Semantic {
                 continue;
             }
 
-            let cur_func_interval = &self.v_symbol.scope_name_intervals[i];
-            let start = cur_func_interval.start as usize;
-            let end = cur_func_interval.end as usize;
+            let (b_start, b_end) = self.v_symbol.scope_name_intervals[i].get();
 
             let bytes = self.input[name_start..name_end].as_bytes();
-            let cur_bytes = &self.v_symbol.name_buf[start..=end];
+            let cur_bytes = &self.v_symbol.name_buf[b_start..=b_end];
 
             if bytes == cur_bytes {
                 param_start = i;
@@ -96,6 +93,7 @@ impl Semantic {
 
         }
     }
+
 
     pub fn is_function_exist(&self, func_key: Key) -> bool {
         let len = self.f_symbol.func_keys.len();
@@ -175,7 +173,6 @@ impl Semantic {
     }
 
     pub fn type_mapping(&self, key: Key) -> Type {
-
         let (start, end) = self.intervals[key as usize].get();
         let str = &self.input[start..end];
         match str {

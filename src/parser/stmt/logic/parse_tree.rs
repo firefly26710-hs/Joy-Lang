@@ -14,7 +14,7 @@ impl Parser{
             self.stmt.programs.push(func_idx);
 
             if func_idx == NONE{
-                while !matches!(self.peek(), Token::EOF | Token::Fn) && !is_stmt(self.peek()) {
+                while !matches!(self.peek(), Token::EOF | Token::Fn){
                     self.eat();
                 }
             }

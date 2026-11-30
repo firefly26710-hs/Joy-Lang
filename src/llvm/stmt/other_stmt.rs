@@ -1,88 +1,78 @@
-use crate::lexer::tokenizer::source::interval::{End, Start};
 use crate::llvm::codegen::Codegen;
-use crate::parser::tree::ast::{NodeIdx, NONE};
-use crate::parser::tree::node::Key;
 use inkwell::types::BasicTypeEnum;
 use inkwell::values::{BasicValueEnum, PointerValue};
 use crate::lexer::tokenizer::source::token::Token;
+use crate::parser::tree::data::ast::{NodeIdx, NONE};
+use crate::parser::tree::data::node::Key;
+use crate::semantic::symbol::data::ty::Type;
+
 
 impl<'ctx> Codegen<'ctx>{
-    pub fn build_stmts(&mut self, stmts_idx : NodeIdx){
-        let stmts_node_edges = &self.get_node(stmts_idx).edge_span;
-        let edges_start = stmts_node_edges.start ;
-        let edges_end = stmts_node_edges.end;
-
-        let len = self.get_edge_slice(edges_start, edges_end).len();
+    pub fn build_stmts(&mut self, stmts_idx : NodeIdx, depth : u8){
+        if stmts_idx == NONE{return;}
+        let (a_start, a_end) = self.semantic.nodes[stmts_idx as usize].usize_get();
+        let len = self.semantic.edges[a_start..=a_end].len();
 
         for i in 0..len{
-            let stmt_node_idx = self.get_edge_slice(edges_start, edges_end)[i];
-            if stmt_node_idx == NONE{break};
-            let stmt_node = self.get_node(stmt_node_idx);
-            let tok = &stmt_node.token;
-            let idxs = &stmt_node.edge_span;
-            let start = idxs.start ;
-            let end = idxs.end ;
+            let kw_idx = self.semantic.edges[a_start..=a_end][i];
+            if kw_idx == NONE{continue;}
+            let tok = &self.semantic.nodes[kw_idx as usize].token;
+            let (b_start, b_end) = self.semantic.nodes[kw_idx as usize].usize_get();
             match tok{
-                Token::LetStmt => self.build_var_stmt(start, end),
-                Token::Eq|Token::AddEq | Token::SubEq | Token::MulEq | Token::DivEq|
-                Token::ModEq => self.build_update_data(start, end, tok.clone()),
-                Token::IfStmt => self.build_if_stmt(start, end),
-                Token::RetStmt => self.build_ret_stmt(start, end),
-                Token::CallStmt => self.build_call_stmt(start, end),
-                Token::ForStmt => self.build_for_stmt(start, end),
-                Token::WhileStmt => self.build_while_stmt(start, end),
-                Token::PrintStmt => self.build_print_stmt(start, end),
-                Token::BrkStmt => self.build_brk_stmt(),
-                Token::CtnStmt => self.build_ctn_stmt(),
-                Token::BlockStmt=> self.build_stmts(stmt_node_idx),
+                Token::VarKw => self.build_var_stmt(b_start, b_end, depth),
+                Token::UpdateKw =>self.build_update_data(b_start, b_end, depth),
+                Token::IfKw =>self.build_if_stmt(b_start, b_end , depth),
+                Token::RetKw => self.build_ret_stmt(b_start, b_end, depth),
+                Token::CallKw => self.build_call_stmt(b_start, b_end, depth),
+                Token::ForKw =>self.build_for_stmt(b_start, b_end, depth),
+                Token::WhileKw =>todo!(),// self.build_while_stmt(b_start, b_end, depth),
+                Token::PrintKw =>todo!(),// self.build_print_stmt(b_start, b_end, depth),
+                Token::BrkKw => self.build_brk_stmt(),
+                Token::CtnKw => self.build_ctn_stmt(),
+                Token::Scope=> self.build_stmts(kw_idx, depth + 1),
                 _ => panic!("Unknown Stmt : {:?}", tok)
             }
         }
 
     }
 
-    pub fn build_var_stmt(&mut self, start : Start, end : End){
-        let edges = self.get_edge_slice(start, end);
-        let name_node = &self.parser.ast.nodes[edges[0] as usize];
-        let name_key = name_node.key;
+    pub fn build_var_stmt(&mut self, start : usize, end : usize, depth : u8){
+        let edges = &self.semantic.edges[start ..=end ];
+        let name_idx = edges[0] as usize;
+        let expr_idx = edges[2] as usize;
+
+        let name_key = self.semantic.nodes[name_idx].key;
+        let declared_type =& self.get_var_type(name_key, depth);
 
         //build expression
-        let declared_type = self.parser.look_var_type(&name_key).clone();
-        let expr_idx = edges[1] as usize;
-        let expr = self.build_expr(expr_idx, &declared_type);
+        let expr = self.build_expr(expr_idx, depth);
 
         //get variable name
-        let str_interval = &self.parser.lexer.tokenizer.intervals[name_key as usize];
+        let str_interval = &self.semantic.intervals[name_key as usize];
         let str_s = str_interval.start as usize;
         let str_e = str_interval.end as usize;
-        let name_str = &self.parser.lexer.tokenizer.input[str_s..str_e];
+        let name_str = &self.semantic.input[str_s..str_e];
 
 
-        //get type
-        let var_type : BasicTypeEnum<'ctx> = match expr{
-            BasicValueEnum::IntValue(v) => v.get_type().into(),
-            BasicValueEnum::FloatValue(v) => v.get_type().into(),
-            _ => unreachable!()
-        };
-
-
+        let var_type : BasicTypeEnum<'ctx> = self.get_type_context(declared_type);
         //build alloc
         let alloc = self.builder.build_alloca(var_type, name_str).unwrap();
         self.builder.build_store(alloc, expr).unwrap();
-        dbg!(alloc);
         self.variables.push(alloc);
-
     }
 
-    pub fn build_update_data(&mut self ,start: Start, end: End, op_tok : Token){
-        let edges = self.get_edge_slice(start, end);
-        let key = self.get_node(edges[0]).key;
+    pub fn build_update_data(&mut self ,start: usize, end: usize, depth : u8){
 
-        let (str_start, str_end) = self.get_str_interval(key);
 
-        let name_str = &self.parser.lexer.tokenizer.input[str_start as usize..str_end as usize];
+        let edges = &self.semantic.edges[start..=end];
+        let name_node = &self.semantic.nodes[edges[0] as usize];
+        let expr_idx = edges[2] as usize;
+
+        let key = name_node.key;
+        let (s_start, s_end) = self.get_str_interval(key);
+
         let var_ptr = self.get_var_ptr(key);
-        let ty = self.parser.look_var_type(&key).clone();
+        let ty = &self.get_var_type(key, depth);
 
         let ty_context : BasicTypeEnum = match ty{
             Type::i8 => self.context.i8_type().into(),
@@ -95,11 +85,13 @@ impl<'ctx> Codegen<'ctx>{
             _ => panic!()
         };
 
+        let name_str = &self.semantic.input[s_start as usize..s_end as usize];
         let prev_val = self.builder.build_load(ty_context, var_ptr, name_str).unwrap();
+        let rhs_val = self.build_expr(expr_idx, depth);
 
-        let rhs_val = self.build_expr(edges[1] as usize, &ty);
 
-        if matches!(op_tok, Token::Eq){
+        let op_tok = &self.semantic.nodes[self.semantic.edges[start..=end][1] as usize].token;
+        if matches!(op_tok.clone(), Token::Eq){
             self.builder.build_store(var_ptr, rhs_val).unwrap();
             return;
         }
@@ -129,7 +121,7 @@ impl<'ctx> Codegen<'ctx>{
 
     }
 
-    pub fn build_print_stmt(&mut self, start: Start, end: End){
+    pub fn build_print_stmt(&mut self, start: u32, end: u32, depth : u8){
         let print_func = match self.module.get_function("printf") {
             Some(func) => func,
             None => {
@@ -142,7 +134,7 @@ impl<'ctx> Codegen<'ctx>{
 
         let type_idx = self.get_edge_slice(start, end)[0];
         let key = self.get_node(type_idx).key;
-        let ty= self.parser.type_mapping(key);
+        let ty= self.semantic.type_mapping(key);
 
         let format = match ty{
             Type::i32 | Type::bool    => "%d",
@@ -152,7 +144,7 @@ impl<'ctx> Codegen<'ctx>{
 
         let expr_idx = self.get_edge_slice(start, end)[1] as usize;
 
-        let expr_val = self.build_expr(expr_idx, &ty);
+        let expr_val = self.build_expr(expr_idx, depth);
         let format_str = self.builder.build_global_string_ptr(
             format, "print_fmt"
         ).unwrap();
@@ -169,10 +161,8 @@ impl<'ctx> Codegen<'ctx>{
 
 
     pub fn get_var_ptr(&self, input_key : Key) -> PointerValue<'ctx>{
-        dbg!(&self.parser.table.var_keys);
-        dbg!(&self.variables);
-        for (i, key) in self.parser.table.var_keys.iter().enumerate(){
-            if input_key == *key{
+        for (i, key) in self.semantic.v_symbol.var_keys.iter().enumerate(){
+            if self.semantic.matches_str(input_key, *key){
                 return self.variables[i];
             }
         }

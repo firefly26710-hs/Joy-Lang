@@ -90,7 +90,7 @@ impl Parser {
 
     pub fn parse_func_call(&mut self) -> NodeIdx{
         let expr_func_idx = self.expr_func_call();
-        if self.mismatch_tok(&Token::Colon){return NONE}
+        if self.mismatch_tok(&Token::Scolon){return NONE}
         expr_func_idx
     }
 

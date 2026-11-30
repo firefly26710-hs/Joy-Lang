@@ -6,7 +6,6 @@ impl Semantic{
     pub fn analyze_scope(&mut self, scope_idx : NodeIdx, depth : u8){
         let (start, end) = self.nodes[scope_idx as usize].usize_get();
         let len = self.edges[start..=end].len();
-
         for i in 0..len{
             let node_idx = self.edges[start..=end][i] as usize;
             if node_idx as u32 == NONE{continue};
