@@ -1,14 +1,9 @@
 #[derive(Debug, Clone, PartialEq)]
 pub enum ParserIssue{
-    Token(TokenIssue),
-    Expr(ExprIssue),
-    Scope(ScopeIssue),
-    Func(FunctionIssue)
-}
-#[derive(Debug, Clone, PartialEq)]
-pub enum TokenIssue{
     UnExpectedToken{wrong_string : String, correct_string : String},
     UnclosedDelimiter,
+    UnExpectedExpr{wrong_string : String},
+    ComparisonOpChained
 }
 #[derive(Debug, Clone, PartialEq)]
 pub enum ExprIssue{
@@ -20,12 +15,7 @@ pub enum ExprIssue{
     ComparisonOpChained,
     BinaryOpMismatches{expr_type_string : String}
 }
-#[derive(Debug, Clone, PartialEq)]
-pub enum ScopeIssue{
-    VariableNotInScope{ unknown_var_string: String},
-    FunctionNotFound{ unknown_fn_string: String},
-    OutOfLoop{kw : String},
-}
+
 
 #[derive(Debug, Clone, PartialEq)]
 pub enum FunctionIssue{

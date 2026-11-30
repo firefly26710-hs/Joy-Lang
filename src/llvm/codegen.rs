@@ -1,20 +1,19 @@
-use crate::lexer::tokenizer::source::interval::{End, Start};
-use crate::parser::center::par::Parser;
-use crate::parser::tree::ast::NodeIdx;
-use crate::parser::tree::node::{Key, Node};
-use crate::parser::types::typ::Type;
 use inkwell::basic_block::BasicBlock;
 use inkwell::builder::Builder;
 use inkwell::context::Context;
 use inkwell::module::Module;
 use inkwell::types::BasicMetadataTypeEnum;
 use inkwell::values::{BasicMetadataValueEnum, FunctionValue, PointerValue};
+use crate::parser::tree::data::ast::NodeIdx;
+use crate::parser::tree::data::node::{Key, Node};
+use crate::semantic::center::sema::Semantic;
+use crate::semantic::symbol::data::ty::Type;
 
 pub struct Codegen<'ctx> {
     pub context             : &'ctx Context,
     pub module              : Module<'ctx>,
     pub builder             : Builder<'ctx>,
-    pub parser              : Parser,
+    pub semantic            : Semantic,
     pub functions           : Vec<FunctionValue<'ctx>>,
     pub variables           : Vec<PointerValue<'ctx>>,
 
@@ -33,15 +32,15 @@ pub struct Codegen<'ctx> {
 }
 
 impl<'ctx> Codegen<'ctx>{
-    pub fn init(context: &'ctx Context, parser: Parser) -> Self{
+    pub fn init(context: &'ctx Context, semantic : Semantic) -> Self{
         let module = context.create_module("Joy IR");
-        let builder        = context.create_builder();
+        let builder= context.create_builder();
 
         Self{
             context,
             module,
             builder,
-            parser,
+            semantic,
             functions : Vec::with_capacity(512),
             variables : Vec::with_capacity(64),
 
@@ -59,34 +58,33 @@ impl<'ctx> Codegen<'ctx>{
     }
 
     pub fn compile(&mut self){
-        let programs_node = self.parser.ast.nodes.last().unwrap();
-        let interval = &programs_node.edge_span;
-        let start = interval.start as usize;
-        let end = interval.end as usize;
+        let programs_node = self.semantic.nodes.last().unwrap();
+        let (start, end) = programs_node.usize_get();
 
-        let len = self.parser.ast.edges[start..=end].len();
+        let len = self.semantic.edges[start..=end].len();
         for i in 0..len{
-            self.build_function(self.parser.ast.edges[start..=end][i]);
+            self.build_function(self.semantic.edges[start..=end][i]);
         }
 
         for i in 0..len{
-            self.compile_function(self.parser.ast.edges[start..=end][i]);
+            self.compile_function(self.semantic.edges[start..=end][i]);
         }
 
     }
 
-    pub fn get_edge_slice(&self, start : Start, end : End) -> &[NodeIdx]{
-        &self.parser.ast.edges[start as usize..=end as usize]
+    pub fn get_edge_slice(&self, start : u32, end : u32) -> &[NodeIdx]{
+        &self.semantic.edges[start as usize..=end as usize]
     }
     
     
-    pub fn get_str_interval(&self, key : Key) -> (Start, End){
-        let interval = &self.parser.lexer.tokenizer.intervals[key as usize];
+    pub fn get_str_interval(&self, key : Key) -> (u32, u32){
+        let interval = &self.semantic.intervals[key as usize];
         (interval.start, interval.end)
     }
 
     pub fn get_node(&self, idx : NodeIdx) -> &Node{
-        &self.parser.ast.nodes[idx as usize]
+
+        &self.semantic.nodes[idx as usize]
     }
 
 
