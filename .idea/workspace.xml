@@ -13,7 +13,17 @@
   <component name="ChangeListManager">
     <list default="true" id="de8d06d8-26bf-44f7-8fa3-8534debefe3c" name="Changes" comment="">
       <change beforePath="$PROJECT_DIR$/.idea/workspace.xml" beforeDir="false" afterPath="$PROJECT_DIR$/.idea/workspace.xml" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/benches/telemetry_bench.rs" beforeDir="false" afterPath="$PROJECT_DIR$/benches/telemetry_bench.rs" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/src/llvm/expr.rs" beforeDir="false" afterPath="$PROJECT_DIR$/src/llvm/expr.rs" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/src/llvm/mod.rs" beforeDir="false" afterPath="$PROJECT_DIR$/src/llvm/mod.rs" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/src/llvm/stmt/branch_stmt.rs" beforeDir="false" afterPath="$PROJECT_DIR$/src/llvm/build/build_branch.rs" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/src/llvm/stmt/func_stmt.rs" beforeDir="false" afterPath="$PROJECT_DIR$/src/llvm/build/build_function.rs" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/src/llvm/stmt/helper.rs" beforeDir="false" afterPath="$PROJECT_DIR$/src/llvm/build/helper.rs" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/src/llvm/stmt/loop_stmt.rs" beforeDir="false" afterPath="$PROJECT_DIR$/src/llvm/build/build_loop.rs" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/src/llvm/stmt/mod.rs" beforeDir="false" afterPath="$PROJECT_DIR$/src/llvm/build/mod.rs" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/src/llvm/stmt/other_stmt.rs" beforeDir="false" afterPath="$PROJECT_DIR$/src/llvm/build/other_stmt.rs" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/src/llvm/stmt/var_stmt.rs" beforeDir="false" afterPath="$PROJECT_DIR$/src/llvm/build/var_stmt.rs" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/src/main.rs" beforeDir="false" afterPath="$PROJECT_DIR$/src/main.rs" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/src/parser/center/par.rs" beforeDir="false" afterPath="$PROJECT_DIR$/src/parser/center/par.rs" afterDir="false" />
     </list>
     <option name="SHOW_DIALOG" value="false" />
     <option name="HIGHLIGHT_CONFLICTS" value="true" />
@@ -62,7 +72,7 @@
     &quot;RunOnceActivity.rust.reset.selective.auto.import&quot;: &quot;true&quot;,
     &quot;RunOnceActivity.typescript.service.memoryLimit.init&quot;: &quot;true&quot;,
     &quot;codeWithMe.voiceChat.enabledByDefault&quot;: &quot;false&quot;,
-    &quot;git-widget-placeholder&quot;: &quot;joyc-expr&quot;,
+    &quot;git-widget-placeholder&quot;: &quot;joyc-scope&quot;,
     &quot;last_opened_file_path&quot;: &quot;/home/fireflylover/Ubuntu-Performance-Monitor&quot;,
     &quot;node.js.detected.package.jshint&quot;: &quot;true&quot;,
     &quot;node.js.selected.package.jshint&quot;: &quot;&quot;,
@@ -86,19 +96,22 @@
     &quot;org.rust.disableDetachedFileInspection/home/fireflylover/pjs/comp/src/llvm/expr.rs&quot;: &quot;true&quot;,
     &quot;org.rust.disableDetachedFileInspection/home/fireflylover/pjs/comp/src/llvm/function.rs&quot;: &quot;true&quot;,
     &quot;org.rust.disableDetachedFileInspection/home/fireflylover/pjs/comp/src/llvm/stmt.rs&quot;: &quot;true&quot;,
+    &quot;org.rust.disableDetachedFileInspection/home/fireflylover/pjs/comp/src/llvm/stmt/helper.rs&quot;: &quot;true&quot;,
+    &quot;org.rust.disableDetachedFileInspection/home/fireflylover/pjs/comp/src/parser/diagnostic/logic/error_handling/expr_issue.rs&quot;: &quot;true&quot;,
     &quot;org.rust.disableDetachedFileInspection/home/fireflylover/pjs/comp/src/parser/diagnostic/parser_diag.rs&quot;: &quot;true&quot;,
     &quot;org.rust.disableDetachedFileInspection/home/fireflylover/pjs/comp/src/parser/diagnostic/source/issue.rs&quot;: &quot;true&quot;,
+    &quot;org.rust.disableDetachedFileInspection/home/fireflylover/pjs/comp/src/parser/tree/helper/helper.rs&quot;: &quot;true&quot;,
     &quot;org.rust.first.attach.projects&quot;: &quot;true&quot;,
-    &quot;settings.editor.selected.configurable&quot;: &quot;preferences.pluginManager&quot;
+    &quot;settings.editor.selected.configurable&quot;: &quot;language.rust.cargo.check&quot;
   }
 }</component>
   <component name="RecentsManager">
     <key name="MoveFile.RECENT_KEYS">
+      <recent name="$PROJECT_DIR$/src/semantic/diagnostic/logic/error_handling" />
+      <recent name="$PROJECT_DIR$/src/semantic/symbol/data" />
+      <recent name="$PROJECT_DIR$/src/parser/tree/data" />
+      <recent name="$PROJECT_DIR$/src/parser/tree/logic" />
       <recent name="$PROJECT_DIR$/src/parser/diagnostic/logic" />
-      <recent name="$PROJECT_DIR$/src/lexer/diagnostic/source" />
-      <recent name="$PROJECT_DIR$/src/parser/stmt/logic" />
-      <recent name="$PROJECT_DIR$/src/parser/stmt/data" />
-      <recent name="$PROJECT_DIR$/src/parser/diagnostic" />
     </key>
   </component>
   <component name="RunManager" selected="Cargo.Run comp">
@@ -204,19 +217,14 @@
     <breakpoint-manager>
       <breakpoints>
         <line-breakpoint enabled="true" type="com.jetbrains.cidr.execution.debugger.OCBreakpointType">
-          <url>file://$PROJECT_DIR$/src/llvm/expr.rs</url>
-          <line>6</line>
+          <url>file://$PROJECT_DIR$/src/llvm/build/expr.rs</url>
+          <line>3</line>
           <option name="timeStamp" value="5" />
         </line-breakpoint>
         <line-breakpoint enabled="true" type="com.jetbrains.cidr.execution.debugger.OCBreakpointType">
-          <url>file://$PROJECT_DIR$/src/parser/tree/ast.rs</url>
-          <line>13</line>
+          <url>file://$PROJECT_DIR$/src/parser/tree/data/ast.rs</url>
+          <line>11</line>
           <option name="timeStamp" value="7" />
-        </line-breakpoint>
-        <line-breakpoint enabled="true" type="com.jetbrains.cidr.execution.debugger.OCBreakpointType">
-          <url>file://$PROJECT_DIR$/src/main.rs</url>
-          <line>4</line>
-          <option name="timeStamp" value="9" />
         </line-breakpoint>
         <line-breakpoint enabled="true" type="com.jetbrains.cidr.execution.debugger.OCBreakpointType">
           <url>file://$PROJECT_DIR$/src/parser/types/data.rs</url>
@@ -227,9 +235,23 @@
           <option name="timeStamp" value="14" />
         </line-breakpoint>
         <line-breakpoint enabled="true" type="com.jetbrains.cidr.execution.debugger.OCBreakpointType">
-          <url>file://$PROJECT_DIR$/src/llvm/expr.rs</url>
-          <line>75</line>
+          <url>file://$PROJECT_DIR$/src/llvm/build/expr.rs</url>
+          <line>71</line>
           <option name="timeStamp" value="15" />
+        </line-breakpoint>
+        <line-breakpoint enabled="true" type="com.jetbrains.cidr.execution.debugger.OCBreakpointType">
+          <url>file://$PROJECT_DIR$/src/semantic/analyze/analyze_scope.rs</url>
+          <line>13</line>
+          <option name="timeStamp" value="16" />
+        </line-breakpoint>
+        <line-breakpoint enabled="true" type="com.jetbrains.cidr.execution.debugger.OCBreakpointType">
+          <url>file://$PROJECT_DIR$/src/main.rs</url>
+          <line>5</line>
+          <option name="timeStamp" value="17" />
+        </line-breakpoint>
+        <line-breakpoint enabled="true" type="com.jetbrains.cidr.execution.debugger.OCBreakpointType">
+          <url>file://$PROJECT_DIR$/src/semantic/analyze/analyze_tree.rs</url>
+          <option name="timeStamp" value="18" />
         </line-breakpoint>
       </breakpoints>
     </breakpoint-manager>

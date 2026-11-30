@@ -26,7 +26,7 @@ impl Lexer{
         println!("Intervals : {:?}", &self.tokenizer.intervals);
         for (i, interval) in self.tokenizer.intervals.iter().enumerate(){
             let start = interval.start as usize;
-            let end   = interval.end   as usize;
+            let end   = interval.end as usize;
             let slice = &self.tokenizer.input[start..end];
             println!("number : {i}, {slice} ");
         }

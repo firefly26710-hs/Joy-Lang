@@ -1,0 +1,87 @@
+use crate::semantic::symbol::data::ty::Type;
+use crate::semantic::center::sema::Semantic;
+use crate::semantic::symbol::data::source_kind::SourceKind;
+
+impl Semantic {
+    pub fn analyze_function(&mut self, func_idx: usize) {
+        let node = &self.nodes[func_idx];
+        let (start, end) = node.usize_get();
+        let edges = &self.edges[start..=end];
+        let has_param = edges.len() > 3;
+        let len = edges.len();
+
+        let name_idx = edges[0] as usize;
+        let name_key = self.nodes[name_idx].key;
+
+        let ret_type_idx = edges[len - 2] as usize;
+        let ret_type_key = self.nodes[ret_type_idx].key;
+        let ret_type = &self.type_mapping(ret_type_key);
+        self.symbol_insert_function(name_key, ret_type.clone());
+        if has_param {
+            let param_count = (len - 3) / 2;
+            for i in 0..param_count {
+                let param_idx = self.edges[start..=end][1 + 2 * i] as usize;
+                let type_idx = self.edges[start..=end][2 + 2 * i] as usize;
+
+                let param_key = self.nodes[param_idx].key;
+                let type_key = self.nodes[type_idx].key;
+                let param_type = self.type_mapping(type_key);
+
+                self.symbol_insert_variable(
+                    param_key,
+                    param_type,
+                    SourceKind::Fn,
+                    name_key,
+                    1
+                )
+            }
+        }
+
+        let scope_idx = self.edges[start..=end][len - 1];
+        self.analyze_scope(scope_idx, 1);
+
+        if ret_type == &Type::void{
+            return;
+        }else{
+            if !self.is_last_type_ret(scope_idx) && !self.is_branch_type_ret(scope_idx){
+                self.error_no_void_no_ret(ret_type_key, ret_type);
+            }
+        }
+    }
+
+    pub fn analyze_call(&mut self, call_idx: usize, depth: u8) {
+        let node = &self.nodes[call_idx];
+        let(start, end) = node.usize_get();
+        let edge = &self.edges[start..=end];
+        let len = edge.len();
+        
+
+        let name_node_idx = edge[0] as usize;
+        let name_key = self.nodes[name_node_idx].key;
+        if !self.is_function_exist(name_key) {
+            self.error_function_not_found(name_key);
+            return;
+        }
+        
+        let has_param = len > 1;
+        if has_param {
+            let range = [start, end];
+            self.check_function_call_type(name_key, range, depth);
+        }
+    }
+
+    pub fn analyze_print(&mut self, print_idx : usize, depth : u8){
+        let node = &self.nodes[print_idx];
+        let(start, end) = node.usize_get();
+        let edge = &self.edges[start..=end];
+
+        let type_key = self.nodes[edge[0] as usize].key;
+        let ty = &self.type_mapping(type_key);
+
+        let expr_idx = edge[1];
+        self.type_check(ty, expr_idx, depth);
+
+    }
+
+
+}

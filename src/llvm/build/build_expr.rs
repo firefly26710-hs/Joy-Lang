@@ -1,0 +1,316 @@
+use crate::llvm::codegen::Codegen;
+use inkwell::types::BasicTypeEnum;
+use inkwell::values::BasicValueEnum;
+use inkwell::{FloatPredicate, IntPredicate};
+use crate::lexer::tokenizer::source::token::Token;
+use crate::parser::tree::data::ast::NONE;
+use crate::semantic::symbol::data::ty::Type;
+
+impl<'ctx>Codegen<'ctx>{
+
+    pub fn build_expr(&mut self, expr_idx : usize, target_ty : &Type, depth : u8) -> BasicValueEnum<'ctx>{
+        let expr = self.get_expr(expr_idx, depth);
+        match target_ty{
+            _ if self.is_int(target_ty) => self.extend_int(target_ty, expr),
+            _ if self.is_flt(target_ty) => self.extend_flt(target_ty, expr),
+            _ if self.is_bool(target_ty)=> expr,
+            _ => unreachable!()
+        }
+    }
+    pub fn get_expr(&mut self, expr_idx : usize, depth : u8) -> BasicValueEnum<'ctx>{
+        let tok = self.semantic.nodes[expr_idx].token.clone();
+        let key = self.semantic.nodes[expr_idx].key;
+        let (start, end) = self.semantic.nodes[expr_idx].u32_get();
+
+        if matches!(tok, Token::CallKw){
+           return self.build_expr_call(start, end, depth)
+        }
+        match(start, end){
+            (NONE, NONE) => match tok{
+                Token::Int => {
+                    let (a_start, a_end) = self.semantic.intervals[key as usize].get();
+                    let ty =& self.semantic.parse_int_type(key, false);
+                    let int_ty = self.int_type_mapping(ty);
+                    let var_str = &self.semantic.input[a_start..a_end];
+
+                    let integer : u128 = var_str.parse().unwrap();
+                    let two_parts = [integer as u64, (integer >> 64) as u64];
+                    int_ty.const_int_arbitrary_precision(&two_parts).into()
+
+                }
+                Token::Float => {
+                    let (a_start, a_end) = self.semantic.intervals[key as usize].get();
+                    let ty = &self.semantic.parse_flt_type(key);
+                    let flt_ty = self.flt_type_mapping(ty);
+                    let var_str = &self.semantic.input[a_start..a_end];
+                    let float : f64 = var_str.parse().unwrap();
+                    flt_ty.const_float(float).into()
+                },
+                Token::Ident => {
+                    let (a_start, a_end) = self.semantic.intervals[key as usize].get();
+
+                    let alloc = self.get_var_ptr(key);
+                    let var_type = &self.get_var_type(key, depth);
+                    let basic_ty: BasicTypeEnum<'ctx> = self.identifier_type_mapping(var_type);
+                    let name_str = &self.semantic.input[a_start ..a_end];
+                    self.builder.build_load(basic_ty, alloc, name_str).unwrap()
+
+                },
+
+                    Token::True => {
+                        let bool_ty = self.context.bool_type();
+                        bool_ty.const_int(1, true).into()
+                    },
+                    Token::False => {
+                        let bool_ty = self.context.bool_type();
+                        bool_ty.const_int(0, false).into()
+                    }
+                
+                    _ => unreachable!()
+                },
+                (start, end) =>{
+                    let childs = &self.semantic.edges[start as usize..=end as usize];
+                    match (childs[0], childs[1]){
+                        (NONE, r_idx) => {
+                            let rhs = self.get_expr(r_idx as usize, depth);
+                            match tok{
+                                Token::Sub => match rhs{
+                                    BasicValueEnum::IntValue(i_val) => {
+                                       self.builder.build_int_neg(i_val, "Neg_Int").unwrap().into()
+                                    },
+                                    BasicValueEnum::FloatValue(f_val) => {
+                                        self.builder.build_float_neg(f_val, "Neg_Float").unwrap().into()
+                                    },
+                                    _ => unreachable!()
+                                },
+                                Token::LogicNot => match rhs{
+                                    BasicValueEnum::IntValue(i_val) => {
+                                        self.builder.build_not(i_val,"Not_Val").unwrap().into()
+                                    }
+                                    _ => unreachable!()
+                                }
+                                _ => unreachable!()
+                            }
+                        },
+                        (_, _) => {
+                            let idxs = &self.semantic.edges[start as usize..=end as usize];
+                            let lhs_idx = idxs[0] as usize;
+                            let rhs_idx = idxs[1] as usize;
+
+
+                            let lhs = self.get_expr(lhs_idx, depth);
+                            let rhs = self.get_expr(rhs_idx, depth);
+
+                            match(lhs, rhs){
+                                (BasicValueEnum::IntValue(mut l), BasicValueEnum::IntValue(mut r)) => {
+                                    let l_width = l.get_type().get_bit_width();
+                                    let r_width = r.get_type().get_bit_width();
+                                    if l_width > r_width{r = self.builder.build_int_s_extend(r, l.get_type(), "rext").unwrap();}
+                                    if l_width < r_width{l = self.builder.build_int_s_extend(l, r.get_type(), "lext").unwrap();}
+
+                                    match tok{
+                                        Token::Add => {
+                                           self.builder.build_int_add(l, r, "Int_Add").unwrap().into()
+                                        },
+                                        Token::Sub => {
+                                            self.builder.build_int_sub(l, r, "Int_Sub").unwrap().into()
+                                        },
+                                        Token::Mul => {
+                                            self.builder.build_int_mul(l, r, "Int_Mul").unwrap().into()
+                                        },
+                                        Token::Div    => {
+                                            self.builder.build_int_signed_div(l, r, "Int_Div").unwrap().into()
+                                        },
+                                        Token::Mod    => {
+                                            self.builder.build_int_signed_rem(l, r, "Int_Mod").unwrap().into()
+                                        },
+                                        Token::Les    => {
+                                            self.builder.build_int_compare(
+                                                IntPredicate::SLT,
+                                                l, r,
+                                                "Int_Lesser"
+                                            ).unwrap().into()
+                                        },
+                                        Token::Grt => {
+                                            self.builder.build_int_compare(
+                                            IntPredicate::SGT,
+                                                    l, r,
+                                                "Int_Greater"
+                                            ).unwrap().into()
+                                        },
+                                        Token::LesEq => {
+                                            self.builder.build_int_compare(
+                                                IntPredicate::SLE,
+                                                l, r,
+                                                "Int_LesEq"
+                                            ).unwrap().into()
+                                        },
+                                        Token::GrtEq => {
+                                            self.builder.build_int_compare(
+                                                IntPredicate::SGE,
+                                                l, r,
+                                                "Int_GrtEq"
+                                            ).unwrap().into()
+                                        },
+                                        Token::EqEq => {
+                                            self.builder.build_int_compare(
+                                                IntPredicate::EQ,
+                                                l, r,
+                                                "Int_EqEq"
+                                            ).unwrap().into()
+                                        },
+                                        Token::NotEq => {
+                                            self.builder.build_int_compare(
+                                                IntPredicate::NE,
+                                                l, r,
+                                                "Int_NEq"
+                                            ).unwrap().into()
+                                        }
+                                        Token::LogicAnd => {
+                                            self.builder.build_and(l, r, "Bool_And").unwrap().into()
+                                        },
+                                        Token::LogicOr => {
+                                            self.builder.build_or(l, r, "Bool_Or").unwrap().into()
+                                        }
+                                        _ => unreachable!()
+                                    }
+                                },
+                                (BasicValueEnum::FloatValue(mut l), BasicValueEnum::FloatValue(mut r)) => {
+                                    let l_width = l.get_type().get_bit_width();
+                                    let r_width = r.get_type().get_bit_width();
+                                    if l_width > r_width{r = self.builder.build_float_ext(r, l.get_type(), "flt_rext").unwrap();}
+                                    if l_width < r_width{l = self.builder.build_float_ext(l, r.get_type(), "flt_lext").unwrap();}
+
+                                    match tok{
+                                        Token::Add =>{
+                                            self.builder.build_float_add(l, r, "Float_Add").unwrap().into()
+                                        },
+                                        Token::Sub =>{
+                                            self.builder.build_float_sub(l, r, "Float_Sub").unwrap().into()
+                                        },
+                                        Token::Mul    =>{
+                                            self.builder.build_float_mul(l, r, "Float_Mul").unwrap().into()
+                                        },
+                                        Token::Div    => {
+                                            self.builder.build_float_div(l, r, "Float_Div").unwrap().into()
+                                        },
+                                        Token::Mod    => {
+                                            self.builder.build_float_rem(l, r,"Float_Mod").unwrap().into()                                    },
+                                        Token::Les    => {
+                                            self.builder.build_float_compare(
+                                                FloatPredicate::OLT,
+                                                l, r,
+                                                "Float_Lesser"
+                                            ).unwrap().into()
+                                        },
+                                        Token::Grt => {
+                                            self.builder.build_float_compare(
+                                                FloatPredicate::OGT,
+                                                    l, r,
+                                                "Float_Greater"
+                                            ).unwrap().into()
+                                        },
+                                        Token::LesEq => {
+                                            self.builder.build_float_compare(
+                                                FloatPredicate::OLE,
+                                                l, r,
+                                                "Float_LesEq"
+                                            ).unwrap().into()
+                                        },
+                                        Token::GrtEq => {
+                                            self.builder.build_float_compare(
+                                                FloatPredicate::OGE,
+                                                l, r,
+                                                "Float_GrtEq"
+                                            ).unwrap().into()
+                                        },
+                                        Token::EqEq => {
+                                            self.builder.build_float_compare(
+                                                FloatPredicate::OEQ,
+                                                    l, r,
+                                                "Float_EqEq"
+                                            ).unwrap().into()
+                                        },
+                                        Token::NotEq => {
+                                            self.builder.build_float_compare(
+                                                FloatPredicate::ONE,
+                                                l, r,
+                                                "Floar_NEq"
+                                            ).unwrap().into()
+                                        }
+                                        _ => unreachable!()
+                                    }
+                                },
+                                _  => unreachable!()
+                            }
+
+                        }
+                    }
+                }
+
+            }
+
+    }
+
+    fn build_expr_call(&mut self ,start : u32, end : u32, depth : u8) -> BasicValueEnum<'ctx>{
+        let edges = &self.semantic.edges[start as usize..=end as usize];
+        let name_node = &self.semantic.nodes[edges[0] as usize];
+        let name_key = name_node.key;
+        let has_param = edges.len() > 1;
+        if has_param{
+            let param_count = edges.len() - 1;
+            let b_start = self.get_param_type_start(name_key);
+            for i in 0..param_count{
+                let expr_idx = self.semantic.edges[start as usize..=end as usize][1 + i] as usize;
+                let ty = &self.semantic.v_symbol.var_types[b_start + i];
+                let val = self.build_expr(expr_idx, &ty.clone(), depth);
+                self.call_param_types.push(val.into());
+            }
+
+
+        }
+
+        let func = self.get_func_ptr(name_key);
+        let (a_start, a_end) = self.semantic.intervals[name_key as usize].get();
+
+        let name_str = &self.semantic.input[a_start..a_end];
+        let func_call_val = self.builder.build_call(func, &self.call_param_types, format!("function {name_str}").as_str()).unwrap();
+        self.call_param_types.clear();
+        func_call_val.try_as_basic_value().unwrap_basic()
+    }
+
+
+
+    pub fn int_type_mapping(&self, ty : &Type)  -> inkwell::types::IntType<'ctx>{
+        match ty{
+            Type::i8 => self.context.i8_type(),
+            Type::i16 => self.context.i16_type(),
+            Type::i32 =>  self.context.i32_type(),
+            Type::i64 =>  self.context.i64_type(),
+            Type::i128 => self.context.i128_type(),
+            Type::bool => self.context.bool_type(),
+            _ => unreachable!()
+        }
+    }
+
+    fn flt_type_mapping(&self, ty : &Type) -> inkwell::types::FloatType<'ctx>{
+        match ty{
+            Type::f32 => self.context.f32_type().into(),
+            Type::f64 => self.context.f64_type().into(),
+            _ => panic!("Expected Type in Float : {:?}", ty),
+        }
+    }
+
+    fn identifier_type_mapping(&self, ty : &Type) -> BasicTypeEnum<'ctx>{
+        match ty{
+            Type::i8 |Type::i16|Type::i32 | Type::i64 | Type::i128 => self.int_type_mapping(ty).into(),
+            Type::f32 | Type::f64 => self.flt_type_mapping(ty).into(),
+            Type::bool => self.context.bool_type().into(),
+            _ => panic!("Expected Type{:?}", ty)
+        }
+    }
+
+}
+
+
+    

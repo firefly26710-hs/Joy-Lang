@@ -1,53 +1,45 @@
 use crate::lexer::tokenizer::source::token::Token;
+use crate::lexer::tokenizer::source::token::Token::UpdateKw;
 use crate::parser::center::par::Parser;
-use crate::parser::diagnostic::source::issue::ParserIssue;
-use crate::parser::tree::ast::{NONE, NodeIdx};
-use crate::parser::tree::node::Key;
-use crate::parser::types::typ::Type;
+use crate::parser::tree::data::ast::{NONE, NodeIdx};
+use crate::parser::tree::data::node::Key;
 
 impl Parser{
     
-
-
-    pub fn parse_var(&mut self) -> Result<NodeIdx, ParserIssue>{
+    pub fn parse_var(&mut self) -> NodeIdx{
         self.eat();
         //var name
-        let var_name_key = self.current as Key;
-        let var_name_idx = self.get_tok_node_idx(&Token::Ident);
-
-
-        self.matches_token(&Token::Ident)?;
+        if self.mismatch_tok(&Token::Ident){return NONE}
+        let var_name_idx = self.push_leaf(Token::Ident, self.current - 1);
 
         //type
-        let declared_ty = if !matches!(self.peek(), Token::Eq){
-            self.matches_token(&Token::Colon)?;
-            self.matches_token(&Token::Type)?;
-            self.type_mapping((self.current - 1) as Key)
+        let var_type_idx = if !matches!(self.peek(), Token::Eq){
+            if self.mismatch_tok(&Token::Colon){return NONE}
+            if self.mismatch_tok(&Token::Type){return NONE}
+            self.push_leaf(Token::Type, self.current - 1)
         }else{
-            Type::void
+            self.push_leaf(Token::Type, NONE)
         };
 
-        self.matches_token(&Token::Eq)?;
+        if self.mismatch_tok(&Token::Eq){return NONE}
 
-        let expr_idx = self.parse_expression()?;
-        let actually_ty = self.matches_type(&declared_ty, expr_idx)?;
+        let expr_idx = self.parse_expression();
 
 
-        self.insert_var_type(var_name_key, actually_ty);
-
-        self.matches_token(&Token::Scolon)?;
+        if self.mismatch_tok(&Token::Scolon){return NONE}
 
         let edge_start = self.ast.edge_start();
         self.ast.edges.push(var_name_idx);
+        self.ast.edges.push(var_type_idx);
         self.ast.edges.push(expr_idx);
         let edge_end = self.ast.edge_end();
 
-        self.sign_var(var_name_key);
-        Ok(self.push_node(Token::LetStmt, NONE, edge_start, edge_end))
+        self.push_node(Token::VarKw, NONE, edge_start, edge_end)
     }
 
 
-    pub fn ident_branch(&mut self) -> Result<NodeIdx, ParserIssue>{
+    pub fn ident_branch(&mut self) -> NodeIdx{
+       
         match self.peek_next(){
             Token::Lparen => self.parse_func_call(),
             Token::Eq |Token::AddEq | Token::SubEq | Token::MulEq | Token::DivEq
@@ -56,29 +48,27 @@ impl Parser{
         }
     }
 
-    fn parse_var_update(&mut self) -> Result<NodeIdx, ParserIssue>{
-        let key = self.find_same_ident_key(self.current as Key);
+    fn parse_var_update(&mut self) -> NodeIdx{
 
-        let ident_name_idx = self.push_leaf(Token::Ident, key)?;
-        self.matches_token(&Token::Ident)?;
+        if self.mismatch_tok(&Token::Ident){return NONE}
+        let ident_name_idx = self.push_leaf(Token::Ident, self.current - 1);
 
-        let op_tok_key = self.current as Key;
-        let op_tok = self.eat();
+        let op_tok =self.eat();
+        let op_idx = 
+            self.push_leaf(op_tok, (self.current - 1) as Key);
 
-        let expr_idx = self.parse_expression()?;
-        let ident_type = self.look_var_type(&key);
-        self.matches_type(&ident_type.clone(), expr_idx)?;
+        let expr_idx = self.parse_expression();
 
-
-       self.matches_token(&Token::Scolon)?;
+        if self.mismatch_tok(&Token::Scolon){return NONE}
 
         let start = self.ast.edge_start();
         self.ast.edges.push(ident_name_idx);
+        self.ast.edges.push(op_idx);
         self.ast.edges.push(expr_idx);
         let end = self.ast.edge_end();
 
 
-       Ok( self.push_node(op_tok, op_tok_key, start, end))
+        self.push_node(UpdateKw, NONE, start, end)
     }
 
 
