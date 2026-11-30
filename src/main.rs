@@ -14,6 +14,8 @@ use inkwell::context::Context;
 use crate::llvm::codegen::Codegen;
 
 fn main() {
+
+
     let args: Vec<String> = env::args().collect();
     if args.len() < 2 {
         panic!("No file in {:?}", args[0]);
@@ -25,7 +27,6 @@ fn main() {
     file.read_to_string(&mut input)
         .expect("Failed Read to String");
     input.push_str("\n\0\0\0");
-
     let mut lexer = Lexer::init(input, args[1].to_string());
     lexer.tokenize();
     let mut parser = Parser::init(lexer);
@@ -56,7 +57,6 @@ fn diag_test() {
 
     fn main() = void{
        var x = 5 + 3.5;
-
        print(i32, 5);
     }
     "

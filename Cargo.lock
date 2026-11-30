@@ -143,6 +143,7 @@ dependencies = [
 name = "comp"
 version = "0.1.0"
 dependencies = [
+ "bumpalo",
  "colored",
  "criterion",
  "inkwell",

@@ -1,7 +1,6 @@
 use crate::lexer::tokenizer::source::token::Token;
 use crate::parser::tree::data::ast::NONE;
 use crate::parser::center::par::Parser;
-use crate::parser::stmt::logic::scope_stmt::is_stmt;
 
 impl Parser{
     pub fn build_tree(&mut self){
