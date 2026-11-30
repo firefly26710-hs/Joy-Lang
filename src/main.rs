@@ -28,10 +28,8 @@ fn main() {
 
     let mut lexer = Lexer::init(input, args[1].to_string());
     lexer.tokenize();
-    // lexer.print_output();
     let mut parser = Parser::init(lexer);
     parser.build_tree();
-    parser.print_node();
     let mut semantic = Semantic::init(parser);
     semantic.analyze_tree();
     let context = Context::create();
