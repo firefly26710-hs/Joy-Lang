@@ -1,4 +1,5 @@
 use crate::llvm::codegen::Codegen;
+use crate::semantic::symbol::data::ty::Type;
 
 impl<'ctx>Codegen<'ctx>{
     pub fn build_if_stmt(&mut self ,start: usize, end : usize, depth : u8){
@@ -43,7 +44,7 @@ impl<'ctx>Codegen<'ctx>{
                     self.builder.position_at_end(prev_cond_bb);
 
                     let prev_cond_val = self
-                        .build_expr(prev_expr_idx as usize, 1)
+                        .build_expr(prev_expr_idx as usize, &Type::bool,1)
                         .into_int_value();
                     self.builder.build_conditional_branch(prev_cond_val, prev_body_bb, cur_cond_bb).unwrap();
 
@@ -55,7 +56,7 @@ impl<'ctx>Codegen<'ctx>{
                     //prev cond
                     self.builder.position_at_end(prev_cond_bb);
                     let prev_cond_val = self
-                        .build_expr(prev_expr_idx as usize, depth )
+                        .build_expr(prev_expr_idx as usize, &Type::bool,depth )
                         .into_int_value();
                     self.builder.build_conditional_branch(prev_cond_val, prev_body_bb, cur_cond_bb).unwrap();
 
@@ -83,7 +84,7 @@ impl<'ctx>Codegen<'ctx>{
                 //prev cond
                 self.builder.position_at_end(prev_cond_bb);
                 let cond_val = self
-                    .build_expr(last_expr_idx as usize, depth)
+                    .build_expr(last_expr_idx as usize, &Type::bool, depth)
                     .into_int_value();
 
                 self.builder.build_conditional_branch(cond_val, prev_body_bb, end_bb).unwrap();
@@ -101,7 +102,7 @@ impl<'ctx>Codegen<'ctx>{
             let stmt_idx = self.semantic.edges[start..=end][1];
             self.builder.position_at_end(if_cond);
             let cond_val = self
-                .build_expr(expr_idx as usize, depth)
+                .build_expr(expr_idx as usize, &Type::bool, depth)
                 .into_int_value();
 
             self.builder.build_conditional_branch(cond_val, if_body, end_bb).unwrap();

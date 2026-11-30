@@ -1,5 +1,6 @@
 use crate::llvm::codegen::Codegen;
 use inkwell::values::BasicValueEnum;
+use crate::semantic::symbol::data::ty::Type;
 
 impl<'ctx>Codegen<'ctx>{
     pub fn build_for_stmt(&mut self ,start : usize, end : usize, depth : u8){
@@ -18,9 +19,9 @@ impl<'ctx>Codegen<'ctx>{
         let str_e = str_interval.end as usize;
 
 
-        let s_number    = self.build_expr(start_expr, depth);
-        let e_number    = self.build_expr(end_expr, depth);
-        let step_number = self.build_expr(step_expr, depth);
+        let s_number    = self.build_expr(start_expr, &Type::i128,depth);
+        let e_number    = self.build_expr(end_expr, &Type::i128,depth);
+        let step_number = self.build_expr(step_expr, &Type::i128,depth);
 
         let i128_type = self.context.i128_type();
         let name_str = &self.semantic.input[str_s..str_e];
@@ -83,12 +84,12 @@ impl<'ctx>Codegen<'ctx>{
         self.builder.position_at_end(end_bb);
     }
 
-    pub fn build_while_stmt(&mut self ,start : u32, end : u32, depth : u8){
-        let child = self.get_edge_slice(start, end);
+    pub fn build_while_stmt(&mut self ,start : usize, end : usize, depth : u8){
+        let edges = &self.semantic.edges[start..=end];
         let func = self.current_fn.unwrap();
 
-        let cond_idx = child[0];
-        let stmt_idx = child[1];
+        let cond_idx = edges[0];
+        let stmt_idx = edges[1];
 
         let cond_bb = self.context.append_basic_block(func, "while.cond");
         let body_bb = self.context.append_basic_block(func, "while.body");
@@ -100,7 +101,7 @@ impl<'ctx>Codegen<'ctx>{
         //while.cond
         self.builder.build_unconditional_branch(cond_bb).unwrap();
         self.builder.position_at_end(cond_bb);
-        let cond_val = self.build_expr(cond_idx as usize, depth).into_int_value();
+        let cond_val = self.build_expr(cond_idx as usize, &Type::bool,depth).into_int_value();
         self.builder.build_conditional_branch(cond_val, body_bb, end_bb).unwrap();
 
         //while.body

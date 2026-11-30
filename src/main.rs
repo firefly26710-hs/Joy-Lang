@@ -34,19 +34,19 @@ fn main() {
     parser.print_node();
     let mut semantic = Semantic::init(parser);
     semantic.analyze_tree();
-    //let context = Context::create();
-    //let mut llvm = Codegen::init(&context, semantic);
-    //llvm.compile();
-    //
-    //
-    // let engine = llvm.module.create_jit_execution_engine(OptimizationLevel::None).unwrap();
-    //
-    // unsafe {
-    //     let main_fn: inkwell::execution_engine::JitFunction<unsafe extern "C" fn()> =
-    //         engine.get_function("main").unwrap();
-    //
-    //     main_fn.call();
-    // }
+    let context = Context::create();
+    let mut llvm = Codegen::init(&context, semantic);
+    llvm.compile();
+
+
+    let engine = llvm.module.create_jit_execution_engine(OptimizationLevel::None).unwrap();
+
+    unsafe {
+        let main_fn: inkwell::execution_engine::JitFunction<unsafe extern "C" fn()> =
+            engine.get_function("main").unwrap();
+
+        main_fn.call();
+    }
 }
 
 #[test]
@@ -57,9 +57,8 @@ fn diag_test() {
     }
 
     fn main() = void{
-       for i in 0..5 | 1{
-            var x = 5;
-       }
+       var x = 1 + add(6, 7);
+       print(i32, x);
     }
     "
     .to_string();
@@ -68,7 +67,6 @@ fn diag_test() {
     lexer.tokenize();
     let mut parser = Parser::init(lexer);
     parser.build_tree();
-   // parser.print_node();
     let mut semantic = Semantic::init(parser);
     semantic.analyze_tree();
     semantic.print_variable_symbol();

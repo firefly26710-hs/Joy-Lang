@@ -7,14 +7,24 @@ use crate::parser::tree::data::ast::NONE;
 use crate::semantic::symbol::data::ty::Type;
 
 impl<'ctx>Codegen<'ctx>{
-    pub fn build_expr(&mut self, expr_idx : usize, depth : u8) -> BasicValueEnum<'ctx>{
+
+    pub fn build_expr(&mut self, expr_idx : usize, target_ty : &Type, depth : u8) -> BasicValueEnum<'ctx>{
+        let expr = self.get_expr(expr_idx, depth);
+        dbg!(expr);
+        match target_ty{
+            _ if self.is_int(target_ty) => self.extend_int(target_ty, expr),
+            _ if self.is_flt(target_ty) => self.extend_flt(target_ty, expr),
+            _ if self.is_bool(target_ty)=> expr,
+            _ => unreachable!()
+        }
+    }
+    pub fn get_expr(&mut self, expr_idx : usize, depth : u8) -> BasicValueEnum<'ctx>{
         let tok = self.semantic.nodes[expr_idx].token.clone();
         let key = self.semantic.nodes[expr_idx].key;
         let (start, end) = self.semantic.nodes[expr_idx].u32_get();
 
         if matches!(tok, Token::CallKw){
-            todo!()
-           //return self.build_expr_call(start, end)
+           return self.build_expr_call(start, end, depth)
         }
 
         match(start, end){
@@ -64,7 +74,7 @@ impl<'ctx>Codegen<'ctx>{
                     let childs = &self.semantic.edges[start as usize..=end as usize];
                     match (childs[0], childs[1]){
                         (NONE, r_idx) => {
-                            let rhs = self.build_expr(r_idx as usize, depth);
+                            let rhs = self.get_expr(r_idx as usize, depth);
                             match tok{
                                 Token::Sub => match rhs{
                                     BasicValueEnum::IntValue(i_val) => {
@@ -90,8 +100,8 @@ impl<'ctx>Codegen<'ctx>{
                             let rhs_idx = idxs[1] as usize;
 
 
-                            let lhs = self.build_expr(lhs_idx, depth);
-                            let rhs = self.build_expr(rhs_idx, depth);
+                            let lhs = self.get_expr(lhs_idx, depth);
+                            let rhs = self.get_expr(rhs_idx, depth);
                             match(lhs, rhs){
 
                                 (BasicValueEnum::IntValue(l), BasicValueEnum::IntValue(r)) => match tok{
@@ -230,40 +240,34 @@ impl<'ctx>Codegen<'ctx>{
 
     }
 
-    // fn build_expr_call(&mut self ,start : u32, end : u32) -> BasicValueEnum<'ctx>{
-    //     let name_idx = self.get_edge_slice(start, end)[0];
-    //     let name_key = self.get_node(name_idx).key;
-    //     let has_param = self.get_edge_slice(start, end).len() > 1;
-    //     let len = self.get_edge_slice(start, end).len() - 1;
-    //
-    //
-    //     if has_param{
-    //         let params_idxs = &self.parser.look_param_interval(name_key);
-    //         let param_start = params_idxs.start as usize;
-    //         let param_end = params_idxs.end as usize;
-    //
-    //         for i in 0..len{
-    //             let ty = &self.semantic.var_types[param_start..=param_end][i].clone();
-    //             let expr_idx = self.semantic.edges[(start as usize) + 1 + i] as usize;
-    //             let val = if ty != &Type::bool {
-    //                 self.build_expr(expr_idx, &ty)
-    //             } else {
-    //                 self.build_expr(expr_idx, &Type::i64)
-    //             };
-    //
-    //             self.call_param_types.push(val.into());
-    //         }
-    //     }
-    //
-    //     let func = self.get_func_ptr(name_key);
-    //     let str_interval = &self.semantic.intervals[name_key as usize];
-    //     let str_s = str_interval.start as usize;
-    //     let str_e = str_interval.end as usize;
-    //     let name_str = &self.semantic.input[str_s..str_e];
-    //     let func_call_val = self.builder.build_call(func, &self.call_param_types, format!("function {name_str}").as_str()).unwrap();
-    //     self.call_param_types.clear();
-    //     func_call_val.try_as_basic_value().unwrap_basic()
-    // }
+    fn build_expr_call(&mut self ,start : u32, end : u32, depth : u8) -> BasicValueEnum<'ctx>{
+        let edges = &self.semantic.edges[start as usize..=end as usize];
+        let name_node = &self.semantic.nodes[edges[0] as usize];
+        let name_key = name_node.key;
+        let has_param = edges.len() > 1;
+        if has_param{
+            let param_count = (edges.len() - 1) / 2;
+
+
+            let start = self.get_param_type_start(name_key);
+            for i in 0..param_count{
+                let expr_idx = self.semantic.edges[1 + i] as usize;
+                let ty = &self.semantic.v_symbol.var_types[start + i];
+                let val = self.build_expr(expr_idx, &ty.clone(), depth);
+                self.call_param_types.push(val.into());
+            }
+
+
+        }
+
+        let func = self.get_func_ptr(name_key);
+        let (a_start, a_end) = self.semantic.intervals[name_key as usize].get();
+
+        let name_str = &self.semantic.input[a_start..a_end];
+        let func_call_val = self.builder.build_call(func, &self.call_param_types, format!("function {name_str}").as_str()).unwrap();
+        self.call_param_types.clear();
+        func_call_val.try_as_basic_value().unwrap_basic()
+    }
 
 
 

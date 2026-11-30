@@ -129,12 +129,10 @@ impl<'ctx>Codegen<'ctx>{
             return;
         }
 
-        let ret_type = self.get_type_context(ret_type);
 
-        let expr = self.build_expr(expr_idx as usize, depth);
-        let alloc = self.builder.build_alloca(ret_type, "RetVal").unwrap();
-        self.builder.build_store(alloc, expr).unwrap();
-        self.builder.build_return(Some(&alloc)).unwrap();
+        let expr = self.build_expr(expr_idx as usize, &ret_type.clone(), depth);
+
+        self.builder.build_return(Some(&expr)).unwrap();
 
     }
 
@@ -151,11 +149,7 @@ impl<'ctx>Codegen<'ctx>{
             for i in 0..param_count{
                 let expr_idx = self.semantic.edges[1 + i] as usize;
                 let ty = &self.semantic.v_symbol.var_types[start + i];
-                let ty_context = self.get_type_context(ty);
-                let val = self.build_expr(expr_idx, depth);
-                let alloc = self.builder
-                    .build_alloca(ty_context, format!("param_{i}").as_str()).unwrap();
-                self.builder.build_store(alloc, val).unwrap();
+                let val = self.build_expr(expr_idx, &ty.clone(), depth);
                 self.call_param_types.push(val.into());
             }
 
@@ -163,10 +157,9 @@ impl<'ctx>Codegen<'ctx>{
         }
 
         let func = self.get_func_ptr(name_key);
-        let str_interval = &self.semantic.intervals[name_key as usize];
-        let str_s = str_interval.start as usize;
-        let str_e = str_interval.end as usize;
-        let name_str = &self.semantic.input[str_s..str_e];
+        let (a_start, a_end) = self.semantic.intervals[name_key as usize].get();
+
+        let name_str = &self.semantic.input[a_start..a_end];
         self.builder.build_call(func, &self.call_param_types, format!("function {name_str}").as_str()).unwrap();
         self.call_param_types.clear();
         

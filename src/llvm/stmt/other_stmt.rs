@@ -25,8 +25,8 @@ impl<'ctx> Codegen<'ctx>{
                 Token::RetKw => self.build_ret_stmt(b_start, b_end, depth),
                 Token::CallKw => self.build_call_stmt(b_start, b_end, depth),
                 Token::ForKw =>self.build_for_stmt(b_start, b_end, depth),
-                Token::WhileKw =>todo!(),// self.build_while_stmt(b_start, b_end, depth),
-                Token::PrintKw =>todo!(),// self.build_print_stmt(b_start, b_end, depth),
+                Token::WhileKw =>self.build_while_stmt(b_start, b_end, depth),
+                Token::PrintKw => self.build_print_stmt(b_start, b_end, depth),
                 Token::BrkKw => self.build_brk_stmt(),
                 Token::CtnKw => self.build_ctn_stmt(),
                 Token::Scope=> self.build_stmts(kw_idx, depth + 1),
@@ -36,30 +36,7 @@ impl<'ctx> Codegen<'ctx>{
 
     }
 
-    pub fn build_var_stmt(&mut self, start : usize, end : usize, depth : u8){
-        let edges = &self.semantic.edges[start ..=end ];
-        let name_idx = edges[0] as usize;
-        let expr_idx = edges[2] as usize;
 
-        let name_key = self.semantic.nodes[name_idx].key;
-        let declared_type =& self.get_var_type(name_key, depth);
-
-        //build expression
-        let expr = self.build_expr(expr_idx, depth);
-
-        //get variable name
-        let str_interval = &self.semantic.intervals[name_key as usize];
-        let str_s = str_interval.start as usize;
-        let str_e = str_interval.end as usize;
-        let name_str = &self.semantic.input[str_s..str_e];
-
-
-        let var_type : BasicTypeEnum<'ctx> = self.get_type_context(declared_type);
-        //build alloc
-        let alloc = self.builder.build_alloca(var_type, name_str).unwrap();
-        self.builder.build_store(alloc, expr).unwrap();
-        self.variables.push(alloc);
-    }
 
     pub fn build_update_data(&mut self ,start: usize, end: usize, depth : u8){
 
@@ -74,20 +51,11 @@ impl<'ctx> Codegen<'ctx>{
         let var_ptr = self.get_var_ptr(key);
         let ty = &self.get_var_type(key, depth);
 
-        let ty_context : BasicTypeEnum = match ty{
-            Type::i8 => self.context.i8_type().into(),
-            Type::i16 => self.context.i16_type().into(),
-            Type::i32 =>  self.context.i32_type().into(),
-            Type::i64 =>  self.context.i64_type().into(),
-            Type::i128 => self.context.i8_type().into(),
-            Type::f32 => self.context.f32_type().into(),
-            Type::f64 => self.context.f64_type().into(),
-            _ => panic!()
-        };
+        let ty_context = self.get_type_context(ty);
 
         let name_str = &self.semantic.input[s_start as usize..s_end as usize];
         let prev_val = self.builder.build_load(ty_context, var_ptr, name_str).unwrap();
-        let rhs_val = self.build_expr(expr_idx, depth);
+        let rhs_val = self.build_expr(expr_idx, ty, depth);
 
 
         let op_tok = &self.semantic.nodes[self.semantic.edges[start..=end][1] as usize].token;
@@ -121,7 +89,7 @@ impl<'ctx> Codegen<'ctx>{
 
     }
 
-    pub fn build_print_stmt(&mut self, start: u32, end: u32, depth : u8){
+    pub fn build_print_stmt(&mut self, start: usize, end: usize, depth : u8){
         let print_func = match self.module.get_function("printf") {
             Some(func) => func,
             None => {
@@ -132,9 +100,12 @@ impl<'ctx> Codegen<'ctx>{
             }
         };
 
-        let type_idx = self.get_edge_slice(start, end)[0];
+        let edges = &self.semantic.edges[start..=end];
+        let type_idx = edges[0];
+        let expr_idx = edges[1];
+
         let key = self.get_node(type_idx).key;
-        let ty= self.semantic.type_mapping(key);
+        let ty= &self.semantic.type_mapping(key);
 
         let format = match ty{
             Type::i32 | Type::bool    => "%d",
@@ -142,9 +113,7 @@ impl<'ctx> Codegen<'ctx>{
             _ => unreachable!()
         };
 
-        let expr_idx = self.get_edge_slice(start, end)[1] as usize;
-
-        let expr_val = self.build_expr(expr_idx, depth);
+        let expr_val = self.build_expr(expr_idx as usize, ty, depth);
         let format_str = self.builder.build_global_string_ptr(
             format, "print_fmt"
         ).unwrap();

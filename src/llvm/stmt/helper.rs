@@ -1,10 +1,10 @@
 use inkwell::types::BasicTypeEnum;
+use inkwell::values::BasicValueEnum;
 use crate::llvm::codegen::Codegen;
-use crate::parser::tree::data::ast::NONE;
 use crate::parser::tree::data::node::Key;
 use crate::semantic::symbol::data::source_kind::SourceKind;
 use crate::semantic::symbol::data::ty::Type;
-use crate::semantic::type_check::data::type_state::TypeState;
+use crate::semantic::type_check::helper::weight;
 
 impl<'ctx> Codegen<'ctx>{
     pub fn get_var_type(&mut self, key : Key, depth : u8) -> Type{
@@ -57,4 +57,48 @@ impl<'ctx> Codegen<'ctx>{
             _ => unreachable!()
         }
     }
+
+    pub fn extend_int(&self, declared_type : &Type, expr: BasicValueEnum<'ctx>) -> BasicValueEnum<'ctx>{
+        let target_ty = self.get_type_context(declared_type).into_int_type();
+        if target_ty == expr.get_type().into_int_type(){
+            return expr;
+        }
+        
+        
+        let extend_val = self
+            .builder
+            .build_int_s_extend(expr.into_int_value(), target_ty, "int_ext").unwrap();
+        extend_val.into()
+    }
+
+    pub fn extend_flt(&self, declared_type : &Type, expr : BasicValueEnum<'ctx>) -> BasicValueEnum<'ctx>{
+        let target_ty = self.get_type_context(declared_type).into_float_type();
+        if target_ty == expr.get_type().into_float_type(){
+            return expr;
+        }
+        
+        let extend_val = self
+            .builder
+            .build_float_ext(expr.into_float_value(), target_ty, "flt_ext").unwrap();
+        extend_val.into()
+    }
+
+    pub fn is_int(&self, ty : &Type) -> bool{
+        let weight = weight(ty);
+        if weight > 0 && weight < 10{true}
+        else{false}
+    }
+
+    pub fn is_flt(&self, ty : &Type) -> bool{
+        let weight = weight(ty);
+        if weight > 10 && weight < 20{true}
+        else{false}
+    }
+    
+    pub fn is_bool(&self, ty : &Type) -> bool{
+        let weight = weight(ty);
+        if weight == 0{true}
+        else{false}
+    }
+
 }

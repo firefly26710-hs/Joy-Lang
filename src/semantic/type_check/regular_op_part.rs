@@ -48,7 +48,7 @@ impl Semantic {
                     self.error_literal_out_of_range(op_key, r_ty)
                 }
 
-                TypeState::Stable(l_ty.clone())
+                TypeState::Stable(ty.clone())
             },
             (TypeState::Integer(_, _), TypeState::Phi(key)) => {
                 TypeState::Phi(*key)
