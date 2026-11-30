@@ -10,7 +10,6 @@ impl Semantic {
         &mut self,
         state_a: &TypeState,
         state_b: &TypeState,
-        expr_idx : NodeIdx,
         op_key: Key
     ) -> TypeState {
         match (state_a, state_b) {
@@ -26,13 +25,13 @@ impl Semantic {
             (TypeState::Integer(l_key, is_neg), TypeState::Float(r_key)) => {
                 let l_type =  self.parse_int_type(*l_key, *is_neg);
                 let r_type = self.parse_flt_type(*r_key);
-                self.error_between_op_literal(expr_idx, l_type, r_type);
+                self.error_between_op_literal(op_key, l_type, r_type);
                 TypeState::Phi(op_key)
             },
             (TypeState::Integer(l_key, is_neg), TypeState::Bool(_)) => {
                 let l_type = self.parse_int_type(*l_key, *is_neg);
                 let r_type = Type::bool;
-                self.error_between_op_literal(expr_idx, l_type, r_type);
+                self.error_between_op_literal(op_key, l_type, r_type);
                 TypeState::Phi(op_key)
             },
             (TypeState::Integer(l_key, is_neg), TypeState::Stable(ty)) => {
@@ -40,7 +39,7 @@ impl Semantic {
                 let r_ty = ty;
 
                 if !is_in_same_set(l_ty, r_ty) {
-                    self.error_mismatch_type_between_literal_literal(*l_key, l_ty, r_ty );
+                    self.error_mismatch_type_between_literal_literal(*l_key, l_ty, r_ty);
                     return TypeState::Phi(op_key);
                 }
 
@@ -86,7 +85,7 @@ impl Semantic {
                 }
 
                 if weight(l_ty) > weight(r_ty) {
-                    self.error_literal_out_of_range(expr_idx, l_ty);
+                    self.error_literal_out_of_range(op_key, l_ty);
                     return TypeState::Phi(op_key);
                 }
 

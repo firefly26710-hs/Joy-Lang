@@ -12,18 +12,7 @@
   </component>
   <component name="ChangeListManager">
     <list default="true" id="de8d06d8-26bf-44f7-8fa3-8534debefe3c" name="Changes" comment="">
-      <change beforePath="$PROJECT_DIR$/.idea/workspace.xml" beforeDir="false" afterPath="$PROJECT_DIR$/.idea/workspace.xml" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/src/llvm/expr.rs" beforeDir="false" afterPath="$PROJECT_DIR$/src/llvm/expr.rs" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/src/llvm/mod.rs" beforeDir="false" afterPath="$PROJECT_DIR$/src/llvm/mod.rs" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/src/llvm/stmt/branch_stmt.rs" beforeDir="false" afterPath="$PROJECT_DIR$/src/llvm/build/build_branch.rs" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/src/llvm/stmt/func_stmt.rs" beforeDir="false" afterPath="$PROJECT_DIR$/src/llvm/build/build_function.rs" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/src/llvm/stmt/helper.rs" beforeDir="false" afterPath="$PROJECT_DIR$/src/llvm/build/helper.rs" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/src/llvm/stmt/loop_stmt.rs" beforeDir="false" afterPath="$PROJECT_DIR$/src/llvm/build/build_loop.rs" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/src/llvm/stmt/mod.rs" beforeDir="false" afterPath="$PROJECT_DIR$/src/llvm/build/mod.rs" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/src/llvm/stmt/other_stmt.rs" beforeDir="false" afterPath="$PROJECT_DIR$/src/llvm/build/other_stmt.rs" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/src/llvm/stmt/var_stmt.rs" beforeDir="false" afterPath="$PROJECT_DIR$/src/llvm/build/var_stmt.rs" afterDir="false" />
       <change beforePath="$PROJECT_DIR$/src/main.rs" beforeDir="false" afterPath="$PROJECT_DIR$/src/main.rs" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/src/parser/center/par.rs" beforeDir="false" afterPath="$PROJECT_DIR$/src/parser/center/par.rs" afterDir="false" />
     </list>
     <option name="SHOW_DIALOG" value="false" />
     <option name="HIGHLIGHT_CONFLICTS" value="true" />
@@ -41,7 +30,7 @@
   <component name="Git.Settings">
     <option name="RECENT_BRANCH_BY_REPOSITORY">
       <map>
-        <entry key="$PROJECT_DIR$" value="joyc" />
+        <entry key="$PROJECT_DIR$" value="bf93ba80cf05531a0337a8bb1a07c34ec93f62e4" />
       </map>
     </option>
     <option name="RECENT_GIT_ROOT_PATH" value="$PROJECT_DIR$" />
@@ -61,50 +50,50 @@
     <option name="hideEmptyMiddlePackages" value="true" />
     <option name="showLibraryContents" value="true" />
   </component>
-  <component name="PropertiesComponent">{
-  &quot;keyToString&quot;: {
-    &quot;Cargo.Build `Run comp`.executor&quot;: &quot;Run&quot;,
-    &quot;Cargo.Run comp.executor&quot;: &quot;Run&quot;,
-    &quot;CidrDebugProfileConversion&quot;: &quot;true&quot;,
-    &quot;ModuleVcsDetector.initialDetectionPerformed&quot;: &quot;true&quot;,
-    &quot;RunOnceActivity.ShowReadmeOnStart&quot;: &quot;true&quot;,
-    &quot;RunOnceActivity.git.unshallow&quot;: &quot;true&quot;,
-    &quot;RunOnceActivity.rust.reset.selective.auto.import&quot;: &quot;true&quot;,
-    &quot;RunOnceActivity.typescript.service.memoryLimit.init&quot;: &quot;true&quot;,
-    &quot;codeWithMe.voiceChat.enabledByDefault&quot;: &quot;false&quot;,
-    &quot;git-widget-placeholder&quot;: &quot;joyc-scope&quot;,
-    &quot;last_opened_file_path&quot;: &quot;/home/fireflylover/Ubuntu-Performance-Monitor&quot;,
-    &quot;node.js.detected.package.jshint&quot;: &quot;true&quot;,
-    &quot;node.js.selected.package.jshint&quot;: &quot;&quot;,
-    &quot;nodejs_package_manager_path&quot;: &quot;npm&quot;,
-    &quot;org.rust.cargo.project.model.PROJECT_DISCOVERY&quot;: &quot;true&quot;,
-    &quot;org.rust.cargo.project.model.impl.CargoExternalSystemProjectAware.subscribe.first.balloon&quot;: &quot;&quot;,
-    &quot;org.rust.disableDetachedFileInspection/home/fireflylover/.emacs.d/projects/comp/src/gen/codegen.rs&quot;: &quot;true&quot;,
-    &quot;org.rust.disableDetachedFileInspection/home/fireflylover/.emacs.d/projects/comp/src/gen/expr.rs&quot;: &quot;true&quot;,
-    &quot;org.rust.disableDetachedFileInspection/home/fireflylover/.emacs.d/projects/comp/src/gen/mod.rs&quot;: &quot;true&quot;,
-    &quot;org.rust.disableDetachedFileInspection/home/fireflylover/.emacs.d/projects/comp/src/gen/stmt.rs&quot;: &quot;true&quot;,
-    &quot;org.rust.disableDetachedFileInspection/home/fireflylover/.emacs.d/projects/comp/src/par/node.rs&quot;: &quot;true&quot;,
-    &quot;org.rust.disableDetachedFileInspection/home/fireflylover/pjs/comp/llvm/stmt.rs&quot;: &quot;true&quot;,
-    &quot;org.rust.disableDetachedFileInspection/home/fireflylover/pjs/comp/src/lex/lexer/mod.rs&quot;: &quot;true&quot;,
-    &quot;org.rust.disableDetachedFileInspection/home/fireflylover/pjs/comp/src/lexer/center/lex.rs&quot;: &quot;true&quot;,
-    &quot;org.rust.disableDetachedFileInspection/home/fireflylover/pjs/comp/src/lexer/diagnostic/collect_logic.rs&quot;: &quot;true&quot;,
-    &quot;org.rust.disableDetachedFileInspection/home/fireflylover/pjs/comp/src/lexer/tokenize/collect.rs&quot;: &quot;true&quot;,
-    &quot;org.rust.disableDetachedFileInspection/home/fireflylover/pjs/comp/src/lexer/tokenizer/logic/helper.rs&quot;: &quot;true&quot;,
-    &quot;org.rust.disableDetachedFileInspection/home/fireflylover/pjs/comp/src/llvm/codegen.rs&quot;: &quot;true&quot;,
-    &quot;org.rust.disableDetachedFileInspection/home/fireflylover/pjs/comp/src/llvm/diagnostic/source/mod.rs&quot;: &quot;true&quot;,
-    &quot;org.rust.disableDetachedFileInspection/home/fireflylover/pjs/comp/src/llvm/diagnostic/source/msg_data.rs&quot;: &quot;true&quot;,
-    &quot;org.rust.disableDetachedFileInspection/home/fireflylover/pjs/comp/src/llvm/expr.rs&quot;: &quot;true&quot;,
-    &quot;org.rust.disableDetachedFileInspection/home/fireflylover/pjs/comp/src/llvm/function.rs&quot;: &quot;true&quot;,
-    &quot;org.rust.disableDetachedFileInspection/home/fireflylover/pjs/comp/src/llvm/stmt.rs&quot;: &quot;true&quot;,
-    &quot;org.rust.disableDetachedFileInspection/home/fireflylover/pjs/comp/src/llvm/stmt/helper.rs&quot;: &quot;true&quot;,
-    &quot;org.rust.disableDetachedFileInspection/home/fireflylover/pjs/comp/src/parser/diagnostic/logic/error_handling/expr_issue.rs&quot;: &quot;true&quot;,
-    &quot;org.rust.disableDetachedFileInspection/home/fireflylover/pjs/comp/src/parser/diagnostic/parser_diag.rs&quot;: &quot;true&quot;,
-    &quot;org.rust.disableDetachedFileInspection/home/fireflylover/pjs/comp/src/parser/diagnostic/source/issue.rs&quot;: &quot;true&quot;,
-    &quot;org.rust.disableDetachedFileInspection/home/fireflylover/pjs/comp/src/parser/tree/helper/helper.rs&quot;: &quot;true&quot;,
-    &quot;org.rust.first.attach.projects&quot;: &quot;true&quot;,
-    &quot;settings.editor.selected.configurable&quot;: &quot;language.rust.cargo.check&quot;
+  <component name="PropertiesComponent"><![CDATA[{
+  "keyToString": {
+    "Cargo.Build `Run comp`.executor": "Run",
+    "Cargo.Run comp.executor": "Run",
+    "CidrDebugProfileConversion": "true",
+    "ModuleVcsDetector.initialDetectionPerformed": "true",
+    "RunOnceActivity.ShowReadmeOnStart": "true",
+    "RunOnceActivity.git.unshallow": "true",
+    "RunOnceActivity.rust.reset.selective.auto.import": "true",
+    "RunOnceActivity.typescript.service.memoryLimit.init": "true",
+    "codeWithMe.voiceChat.enabledByDefault": "false",
+    "git-widget-placeholder": "joyc",
+    "last_opened_file_path": "/home/fireflylover/Ubuntu-Performance-Monitor",
+    "node.js.detected.package.jshint": "true",
+    "node.js.selected.package.jshint": "",
+    "nodejs_package_manager_path": "npm",
+    "org.rust.cargo.project.model.PROJECT_DISCOVERY": "true",
+    "org.rust.cargo.project.model.impl.CargoExternalSystemProjectAware.subscribe.first.balloon": "",
+    "org.rust.disableDetachedFileInspection/home/fireflylover/.emacs.d/projects/comp/src/gen/codegen.rs": "true",
+    "org.rust.disableDetachedFileInspection/home/fireflylover/.emacs.d/projects/comp/src/gen/expr.rs": "true",
+    "org.rust.disableDetachedFileInspection/home/fireflylover/.emacs.d/projects/comp/src/gen/mod.rs": "true",
+    "org.rust.disableDetachedFileInspection/home/fireflylover/.emacs.d/projects/comp/src/gen/stmt.rs": "true",
+    "org.rust.disableDetachedFileInspection/home/fireflylover/.emacs.d/projects/comp/src/par/node.rs": "true",
+    "org.rust.disableDetachedFileInspection/home/fireflylover/pjs/comp/llvm/stmt.rs": "true",
+    "org.rust.disableDetachedFileInspection/home/fireflylover/pjs/comp/src/lex/lexer/mod.rs": "true",
+    "org.rust.disableDetachedFileInspection/home/fireflylover/pjs/comp/src/lexer/center/lex.rs": "true",
+    "org.rust.disableDetachedFileInspection/home/fireflylover/pjs/comp/src/lexer/diagnostic/collect_logic.rs": "true",
+    "org.rust.disableDetachedFileInspection/home/fireflylover/pjs/comp/src/lexer/tokenize/collect.rs": "true",
+    "org.rust.disableDetachedFileInspection/home/fireflylover/pjs/comp/src/lexer/tokenizer/logic/helper.rs": "true",
+    "org.rust.disableDetachedFileInspection/home/fireflylover/pjs/comp/src/llvm/codegen.rs": "true",
+    "org.rust.disableDetachedFileInspection/home/fireflylover/pjs/comp/src/llvm/diagnostic/source/mod.rs": "true",
+    "org.rust.disableDetachedFileInspection/home/fireflylover/pjs/comp/src/llvm/diagnostic/source/msg_data.rs": "true",
+    "org.rust.disableDetachedFileInspection/home/fireflylover/pjs/comp/src/llvm/expr.rs": "true",
+    "org.rust.disableDetachedFileInspection/home/fireflylover/pjs/comp/src/llvm/function.rs": "true",
+    "org.rust.disableDetachedFileInspection/home/fireflylover/pjs/comp/src/llvm/stmt.rs": "true",
+    "org.rust.disableDetachedFileInspection/home/fireflylover/pjs/comp/src/llvm/stmt/helper.rs": "true",
+    "org.rust.disableDetachedFileInspection/home/fireflylover/pjs/comp/src/parser/diagnostic/logic/error_handling/expr_issue.rs": "true",
+    "org.rust.disableDetachedFileInspection/home/fireflylover/pjs/comp/src/parser/diagnostic/parser_diag.rs": "true",
+    "org.rust.disableDetachedFileInspection/home/fireflylover/pjs/comp/src/parser/diagnostic/source/issue.rs": "true",
+    "org.rust.disableDetachedFileInspection/home/fireflylover/pjs/comp/src/parser/tree/helper/helper.rs": "true",
+    "org.rust.first.attach.projects": "true",
+    "settings.editor.selected.configurable": "language.rust.cargo.check"
   }
-}</component>
+}]]></component>
   <component name="RecentsManager">
     <key name="MoveFile.RECENT_KEYS">
       <recent name="$PROJECT_DIR$/src/semantic/diagnostic/logic/error_handling" />
@@ -217,14 +206,23 @@
     <breakpoint-manager>
       <breakpoints>
         <line-breakpoint enabled="true" type="com.jetbrains.cidr.execution.debugger.OCBreakpointType">
-          <url>file://$PROJECT_DIR$/src/llvm/build/expr.rs</url>
-          <line>3</line>
+          <url>file://$PROJECT_DIR$/src/llvm/expr.rs</url>
+          <option name="timeStamp" value="1" />
+        </line-breakpoint>
+        <line-breakpoint enabled="true" type="com.jetbrains.cidr.execution.debugger.OCBreakpointType">
+          <url>file://$PROJECT_DIR$/src/llvm/expr.rs</url>
+          <line>6</line>
           <option name="timeStamp" value="5" />
         </line-breakpoint>
         <line-breakpoint enabled="true" type="com.jetbrains.cidr.execution.debugger.OCBreakpointType">
-          <url>file://$PROJECT_DIR$/src/parser/tree/data/ast.rs</url>
-          <line>11</line>
+          <url>file://$PROJECT_DIR$/src/parser/tree/ast.rs</url>
+          <line>13</line>
           <option name="timeStamp" value="7" />
+        </line-breakpoint>
+        <line-breakpoint enabled="true" type="com.jetbrains.cidr.execution.debugger.OCBreakpointType">
+          <url>file://$PROJECT_DIR$/src/main.rs</url>
+          <line>4</line>
+          <option name="timeStamp" value="9" />
         </line-breakpoint>
         <line-breakpoint enabled="true" type="com.jetbrains.cidr.execution.debugger.OCBreakpointType">
           <url>file://$PROJECT_DIR$/src/parser/types/data.rs</url>
@@ -233,25 +231,6 @@
         <line-breakpoint enabled="true" type="com.jetbrains.cidr.execution.debugger.OCBreakpointType">
           <url>file://$PROJECT_DIR$/src/lexer/tokenizer/source/data.rs</url>
           <option name="timeStamp" value="14" />
-        </line-breakpoint>
-        <line-breakpoint enabled="true" type="com.jetbrains.cidr.execution.debugger.OCBreakpointType">
-          <url>file://$PROJECT_DIR$/src/llvm/build/expr.rs</url>
-          <line>71</line>
-          <option name="timeStamp" value="15" />
-        </line-breakpoint>
-        <line-breakpoint enabled="true" type="com.jetbrains.cidr.execution.debugger.OCBreakpointType">
-          <url>file://$PROJECT_DIR$/src/semantic/analyze/analyze_scope.rs</url>
-          <line>13</line>
-          <option name="timeStamp" value="16" />
-        </line-breakpoint>
-        <line-breakpoint enabled="true" type="com.jetbrains.cidr.execution.debugger.OCBreakpointType">
-          <url>file://$PROJECT_DIR$/src/main.rs</url>
-          <line>5</line>
-          <option name="timeStamp" value="17" />
-        </line-breakpoint>
-        <line-breakpoint enabled="true" type="com.jetbrains.cidr.execution.debugger.OCBreakpointType">
-          <url>file://$PROJECT_DIR$/src/semantic/analyze/analyze_tree.rs</url>
-          <option name="timeStamp" value="18" />
         </line-breakpoint>
       </breakpoints>
     </breakpoint-manager>

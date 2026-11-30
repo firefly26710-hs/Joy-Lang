@@ -55,7 +55,9 @@ fn diag_test() {
     }
 
     fn main() = void{
-       print(i32, add(6, 7));
+       var x = 5 + 3.5;
+
+       print(i32, 5);
     }
     "
     .to_string();

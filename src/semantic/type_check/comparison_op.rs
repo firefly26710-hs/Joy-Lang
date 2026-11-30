@@ -10,7 +10,6 @@ impl Semantic {
         &mut self,
         state_a: &TypeState,
         state_b: &TypeState,
-        expr_idx: NodeIdx,
         op_key: Key,
     ) -> TypeState {
         match (state_a, state_b) {
@@ -37,7 +36,7 @@ impl Semantic {
                 }
 
                 if weight(l_ty) > weight(r_ty) {
-                    self.error_literal_out_of_range(expr_idx, r_ty);
+                    self.error_literal_out_of_range(op_key, r_ty);
                     return TypeState::Phi(op_key);
                 }
 

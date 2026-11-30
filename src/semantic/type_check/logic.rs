@@ -189,18 +189,18 @@ impl Semantic {
 
                                 let l_state = self.get_expr_type_state(l_idx, var_depth);
                                 let r_state = self.get_expr_type_state(r_idx, var_depth);
-                                self.check_regular_op_matches(&l_state, &r_state, expr_idx, key)
+                                self.check_regular_op_matches(&l_state, &r_state, key)
                             },
                             Token::Grt| Token::GrtEq | Token::Les | Token::LesEq|
                             Token::EqEq | Token::NotEq => {
                                 let l_state = self.get_expr_type_state(l_idx, var_depth);
                                 let r_state = self.get_expr_type_state(r_idx, var_depth);
-                                self.check_comparison_op_matches(&l_state, &r_state, expr_idx, key)
+                                self.check_comparison_op_matches(&l_state, &r_state, key)
                             },
                             Token::LogicAnd | Token::LogicOr => {
                                 let l_state = self.get_expr_type_state(l_idx, var_depth);
                                 let r_state = self.get_expr_type_state(r_idx, var_depth);
-                                self.check_binary_op_matches(&l_state, &r_state, expr_idx)
+                                self.check_binary_op_matches(&l_state, &r_state, key)
                             },
                             _ => unreachable!()
                         }
