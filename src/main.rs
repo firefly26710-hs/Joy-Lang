@@ -53,7 +53,6 @@ fn diag_test() {
     let input = "
     fn add(a : i32, b : i32) = void{
         var x = 5;
-        x a
     }
     "
     .to_string();

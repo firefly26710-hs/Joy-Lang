@@ -222,6 +222,9 @@ impl Lexer{
             "print"    => {
                 self.collect_tokenizer_data(Token::Print);
             },
+            "struct"   => {
+                self.collect_tokenizer_data(Token::Struct);
+            }
             "void"|"i8" | "i16" | "i32" | "i64" | "i128"|
             "f32" | "f64" | "bool" | "String" => {
                 self.collect_tokenizer_data(Token::Type);

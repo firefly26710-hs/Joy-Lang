@@ -57,7 +57,8 @@ pub enum Token{
     Ret,
     Brk,
     Ctn,
-
+    Struct,
+    
     VarKw,
     IfKw,
     ForKw,
@@ -70,6 +71,7 @@ pub enum Token{
     PrintKw,
     UpdateKw,
     Scope,
+    StructKw,
     
     Program,
     Print,
