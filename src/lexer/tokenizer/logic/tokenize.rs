@@ -219,9 +219,6 @@ impl Lexer{
             "false"     => {
                 self.collect_tokenizer_data(Token::False);
             },
-            "struct"    => {
-                self.collect_tokenizer_data(Token::Struct);
-            }
             "print"    => {
                 self.collect_tokenizer_data(Token::Print);
             },
