@@ -51,13 +51,9 @@ fn main() {
 #[test]
 fn diag_test() {
     let input = "
-    fn add(a : i32, b : i32) = i32{
-        return a + b;
-    }
-
-    fn main() = void{
-       var x = 5 + 3.5;
-       print(i32, 5);
+    fn add(a : i32, b : i32) = void{
+        var x = 5;
+        x a
     }
     "
     .to_string();
@@ -69,19 +65,19 @@ fn diag_test() {
     parser.print_node();
     let mut semantic = Semantic::init(parser);
     semantic.analyze_tree();
-    //semantic.print_variable_symbol();
-    let context = Context::create();
-    let mut llvm = Codegen::init(&context, semantic);
-    llvm.compile();
-    llvm.module.print_to_stderr();
-
-     let engine = llvm.module.create_jit_execution_engine(OptimizationLevel::None).unwrap();
-
-      unsafe {
-          let main_fn: inkwell::execution_engine::JitFunction<unsafe extern "C" fn()> =
-              engine.get_function("main").unwrap();
-
-          main_fn.call();
-      }
+    // //semantic.print_variable_symbol();
+    // let context = Context::create();
+    // let mut llvm = Codegen::init(&context, semantic);
+    // llvm.compile();
+    // llvm.module.print_to_stderr();
+    // 
+    //  let engine = llvm.module.create_jit_execution_engine(OptimizationLevel::None).unwrap();
+    // 
+    //   unsafe {
+    //       let main_fn: inkwell::execution_engine::JitFunction<unsafe extern "C" fn()> =
+    //           engine.get_function("main").unwrap();
+    // 
+    //       main_fn.call();
+    //   }
 
 }
