@@ -43,8 +43,17 @@ impl Parser{
         match self.peek_next(){
             Token::Lparen => self.parse_func_call(),
             Token::Eq |Token::AddEq | Token::SubEq | Token::MulEq | Token::DivEq
-            |Token::ModEq | Token::Scolon => self.parse_var_update(),
-            _ => panic!("[Line {:?}] Expected ; ", self.current_line())
+            |Token::ModEq=> self.parse_var_update(),
+            _ => {
+               if self.peek_next() != &Token::Scolon{
+                   self.error_unexpected_token(&Token::Scolon,(self.current + 1) as usize);
+                   self.eat();
+                   return NONE;
+               }
+
+                self.eat();
+                NONE
+            }
         }
     }
 
