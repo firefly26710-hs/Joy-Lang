@@ -14,8 +14,6 @@ use inkwell::context::Context;
 use crate::llvm::codegen::Codegen;
 
 fn main() {
-
-
     let args: Vec<String> = env::args().collect();
     if args.len() < 2 {
         panic!("No file in {:?}", args[0]);
@@ -51,20 +49,29 @@ fn main() {
 #[test]
 fn diag_test() {
     let input = "
-    fn add(a : i32, b : i32) = void{
-        var x = 5;
+    struct A{
+       a : i32,
+       b : f64,
+
+       fn add() = i32{
+           return a + b;
+       }
+       fn w() = void{}
     }
+
+    fn main() = void{}
     "
     .to_string();
     let input = input + "\n\0\0\0";
     let mut lexer = Lexer::init(input, "main.joy".to_string());
     lexer.tokenize();
+    lexer.print_output();
     let mut parser = Parser::init(lexer);
     parser.build_tree();
     parser.print_node();
     let mut semantic = Semantic::init(parser);
     semantic.analyze_tree();
-    // //semantic.print_variable_symbol();
+    semantic.print_variable_symbol();
     // let context = Context::create();
     // let mut llvm = Codegen::init(&context, semantic);
     // llvm.compile();

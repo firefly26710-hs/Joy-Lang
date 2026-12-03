@@ -1,6 +1,6 @@
 use crate::parser::tree::data::ast::NONE;
 use crate::semantic::center::sema::Semantic;
-use crate::semantic::symbol::data::source_kind::SourceKind;
+use crate::semantic::symbol::data::kind_src::source_kind::SourceKind;
 use crate::semantic::symbol::data::ty::Type;
 impl Semantic {
     pub fn analyze_for(&mut self, stmt_idx: usize, depth: u8) {

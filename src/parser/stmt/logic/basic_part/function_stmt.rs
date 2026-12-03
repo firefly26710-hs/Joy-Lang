@@ -4,7 +4,7 @@ use crate::parser::tree::data::ast::NodeIdx;
 use crate::parser::tree::data::node::Key;
 
 use crate::parser::center::par::Parser;
-use crate::parser::stmt::logic::expr::is_expr_val;
+use crate::parser::stmt::logic::basic_part::expr::is_expr_val;
 
 impl Parser {
     pub fn parse_function(&mut self) -> NodeIdx{

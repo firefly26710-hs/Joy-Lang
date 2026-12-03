@@ -1,6 +1,6 @@
 use crate::parser::tree::data::ast::NONE;
 use crate::semantic::center::sema::Semantic;
-use crate::semantic::symbol::data::source_kind::SourceKind;
+use crate::semantic::symbol::data::kind_src::source_kind::SourceKind;
 use crate::semantic::symbol::data::ty::Type;
 use crate::semantic::type_check::data::type_state::TypeState;
 

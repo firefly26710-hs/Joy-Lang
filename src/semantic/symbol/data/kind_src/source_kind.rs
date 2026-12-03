@@ -3,7 +3,8 @@ pub enum SourceKind {
     Fn,
     Local,
     Global,
-    //todo ? struct enum
+    Struct
+    //todo ? enum
 }
 
 pub fn from_scope_kind_to_string(kind : &SourceKind) -> String{
@@ -11,5 +12,6 @@ pub fn from_scope_kind_to_string(kind : &SourceKind) -> String{
         SourceKind::Fn => "Fn",
         SourceKind::Local => "Local",
         SourceKind::Global => "Global",
+        SourceKind::Struct => "Struct",
     }.to_string()
 }

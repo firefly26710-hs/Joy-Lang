@@ -5,14 +5,10 @@ use crate::parser::center::par::Parser;
 impl Parser{
     pub fn build_tree(&mut self){
         while self.peek() != &Token::EOF{
-            if matches!(self.peek(),  Token::EOF){
-                break;
-            }
+            let unit_idx = self.center_branch();
+            self.stmt.programs.push(unit_idx);
 
-            let func_idx = self.parse_function();
-            self.stmt.programs.push(func_idx);
-
-            if func_idx == NONE{
+            if unit_idx == NONE{
                 while !matches!(self.peek(), Token::EOF | Token::Fn){
                     self.eat();
                 }

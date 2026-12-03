@@ -1,18 +1,18 @@
-use inkwell::types::BasicTypeEnum;
-use inkwell::values::{BasicValueEnum, PointerValue};
 use crate::lexer::tokenizer::source::token::Token;
 use crate::llvm::codegen::Codegen;
 use crate::parser::tree::data::node::Key;
-use crate::semantic::symbol::data::source_kind::SourceKind;
+use crate::semantic::symbol::data::kind_src::source_kind::SourceKind;
 use crate::semantic::symbol::data::ty::Type;
 use crate::semantic::type_check::helper::weight;
+use inkwell::types::BasicTypeEnum;
+use inkwell::values::{BasicValueEnum, PointerValue};
 
 impl<'ctx> Codegen<'ctx>{
     pub fn get_var_type(&mut self, key : Key, depth : u8) -> Type{
         let len = self.semantic.v_symbol.var_keys.len();
         for i in (0..len).rev(){
             let curr_key = self.semantic.v_symbol.var_keys[i];
-            let curr_depth = self.semantic.v_symbol.var_scopes[i].depth; 
+            let curr_depth = self.semantic.v_symbol.source_infos[i].depth; 
             if self.semantic.matches_str(key, curr_key) && depth == curr_depth{
                 return self.semantic.v_symbol.var_types[i].clone()
             }
@@ -23,21 +23,22 @@ impl<'ctx> Codegen<'ctx>{
     pub fn get_param_type_start(&self, name_key : Key) -> usize{
         let (a_start, a_end) = self.semantic.intervals[name_key as usize].get();
         let len = self.semantic.v_symbol.var_types.len();
-        let bytes = self.semantic.input[a_start..a_end].as_bytes();
+        let input = &self.semantic.input[a_start..a_end];
 
         for i in 0..len {
-            let scope_kind = &self.semantic.v_symbol.var_scopes[i].kind;
+            let scope_kind = &self.semantic.v_symbol.source_infos[i].kind;
             if !matches!(scope_kind, SourceKind::Fn)
                 || matches!(scope_kind, SourceKind::Local | SourceKind::Global)
             {
                 continue;
             }
 
-            let (b_start, b_end) = self.semantic.v_symbol.scope_name_intervals[i].get();
+            let src_name_key = self.semantic.v_symbol.name_keys[i];
+            let (b_start, b_end) = self.semantic.intervals[src_name_key as usize].get();
 
-            let cur_bytes = &self.semantic.v_symbol.name_buf[b_start..=b_end];
+            let cur_str = &self.semantic.input[b_start..b_end];
 
-            if bytes == cur_bytes {
+            if input == cur_str {
                 return i;
             }
         }

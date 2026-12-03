@@ -12,12 +12,53 @@
   </component>
   <component name="ChangeListManager">
     <list default="true" id="de8d06d8-26bf-44f7-8fa3-8534debefe3c" name="Changes" comment="">
+      <change afterPath="$PROJECT_DIR$/src/parser/stmt/logic/basic_part/center_branch.rs" afterDir="false" />
+      <change afterPath="$PROJECT_DIR$/src/parser/stmt/logic/basic_part/mod.rs" afterDir="false" />
+      <change afterPath="$PROJECT_DIR$/src/parser/stmt/logic/struct_part/mod.rs" afterDir="false" />
+      <change afterPath="$PROJECT_DIR$/src/parser/stmt/logic/struct_part/struct_stmt.rs" afterDir="false" />
+      <change afterPath="$PROJECT_DIR$/src/semantic/analyze/basic/mod.rs" afterDir="false" />
+      <change afterPath="$PROJECT_DIR$/src/semantic/analyze/struct_part/analyze_struct.rs" afterDir="false" />
+      <change afterPath="$PROJECT_DIR$/src/semantic/analyze/struct_part/mod.rs" afterDir="false" />
+      <change afterPath="$PROJECT_DIR$/src/semantic/symbol/data/kind_src/mod.rs" afterDir="false" />
+      <change afterPath="$PROJECT_DIR$/src/semantic/symbol/data/stmt/mod.rs" afterDir="false" />
+      <change afterPath="$PROJECT_DIR$/src/semantic/symbol/data/table/function_symbol.rs" afterDir="false" />
+      <change afterPath="$PROJECT_DIR$/src/semantic/symbol/data/table/mod.rs" afterDir="false" />
+      <change afterPath="$PROJECT_DIR$/src/semantic/symbol/data/table/struct_table.rs" afterDir="false" />
+      <change afterPath="$PROJECT_DIR$/src/semantic/symbol/logic/func_logic.rs" afterDir="false" />
+      <change afterPath="$PROJECT_DIR$/src/semantic/symbol/logic/struct_logic.rs" afterDir="false" />
+      <change afterPath="$PROJECT_DIR$/src/semantic/symbol/logic/var_logic.rs" afterDir="false" />
       <change beforePath="$PROJECT_DIR$/.idea/workspace.xml" beforeDir="false" afterPath="$PROJECT_DIR$/.idea/workspace.xml" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/src/lexer/tokenizer/logic/tokenize.rs" beforeDir="false" afterPath="$PROJECT_DIR$/src/lexer/tokenizer/logic/tokenize.rs" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/src/lexer/tokenizer/source/token.rs" beforeDir="false" afterPath="$PROJECT_DIR$/src/lexer/tokenizer/source/token.rs" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/src/llvm/build/helper.rs" beforeDir="false" afterPath="$PROJECT_DIR$/src/llvm/build/helper.rs" afterDir="false" />
       <change beforePath="$PROJECT_DIR$/src/main.rs" beforeDir="false" afterPath="$PROJECT_DIR$/src/main.rs" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/src/parser/stmt/logic/var_stmt.rs" beforeDir="false" afterPath="$PROJECT_DIR$/src/parser/stmt/logic/var_stmt.rs" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/target/.rustc_info.json" beforeDir="false" afterPath="$PROJECT_DIR$/target/.rustc_info.json" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/src/parser/stmt/data/stmt_data.rs" beforeDir="false" afterPath="$PROJECT_DIR$/src/parser/stmt/data/stmt_data.rs" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/src/parser/stmt/logic/branch_stmt.rs" beforeDir="false" afterPath="$PROJECT_DIR$/src/parser/stmt/logic/basic_part/branch_stmt.rs" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/src/parser/stmt/logic/expr.rs" beforeDir="false" afterPath="$PROJECT_DIR$/src/parser/stmt/logic/basic_part/expr.rs" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/src/parser/stmt/logic/function_stmt.rs" beforeDir="false" afterPath="$PROJECT_DIR$/src/parser/stmt/logic/basic_part/function_stmt.rs" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/src/parser/stmt/logic/helper.rs" beforeDir="false" afterPath="$PROJECT_DIR$/src/parser/stmt/logic/basic_part/helper.rs" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/src/parser/stmt/logic/loop_stmt.rs" beforeDir="false" afterPath="$PROJECT_DIR$/src/parser/stmt/logic/basic_part/loop_stmt.rs" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/src/parser/stmt/logic/mod.rs" beforeDir="false" afterPath="$PROJECT_DIR$/src/parser/stmt/logic/mod.rs" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/src/parser/stmt/logic/parse_tree.rs" beforeDir="false" afterPath="$PROJECT_DIR$/src/parser/stmt/logic/parse_tree.rs" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/src/parser/stmt/logic/scope_stmt.rs" beforeDir="false" afterPath="$PROJECT_DIR$/src/parser/stmt/logic/basic_part/scope_stmt.rs" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/src/parser/stmt/logic/var_stmt.rs" beforeDir="false" afterPath="$PROJECT_DIR$/src/parser/stmt/logic/basic_part/var_stmt.rs" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/src/semantic/analyze/analyze_branch.rs" beforeDir="false" afterPath="$PROJECT_DIR$/src/semantic/analyze/basic/analyze_branch.rs" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/src/semantic/analyze/analyze_function.rs" beforeDir="false" afterPath="$PROJECT_DIR$/src/semantic/analyze/basic/analyze_function.rs" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/src/semantic/analyze/analyze_loop.rs" beforeDir="false" afterPath="$PROJECT_DIR$/src/semantic/analyze/basic/analyze_loop.rs" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/src/semantic/analyze/analyze_ret.rs" beforeDir="false" afterPath="$PROJECT_DIR$/src/semantic/analyze/basic/analyze_ret.rs" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/src/semantic/analyze/analyze_scope.rs" beforeDir="false" afterPath="$PROJECT_DIR$/src/semantic/analyze/basic/analyze_scope.rs" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/src/semantic/analyze/analyze_tree.rs" beforeDir="false" afterPath="$PROJECT_DIR$/src/semantic/analyze/analyze_tree.rs" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/src/semantic/analyze/analyze_var.rs" beforeDir="false" afterPath="$PROJECT_DIR$/src/semantic/analyze/basic/analyze_var.rs" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/src/semantic/analyze/mod.rs" beforeDir="false" afterPath="$PROJECT_DIR$/src/semantic/analyze/mod.rs" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/src/semantic/center/sema.rs" beforeDir="false" afterPath="$PROJECT_DIR$/src/semantic/center/sema.rs" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/src/semantic/symbol/data/function_symbol.rs" beforeDir="false" />
+      <change beforePath="$PROJECT_DIR$/src/semantic/symbol/data/helper.rs" beforeDir="false" afterPath="$PROJECT_DIR$/src/semantic/symbol/logic/helper.rs" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/src/semantic/symbol/data/mod.rs" beforeDir="false" afterPath="$PROJECT_DIR$/src/semantic/symbol/data/mod.rs" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/src/semantic/symbol/data/source_kind.rs" beforeDir="false" afterPath="$PROJECT_DIR$/src/semantic/symbol/data/kind_src/source_kind.rs" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/src/semantic/symbol/data/stmt_data.rs" beforeDir="false" afterPath="$PROJECT_DIR$/src/semantic/symbol/data/stmt/stmt_data.rs" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/src/semantic/symbol/data/stmt_kind.rs" beforeDir="false" afterPath="$PROJECT_DIR$/src/semantic/symbol/data/stmt/stmt_kind.rs" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/src/semantic/symbol/data/var_info.rs" beforeDir="false" afterPath="$PROJECT_DIR$/src/semantic/symbol/data/kind_src/source_info.rs" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/src/semantic/symbol/data/variable_symbol.rs" beforeDir="false" afterPath="$PROJECT_DIR$/src/semantic/symbol/data/table/variable_symbol.rs" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/src/semantic/symbol/logic/logic.rs" beforeDir="false" afterPath="$PROJECT_DIR$/src/semantic/symbol/logic/logic.rs" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/src/semantic/symbol/logic/mod.rs" beforeDir="false" afterPath="$PROJECT_DIR$/src/semantic/symbol/logic/mod.rs" afterDir="false" />
     </list>
     <option name="SHOW_DIALOG" value="false" />
     <option name="HIGHLIGHT_CONFLICTS" value="true" />
@@ -96,16 +137,16 @@
     &quot;org.rust.disableDetachedFileInspection/home/fireflylover/pjs/comp/src/parser/diagnostic/source/issue.rs&quot;: &quot;true&quot;,
     &quot;org.rust.disableDetachedFileInspection/home/fireflylover/pjs/comp/src/parser/tree/helper/helper.rs&quot;: &quot;true&quot;,
     &quot;org.rust.first.attach.projects&quot;: &quot;true&quot;,
-    &quot;settings.editor.selected.configurable&quot;: &quot;language.rust.cargo.check&quot;
+    &quot;settings.editor.selected.configurable&quot;: &quot;preferences.pluginManager&quot;
   }
 }</component>
   <component name="RecentsManager">
     <key name="MoveFile.RECENT_KEYS">
-      <recent name="$PROJECT_DIR$/src/semantic/diagnostic/logic/error_handling" />
+      <recent name="$PROJECT_DIR$/src/semantic/symbol/data/kind_src" />
+      <recent name="$PROJECT_DIR$/src/semantic/symbol/data/stmt" />
+      <recent name="$PROJECT_DIR$/src/semantic/symbol/data/stmt_data" />
       <recent name="$PROJECT_DIR$/src/semantic/symbol/data" />
-      <recent name="$PROJECT_DIR$/src/parser/tree/data" />
-      <recent name="$PROJECT_DIR$/src/parser/tree/logic" />
-      <recent name="$PROJECT_DIR$/src/parser/diagnostic/logic" />
+      <recent name="$PROJECT_DIR$/src/semantic/symbol/logic" />
     </key>
   </component>
   <component name="RunManager" selected="Cargo.Run comp">
@@ -236,6 +277,10 @@
         <line-breakpoint enabled="true" type="com.jetbrains.cidr.execution.debugger.OCBreakpointType">
           <url>file://$PROJECT_DIR$/src/lexer/tokenizer/source/data.rs</url>
           <option name="timeStamp" value="14" />
+        </line-breakpoint>
+        <line-breakpoint enabled="true" type="com.jetbrains.cidr.execution.debugger.OCBreakpointType">
+          <url>file://$PROJECT_DIR$/src/semantic/analyze/struct_part/analyze_struct.rs</url>
+          <option name="timeStamp" value="15" />
         </line-breakpoint>
       </breakpoints>
     </breakpoint-manager>

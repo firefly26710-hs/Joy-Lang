@@ -1,6 +1,6 @@
-use crate::semantic::symbol::data::ty::Type;
 use crate::semantic::center::sema::Semantic;
-use crate::semantic::symbol::data::source_kind::SourceKind;
+use crate::semantic::symbol::data::kind_src::source_kind::SourceKind;
+use crate::semantic::symbol::data::ty::Type;
 
 impl Semantic {
     pub fn analyze_function(&mut self, func_idx: usize) {
@@ -12,7 +12,7 @@ impl Semantic {
 
         let name_idx = edges[0] as usize;
         let name_key = self.nodes[name_idx].key;
-
+        
         let ret_type_idx = edges[len - 2] as usize;
         let ret_type_key = self.nodes[ret_type_idx].key;
         let ret_type = &self.type_mapping(ret_type_key);
@@ -37,6 +37,7 @@ impl Semantic {
             }
         }
 
+        self.curr_fn = name_key;
         let scope_idx = self.edges[start..=end][len - 1];
         self.analyze_scope(scope_idx, 1);
 
