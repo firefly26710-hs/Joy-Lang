@@ -7,10 +7,21 @@ use crate::semantic::symbol::data::kind_src::source_kind::SourceKind;
 
 impl Semantic{
 
+    pub fn get_range(&self, struct_name_key : Key) -> &Interval{
+        for (i, key) in self.s_symbol.name_keys.iter().enumerate(){
+            if self.matches_str(struct_name_key, *key){
+                return &self.s_symbol.range[i];
+            }
+        }
+        unreachable!()
+    }
     pub fn assign_struct(&mut self, idx : NodeIdx){
         let (start, end) = self.nodes[idx as usize].usize_get();
-
-
+        let struct_name_idx = self.edges[start..=end][0] as usize;
+        let struct_name_key = self.nodes[struct_name_idx].key;
+        self.stc_collect(struct_name_key, SourceKind::Struct);
+        
+        
         let len= self.edges[start..=end].len() - 1;
         let b_start = self.s_symbol.p_names.len();
         for i in 0..len{
@@ -26,8 +37,6 @@ impl Semantic{
                     },
                     Token::FuncKw =>{
                         let func_idx = edges[1 + i];
-                        let struct_name_idx = edges[0] as usize;
-                        let struct_name_key = self.nodes[struct_name_idx].key;
                         self.assign_function(func_idx, SourceKind::Struct, struct_name_key, 1);
                     },
                 _ => continue

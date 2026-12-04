@@ -4,6 +4,8 @@ use crate::semantic::symbol::data::ty::Type;
 
 impl Semantic {
     pub fn analyze_function(&mut self, func_idx: usize) {
+        self.cur_fn_id += 1;
+
         let node = &self.nodes[func_idx];
         let (start, end) = node.usize_get();
         let edges = &self.edges[start..=end];
@@ -37,7 +39,6 @@ impl Semantic {
             }
         }
 
-        self.curr_fn = name_key;
         let scope_idx = self.edges[start..=end][len - 1];
         self.analyze_scope(scope_idx, 1);
 

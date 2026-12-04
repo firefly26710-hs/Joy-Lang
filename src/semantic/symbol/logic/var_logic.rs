@@ -1,5 +1,3 @@
-use crate::lexer::tokenizer::source::interval::Interval;
-use crate::parser::tree::data::ast::NONE;
 use crate::parser::tree::data::node::Key;
 use crate::semantic::center::sema::Semantic;
 use crate::semantic::symbol::data::kind_src::source_info::SourceInfo;
@@ -41,10 +39,34 @@ impl Semantic{
                 return TypeState::Stable(ty.clone());
             }
         }
-        
-        
-        self.error_variable_not_in_this_scope(var_key);
-        TypeState::Phi(var_key)
+
+        let func_source = &self.f_symbol.src_infos[self.cur_fn_id as usize];
+        match func_source.kind{
+            SourceKind::Global => {
+                self.error_variable_not_in_this_scope(var_key);
+                TypeState::Phi(var_key)
+            },
+            SourceKind::Struct => {
+                let struct_name_key = self.f_symbol.src_name_keys[self.cur_fn_id as usize];
+                for key in &self.s_symbol.name_keys{
+                    if self.matches_str(struct_name_key, key.clone()){
+                        let (start, end) = self.get_range(struct_name_key).get();
+                        for (j, p_key) in self.s_symbol.p_names[start..=end].iter().enumerate(){
+                            if self.matches_str(var_key, *p_key){
+                                let p_type = &self.s_symbol.p_types[start..=end][j];
+                                return TypeState::Stable(p_type.clone())
+                            }
+                        }
+                    }
+                }
+                self.error_variable_not_in_this_scope(var_key);
+                TypeState::Phi(var_key)
+            },
+            _ => unreachable!()
+        }
+
+
+
     }
 
     pub fn symbol_insert_variable(

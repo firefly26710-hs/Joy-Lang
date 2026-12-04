@@ -51,7 +51,7 @@ fn diag_test() {
     let input = "
     struct A{
        a : i32,
-       b : f64,
+       b : i32,
 
        fn add() = i32{
            return a + b;

@@ -24,7 +24,7 @@ impl Semantic {
             let tok = &self.nodes[idx as usize].token;
             match tok {
                 Token::StructKw=> self.analyze_struct(idx as usize),
-                Token::FuncKw => self.analyze_function(idx as usize),
+                Token::FuncKw =>self.analyze_function(idx as usize),
                 _ => unreachable!()
             }
         }

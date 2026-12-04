@@ -30,8 +30,8 @@ impl Semantic{
         }
 
         self.f_symbol.func_keys.push(name_key);
-        self.f_symbol.source_infos.push(SourceInfo::new(kind, depth));
-        self.f_symbol.name_keys.push(src_name_key);
+        self.f_symbol.src_infos.push(SourceInfo::new(kind, depth));
+        self.f_symbol.src_name_keys.push(src_name_key);
 
     }
 

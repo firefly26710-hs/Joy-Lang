@@ -1,4 +1,3 @@
-use crate::lexer::tokenizer::source::interval::Interval;
 use crate::parser::tree::data::node::Key;
 use crate::semantic::symbol::data::kind_src::source_info::SourceInfo;
 use crate::semantic::symbol::data::ty::Type;

@@ -3,6 +3,7 @@ use crate::lexer::tokenizer::source::interval::Interval;
 use crate::parser::center::par::Parser;
 use crate::parser::tree::data::ast::{NodeIdx, NONE};
 use crate::parser::tree::data::node::{Key, Node};
+use crate::semantic::special_type::spc_ty::SpecialTypeCollector;
 use crate::semantic::symbol::data::table::function_symbol::FunctionSymbol;
 use crate::semantic::symbol::data::table::struct_table::StructSymbol;
 use crate::semantic::symbol::data::table::variable_symbol::VariableSymbol;
@@ -15,10 +16,12 @@ pub struct Semantic{
     pub v_symbol  : VariableSymbol,
     pub f_symbol  : FunctionSymbol,
     pub s_symbol  : StructSymbol,
+    pub stc       : SpecialTypeCollector,
     pub error     : Error,
-
+    
+    
     pub loop_count: u8,
-    pub curr_fn   : Key
+    pub cur_fn_id : i128,
 }
 
 impl Semantic{
@@ -32,9 +35,10 @@ impl Semantic{
             v_symbol  : VariableSymbol::init(),
             f_symbol  : FunctionSymbol::init(),
             s_symbol  : StructSymbol::init(),
+            stc       : SpecialTypeCollector::init(),
             error     : parser.error,
             loop_count: 0,
-            curr_fn   : NONE
+            cur_fn_id : -1
         }
         
     }
