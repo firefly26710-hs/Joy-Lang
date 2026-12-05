@@ -15,7 +15,7 @@ impl Parser{
         //type
         let var_type_idx = if !matches!(self.peek(), Token::Eq){
             if self.mismatch_tok(&Token::Colon){return NONE}
-            if self.mismatch_tok(&Token::Type){return NONE}
+            if self.mismatch_one_of_toks([&Token::Type, &Token::Ident ]){return NONE;}
             self.push_leaf(Token::Type, self.current - 1)
         }else{
             self.push_leaf(Token::Type, NONE)

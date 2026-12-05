@@ -98,7 +98,7 @@ impl Semantic {
         let tok = &node.token;
         let key = node.key;
         let(left_span, right_span) = node.u32_get();
-        if matches!(tok, Token::CallKw){
+        if matches!(tok, Token::FnCallKw){
              self.analyze_call(expr_idx as usize, var_depth);
              let name_node_idx = self.edges[left_span as usize..=right_span as usize][0] as usize;
              let func_key = self.nodes[name_node_idx].key;

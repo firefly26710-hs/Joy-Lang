@@ -1,4 +1,3 @@
-use crate::lexer::tokenizer::source::interval::Interval;
 use crate::parser::tree::data::ast::{NONE, NodeIdx};
 use crate::parser::tree::data::node::Key;
 use crate::semantic::center::sema::Semantic;

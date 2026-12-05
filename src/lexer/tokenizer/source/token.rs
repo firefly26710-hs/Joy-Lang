@@ -67,11 +67,12 @@ pub enum Token{
     CtnKw,
     FuncKw,
     RetKw,
-    CallKw,
+    FnCallKw,
     PrintKw,
     UpdateKw,
     Scope,
     StructKw,
+    StructCallKw,
     
     Program,
     Print,

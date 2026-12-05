@@ -1,7 +1,7 @@
 use crate::lexer::tokenizer::source::token::Token;
 use crate::parser::center::par::Parser;
 impl Parser {
-    pub fn mismatch_tok(&mut self, expected_tok: &Token) -> bool {
+    pub fn mismatch_tok(&mut self, expected_tok: &Token ) -> bool {
         let curr_tok = self.peek();
         let cur_key = self.current as usize;
 
@@ -13,6 +13,22 @@ impl Parser {
             false
         }else{
             self.error_unexpected_token(expected_tok, cur_key);
+            true
+        }
+    }
+
+    pub fn mismatch_one_of_toks(&mut self, toks : [&Token ; 2]) -> bool{
+        let curr_tok = self.peek();
+        let cur_key = self.current as usize;
+
+        if curr_tok == toks[0] || curr_tok == toks[1]{
+            if curr_tok == &Token::Lbrace{
+                self.stmt.lbrace_stack.push(self.current);
+            }
+            self.eat();
+            false
+        }else{
+            self.error_unexpected_token(toks[0], cur_key);
             true
         }
     }

@@ -43,6 +43,31 @@ impl Parser{
         self.push_node(Token::StructKw, NONE, edge_start, edge_end)
 
     }
+
+    pub fn parse_struct_call(&mut self) -> NodeIdx{
+        let d_start = self.stmt.struct_call_recorder.len();
+        self.eat();
+        let struct_name_idx = self.push_leaf(Token::Ident, self.current - 1);
+        self.stmt.struct_call_recorder.push(struct_name_idx);
+        if self.mismatch_tok(&Token::Lbrace){return NONE};
+        while !matches!(self.peek(), Token::Rbrace){
+            let expr_idx = self.parse_expression();
+            self.stmt.struct_call_recorder.push(expr_idx);
+            match self.peek(){
+                Token::Comma => self.eat(),
+                Token::Rbrace=> break,
+                _ => break
+            };
+        }
+
+        if self.mismatch_tok(&Token::Rbrace){return NONE;}
+
+        let start = self.ast.edge_start();
+        self.ast.edges.extend(self.stmt.struct_call_recorder.drain(d_start..));
+        let end = self.ast.edge_end();
+
+        self.push_node(Token::StructCallKw, NONE, start, end)
+    }
 }
 
 

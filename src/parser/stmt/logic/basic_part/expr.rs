@@ -63,6 +63,8 @@ impl Parser{
             Token::Ident =>{
                 if is_func_call(&self.peek_next()){
                     self.expr_func_call()
+                }else if is_struct_call(&self.peek_next()){
+                    return self.parse_struct_call();
                 }else {
                     let ident_key = self.current as Key;
                     self.eat();
@@ -134,6 +136,7 @@ fn is_func_call(peek : &Token) -> bool {
     matches!(peek, &Token::Lparen)
 }
 
+fn is_struct_call(peek : &Token) -> bool{matches!(peek, &Token::Lbrace)}
 
 pub fn is_expr_val(peek : &Token) -> bool{
     peek == &Token::Int

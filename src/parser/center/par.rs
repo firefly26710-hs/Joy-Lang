@@ -13,7 +13,6 @@ pub struct Parser{
     pub tokens : Vec<Token>,
     pub stmt  : Stmt,
     pub current : Key,
-    pub curr_func_key : Key,
     pub error: Error
 
 }
@@ -28,7 +27,6 @@ impl Parser{
             ast   : AST::init(),
             stmt  : Stmt::init(),
             current : 0,
-            curr_func_key : 0,
             error : lexer.error
         }
     }

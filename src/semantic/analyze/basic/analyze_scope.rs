@@ -19,7 +19,7 @@ impl Semantic{
                 Token::CtnKw   => self.analyze_ctn_or_brk(node_idx),
                 Token::UpdateKw=> self.analyze_update(node_idx, depth),
                 Token::PrintKw => self.analyze_print(node_idx, depth),
-                Token::CallKw  => self.analyze_call(node_idx, depth),
+                Token::FnCallKw => self.analyze_call(node_idx, depth),
                 Token::RetKw   => self.analyze_ret(node_idx, depth),
                 _ => unreachable!()
             }

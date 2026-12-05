@@ -21,7 +21,9 @@ pub struct Semantic{
     
     
     pub loop_count: u8,
+    pub cur_fn    : Key,
     pub cur_fn_id : i128,
+    
 }
 
 impl Semantic{
@@ -38,6 +40,7 @@ impl Semantic{
             stc       : SpecialTypeCollector::init(),
             error     : parser.error,
             loop_count: 0,
+            cur_fn    : NONE,
             cur_fn_id : -1
         }
         

@@ -4,7 +4,7 @@ use inkwell::context::Context;
 use inkwell::module::Module;
 use inkwell::types::BasicMetadataTypeEnum;
 use inkwell::values::{BasicMetadataValueEnum, FunctionValue, PointerValue};
-use crate::parser::tree::data::ast::NodeIdx;
+use crate::parser::tree::data::ast::{NodeIdx, NONE};
 use crate::parser::tree::data::node::{Key, Node};
 use crate::semantic::center::sema::Semantic;
 use crate::semantic::symbol::data::ty::Type;
@@ -28,6 +28,7 @@ pub struct Codegen<'ctx> {
 
 
     pub current_fn          : Option<FunctionValue<'ctx>>,
+    pub cur_fn_key          : Key,
     pub ret_type            : Type
 }
 
@@ -53,6 +54,7 @@ impl<'ctx> Codegen<'ctx>{
             param_types: Vec::with_capacity(16),
             call_param_types : Vec::with_capacity(16),
             current_fn : None,
+            cur_fn_key : NONE,
             ret_type   : Type::void
         }
     }

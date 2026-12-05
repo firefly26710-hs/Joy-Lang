@@ -59,7 +59,10 @@ fn diag_test() {
        fn w() = void{}
     }
 
-    fn main() = void{}
+
+    fn main() = void{
+        var x = A{6, 7};
+    }
     "
     .to_string();
     let input = input + "\n\0\0\0";
@@ -68,22 +71,26 @@ fn diag_test() {
     lexer.print_output();
     let mut parser = Parser::init(lexer);
     parser.build_tree();
+
     parser.print_node();
     let mut semantic = Semantic::init(parser);
-    semantic.analyze_tree();
-    semantic.print_variable_symbol();
-    // let context = Context::create();
-    // let mut llvm = Codegen::init(&context, semantic);
-    // llvm.compile();
-    // llvm.module.print_to_stderr();
-    // 
-    //  let engine = llvm.module.create_jit_execution_engine(OptimizationLevel::None).unwrap();
-    // 
-    //   unsafe {
-    //       let main_fn: inkwell::execution_engine::JitFunction<unsafe extern "C" fn()> =
-    //           engine.get_function("main").unwrap();
-    // 
-    //       main_fn.call();
-    //   }
+    if semantic.error.has_error{
+        semantic.output_semantic_error();
+    }
+  // semantic.analyze_tree();
+    //semantic.print_variable_symbol();
+    //  let context = Context::create();
+    //  let mut llvm = Codegen::init(&context, semantic);
+    //  llvm.compile();
+    // // llvm.module.print_to_stderr();
+    // //
+    //   let engine = llvm.module.create_jit_execution_engine(OptimizationLevel::None).unwrap();
+    //
+    //    unsafe {
+    //        let main_fn: inkwell::execution_engine::JitFunction<unsafe extern "C" fn()> =
+    //            engine.get_function("main").unwrap();
+    //
+    //        main_fn.call();
+    //    }
 
 }

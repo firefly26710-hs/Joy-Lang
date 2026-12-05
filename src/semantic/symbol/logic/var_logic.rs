@@ -54,7 +54,7 @@ impl Semantic{
                         for (j, p_key) in self.s_symbol.p_names[start..=end].iter().enumerate(){
                             if self.matches_str(var_key, *p_key){
                                 let p_type = &self.s_symbol.p_types[start..=end][j];
-                                return TypeState::Stable(p_type.clone())
+                                return TypeState::Stable(p_type.clone());
                             }
                         }
                     }

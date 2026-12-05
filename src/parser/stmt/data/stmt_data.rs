@@ -10,6 +10,7 @@ pub struct Stmt{
     pub func_call_recorder : Vec<NodeIdx>,
     pub scope_recorder     : Vec<NodeIdx>,
     pub special_recorder   : Vec<NodeIdx>,
+    pub struct_call_recorder: Vec<NodeIdx>,
     pub lbrace_stack       : Vec<u32>,
     pub comparison_op_counter: u8,
 
@@ -25,6 +26,7 @@ impl Stmt{
             func_call_recorder : Vec::with_capacity(RECORDER_SIZE),
             scope_recorder : Vec::with_capacity(RECORDER_SIZE),
             special_recorder: Vec::with_capacity(RECORDER_SIZE),
+            struct_call_recorder : Vec::with_capacity(RECORDER_SIZE),
             lbrace_stack : Vec::with_capacity(32),
             comparison_op_counter: 0,
         }

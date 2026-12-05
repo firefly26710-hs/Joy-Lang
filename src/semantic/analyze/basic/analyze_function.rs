@@ -14,6 +14,7 @@ impl Semantic {
 
         let name_idx = edges[0] as usize;
         let name_key = self.nodes[name_idx].key;
+        self.cur_fn = name_key;
         
         let ret_type_idx = edges[len - 2] as usize;
         let ret_type_key = self.nodes[ret_type_idx].key;

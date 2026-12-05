@@ -9,7 +9,6 @@ use crate::parser::stmt::logic::basic_part::expr::is_expr_val;
 impl Parser {
     pub fn parse_function(&mut self) -> NodeIdx{
         if self.mismatch_tok(&Token::Fn){return NONE;}
-        self.curr_func_key = self.current as Key;
         if self.mismatch_tok(&Token::Ident){return NONE}
         let func_name_node_idx = self.push_leaf(Token::Ident, self.current - 1);
         self.stmt.func_recorder.push(func_name_node_idx);
@@ -24,8 +23,8 @@ impl Parser {
                 let arg_idx =self.push_leaf(Token::Ident, self.current - 1);
 
                 if self.mismatch_tok(&Token::Colon){return NONE}
+                if self.mismatch_one_of_toks([&Token::Type, &Token::Ident ]){return NONE;}
 
-                if self.mismatch_tok(&Token::Type){return NONE}
                 let type_idx = self.push_leaf(Token::Type, self.current - 1);
 
                 self.stmt.func_recorder.push(arg_idx);
@@ -42,7 +41,7 @@ impl Parser {
         if self.mismatch_tok(&Token::Rparen){return NONE}
         if self.mismatch_tok(&Token::Eq){return NONE}
 
-        if self.mismatch_tok(&Token::Type){return NONE}
+        if self.mismatch_one_of_toks([&Token::Type, &Token::Ident ]){return NONE;}
         let ret_type_idx = self.push_leaf(Token::Type, self.current - 1);
         self.stmt.func_recorder.push(ret_type_idx);
 
@@ -75,9 +74,7 @@ impl Parser {
         let start = self.ast.edge_start();
         self.ast.edge_push(ret_tok_idx);
 
-        let ident_node_idx =self.push_leaf(Token::Ident, self.curr_func_key);
-        self.ast.edges.push(ident_node_idx);
-        
+
         if expr_idx != None{
             self.ast.edges.push(expr_idx.unwrap())
         }else{
@@ -95,6 +92,8 @@ impl Parser {
     }
 
     pub fn expr_func_call(&mut self) -> NodeIdx {
+        let d_start = self.stmt.func_call_recorder.len();
+        
         let func_name_key = self.current as Key;
 
         let func_name_idx = {
@@ -124,10 +123,10 @@ impl Parser {
         if self.mismatch_tok(&Token::Rparen){return NONE}
 
         let start = self.ast.edge_start();
-        self.ast.edges.extend(self.stmt.func_call_recorder.drain(..));
+        self.ast.edges.extend(self.stmt.func_call_recorder.drain(d_start..));
         let end = self.ast.edge_end();
 
-        self.push_node(Token::CallKw, NONE, start, end)
+        self.push_node(Token::FnCallKw, NONE, start, end)
     }
 
 

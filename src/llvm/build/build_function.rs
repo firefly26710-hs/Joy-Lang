@@ -76,6 +76,7 @@ impl<'ctx>Codegen<'ctx>{
 
         let name_node = &self.semantic.nodes[edges[0] as usize];
         let name_key = name_node.key;
+        self.cur_fn_key = name_key;
         let func = self.get_func_ptr(name_key);
 
         //create entry
@@ -117,11 +118,10 @@ impl<'ctx>Codegen<'ctx>{
     pub fn build_ret_stmt(&mut self ,start : usize, end : usize, depth : u8){
         let edges = &self.semantic.edges[start..=end];
 
-        let func_name_idx = edges[1] as usize;
-        let expr_idx = edges[2];
+        //let func_name_idx = edges[0] as usize;
+        let expr_idx = edges[1];
 
-        let func_name_key = self.semantic.nodes[func_name_idx].key;
-        let ret_type = self.semantic.look_up_ret_type(func_name_key);
+        let ret_type = self.semantic.look_up_ret_type(self.cur_fn_key);
 
 
         if ret_type == &Type::void{

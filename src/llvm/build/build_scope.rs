@@ -19,7 +19,7 @@ impl<'ctx> Codegen<'ctx>{
                 Token::UpdateKw =>self.build_update_data(b_start, b_end, depth),
                 Token::IfKw =>self.build_if_stmt(b_start, b_end , depth),
                 Token::RetKw => self.build_ret_stmt(b_start, b_end, depth),
-                Token::CallKw => self.build_call_stmt(b_start, b_end, depth),
+                Token::FnCallKw => self.build_call_stmt(b_start, b_end, depth),
                 Token::ForKw =>self.build_for_stmt(b_start, b_end, depth),
                 Token::WhileKw =>self.build_while_stmt(b_start, b_end, depth),
                 Token::PrintKw => self.build_print_stmt(b_start, b_end, depth),

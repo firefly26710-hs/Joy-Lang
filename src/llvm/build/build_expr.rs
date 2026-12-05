@@ -22,7 +22,7 @@ impl<'ctx>Codegen<'ctx>{
         let key = self.semantic.nodes[expr_idx].key;
         let (start, end) = self.semantic.nodes[expr_idx].u32_get();
 
-        if matches!(tok, Token::CallKw){
+        if matches!(tok, Token::FnCallKw){
            return self.build_expr_call(start, end, depth)
         }
         match(start, end){

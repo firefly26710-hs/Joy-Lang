@@ -8,10 +8,9 @@ impl Semantic{
         let node = &self.nodes[ret_idx];
         let(start, end) = node.usize_get();
         let edge = &self.edges[start..=end];
-        let func_name_key = self.nodes[edge[1] as usize].key;
-        let ret_type = self.look_up_ret_type(func_name_key);
+        let ret_type = self.look_up_ret_type(self.cur_fn);
 
-        let expr_idx = edge[2];
+        let expr_idx = edge[1];
 
 
 
