@@ -41,7 +41,7 @@ impl Semantic {
             let name_end = var_name_interval.end as usize;
             let var_name = &self.input[name_start..name_end];
             let ty = &self.v_symbol.var_types[i];
-            let var_type = &get_string(ty);
+            let var_type = &self.get_string(ty);
             let scope_data = &self.v_symbol.source_infos[i];
             let depth = scope_data.depth;
             let scope_kind = from_scope_kind_to_string(&scope_data.kind);
@@ -52,24 +52,31 @@ impl Semantic {
         }
         println!("=================================================================");
     }
-}
-fn get_string(ty : &TypeState) -> String{
-    match ty {
-        TypeState::Integer(_, _) => "integer",
-        TypeState::Float(_) => "float",
-        TypeState::Bool(_) => "bool",
-        TypeState::Phi(_) => "phi",
-        TypeState::Stable(ty) => match ty{
-            Type::i8   => "i8",
-            Type::i16  => "i16",
-            Type::i32  => "i32",
-            Type::i64  => "i64",
-            Type::i128 => "i128",
-            Type::f32  => "f32",
-            Type::f64  => "f64",
-            Type::bool => "bool",
-            Type::void => "void",
-            _ => unreachable!()
-        }
-    }.to_string()
+
+    fn get_string(&self, ty : &TypeState) -> String{
+        match ty {
+            TypeState::UndefInt(_, _) => "integer",
+            TypeState::UndefFlt(_) => "float",
+            TypeState::Bool(_) => "bool",
+            TypeState::Phi(_) => "phi",
+            TypeState::SpcType(key) => {
+                let(start, end) = self.intervals[*key as usize].get();
+                &self.input[start..end]
+            }
+            TypeState::DefType(ty) => match ty{
+                Type::i8   => "i8",
+                Type::i16  => "i16",
+                Type::i32  => "i32",
+                Type::i64  => "i64",
+                Type::i128 => "i128",
+                Type::f32  => "f32",
+                Type::f64  => "f64",
+                Type::bool => "bool",
+                Type::void => "void",
+                _ => unreachable!()
+            }
+        }.to_string()
+    }
+
+
 }

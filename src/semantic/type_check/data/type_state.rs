@@ -2,17 +2,18 @@ use crate::parser::tree::data::node::Key;
 use crate::semantic::symbol::data::btype::Type;
 #[derive(Debug, Clone, PartialEq, Copy)]
 pub enum TypeState{
-    Stable(Type),
-    Integer(Key, bool),
-    Float(Key),
+    DefType(Type),
+    UndefInt(Key, bool),
+    UndefFlt(Key),
     Bool(Key),
     Phi(Key),
+    SpcType(Key),
 }
 
 impl TypeState{
     pub fn get_type(&self) -> Type{
         match self{
-            TypeState::Stable(ty) => *ty,
+            TypeState::DefType(ty) => *ty,
             _ => unreachable!()
         }
     }

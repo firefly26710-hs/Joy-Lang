@@ -16,13 +16,12 @@ impl Parser{
             if self.mismatch_tok(&Token::Ident){return NONE}
             let ident_idx = self.push_leaf(Token::Ident, self.current - 1);
             if self.mismatch_tok(&Token::Colon){return NONE;}
-            if self.mismatch_tok(&Token::Type){return NONE;}
+            if self.mismatch_one_of_toks([&Token::Type, &Token::Ident]){return NONE;}
             let type_idx = self.push_leaf(Token::Type, self.current - 1);
             if self.mismatch_tok(&Token::Comma){return NONE;}
             self.stmt.special_recorder.push(ident_idx);
             self.stmt.special_recorder.push(type_idx);
         }
-
         while !matches!(self.peek(), Token::Rbrace){
             if matches!(self.peek(), Token::EOF){break}
             let func_idx = self.parse_function();

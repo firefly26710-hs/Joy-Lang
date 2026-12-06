@@ -2,6 +2,7 @@ use crate::parser::tree::data::node::Key;
 use crate::semantic::symbol::data::btype::Type;
 use crate::semantic::symbol::data::kind_src::source_info::SourceInfo;
 
+#[derive(Debug)]
 pub struct FunctionSymbol{
     pub func_keys    : Vec<Key>,
     pub ret_types    : Vec<Type>,

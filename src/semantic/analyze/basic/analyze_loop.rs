@@ -13,7 +13,7 @@ impl Semantic {
 
         let name_node_idx = self.edges[start..=end][0] as usize;
         let var_key = self.nodes[name_node_idx].key;
-        self.symbol_insert_variable(var_key, TypeState::Stable(Type::i128), SourceKind::Local, NONE, depth + 1);
+        self.symbol_insert_variable(var_key, TypeState::DefType(Type::i128), SourceKind::Local, NONE, depth + 1);
 
         let start_expr_idx = self.edges[start..=end][1];
         self.type_check(&Type::i128, start_expr_idx, depth);

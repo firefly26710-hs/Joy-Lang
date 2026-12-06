@@ -33,7 +33,7 @@ impl Semantic {
 
                 self.symbol_insert_variable(
                     param_key,
-                    TypeState::Stable(param_type),
+                    TypeState::DefType(param_type),
                     SourceKind::Fn,
                     name_key,
                     1
@@ -53,7 +53,7 @@ impl Semantic {
         }
     }
 
-    pub fn analyze_call(&mut self, call_idx: usize, depth: u8) {
+    pub fn analyze_fn_call(&mut self, call_idx: usize, depth: u8) -> TypeState{
         let node = &self.nodes[call_idx];
         let(start, end) = node.usize_get();
         let edge = &self.edges[start..=end];
@@ -64,7 +64,7 @@ impl Semantic {
         let name_key = self.nodes[name_node_idx].key;
         if !self.is_function_exist(name_key) {
             self.error_function_not_found(name_key);
-            return;
+            return TypeState::Phi(name_key);
         }
         
         let has_param = len > 1;
@@ -72,6 +72,13 @@ impl Semantic {
             let range = [start, end];
             self.check_function_call_type(name_key, range, depth);
         }
+
+        let ret_type = *self.look_up_ret_type(name_key);
+        if ret_type == Type::phi{
+            return TypeState::Phi(name_key)
+        }
+        TypeState::DefType(ret_type)
+
     }
 
     pub fn analyze_print(&mut self, print_idx : usize, depth : u8){

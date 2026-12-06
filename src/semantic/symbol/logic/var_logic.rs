@@ -41,21 +41,24 @@ impl Semantic{
                 }
 
                 let var_type = match self.v_symbol.var_types[i]{
-                    TypeState::Integer(key, is_neg) => {
+                    TypeState::UndefInt(key, is_neg) => {
                         &self.parse_int_type(key, is_neg)
                     }
-                    TypeState::Float(key) => {
+                    TypeState::UndefFlt(key) => {
                         &self.parse_flt_type(key)
                     },
                     TypeState::Bool(_) => {
                         &Type::bool
                     },
-                    TypeState::Stable(ty) => {
+                    TypeState::DefType(ty) => {
                         &ty.clone()
                     },
+                    TypeState::SpcType(key) => {
+                        return TypeState::SpcType(key);
+                    }
                     TypeState::Phi(_) => {
                         &Type::phi
-                    }
+                    },
                 };
 
                 if !is_in_same_set(declared_type, var_type){
@@ -67,7 +70,7 @@ impl Semantic{
                     self.error_variable_out_of_range(var_key, declared_type);
                     return TypeState::Phi(var_key);
                 }
-                self.v_symbol.var_types[i] = TypeState::Stable(*declared_type);
+                self.v_symbol.var_types[i] = TypeState::DefType(*declared_type);
                 return self.v_symbol.var_types[i];
             }
         }
@@ -83,10 +86,10 @@ impl Semantic{
                 for key in &self.s_symbol.name_keys{
                     if self.matches_str(struct_name_key, key.clone()){
                         let (start, end) = self.get_range(struct_name_key).get();
-                        for (j, p_key) in self.s_symbol.p_names[start..=end].iter().enumerate(){
+                        for (j, p_key) in self.s_symbol.m_names[start..=end].iter().enumerate(){
                             if self.matches_str(var_key, *p_key){
-                                let p_type = &self.s_symbol.p_types[start..=end][j];
-                                return TypeState::Stable(*p_type);
+                                let p_type = &self.s_symbol.m_types[start..=end][j];
+                                return TypeState::DefType(*p_type);
                             }
                         }
                     }

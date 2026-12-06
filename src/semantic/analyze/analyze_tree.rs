@@ -28,8 +28,7 @@ impl Semantic {
                 _ => unreachable!()
             }
         }
-        self.print_variable_symbol();
-        if self.error.has_error{ self.output_semantic_error(); }
+        if dbg!(self.error.has_error){ self.output_semantic_error(); }
 
 
     }

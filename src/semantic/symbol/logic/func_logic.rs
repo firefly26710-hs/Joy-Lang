@@ -42,7 +42,7 @@ impl Semantic{
                 return &self.f_symbol.ret_types[i];
             }
         }
-        unreachable!()
+        &Type::phi
     }
 
     pub fn check_function_call_type(&mut self, name_key: Key, range: [usize; 2], depth: u8) {

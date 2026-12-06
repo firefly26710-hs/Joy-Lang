@@ -4,9 +4,10 @@ use crate::semantic::center::sema::Semantic;
 use crate::semantic::diagnostic::data::type_issue::TypeIssue;
 use crate::semantic::diagnostic::data::type_msg_data::TypeMsgData;
 use crate::semantic::symbol::data::btype::Type;
+use crate::semantic::type_check::data::type_state::TypeState;
 
 impl Semantic{
-    pub fn error_between_op_literal_literal(
+    pub fn error_between_illegal_op_using(
         &mut self,
         op_key      : Key,
         l_node_type : Type,
@@ -18,8 +19,8 @@ impl Semantic{
         let line = span_id + 1;
 
         let op_string = self.from_op_to_string(op_key);
-        let left_literal_type = from_type_state_to_string(&l_node_type);
-        let right_literal_type = from_type_state_to_string(&r_node_type);
+        let left_literal_type = from_type_to_string(l_node_type);
+        let right_literal_type = from_type_to_string(r_node_type);
 
         let issue = TypeIssue::MismatchBetweenLiteralOpLiteral {op_string, left_literal_type, right_literal_type};
         self.error.type_msg_data.push(
@@ -35,13 +36,12 @@ impl Semantic{
 
     }
 
-    pub fn error_between_op_literal(
+    pub fn error_mismatch_between_two_type_state(
         &mut self,
         op_key              : Key,
-        corr_literal_type   : Type,
-        error_literal_type  : Type,
+        corr_type_state     : &TypeState,
+        error_type_state    : &TypeState,
     ){
-
         self.error.has_error = true;
 
         let span_id = self.error.span_ids[op_key as usize] as usize;
@@ -53,8 +53,8 @@ impl Semantic{
 
 
         let op_string = self.input[start..end].to_string();
-        let correct_literal_type = from_type_state_to_string(&corr_literal_type);
-        let error_literal_type = from_type_state_to_string(&error_literal_type);
+        let correct_literal_type = from_type_state_to_string(&corr_type_state);
+        let error_literal_type = from_type_state_to_string(&error_type_state);
         let issue = TypeIssue::MismatchBetweenOpLiteral {op_string, correct_literal_type, error_literal_type};
         self.error.type_msg_data.push(
             TypeMsgData::new(
@@ -67,19 +67,15 @@ impl Semantic{
         );
 
     }
-
-
-
-
     pub fn error_literal_out_of_range(
         &mut self,
-        op_key : Key,
+        wrong_literal_key : Key,
         expected_type : &Type,
     ){
         self.error.has_error = true;
 
-        let (start, end) = self.intervals[op_key as usize].get();
-        let span_id = self.error.span_ids[op_key as usize] as usize;
+        let (start, end) = self.intervals[wrong_literal_key as usize].get();
+        let span_id = self.error.span_ids[wrong_literal_key as usize] as usize;
         let line = span_id + 1;
 
 
@@ -113,8 +109,8 @@ impl Semantic{
         let (start, end) = self.intervals[op_key as usize].get();
 
 
-        let expected_type = from_type_state_to_string(correct_literal_type);
-        let actual_type = from_type_state_to_string(error_literal_type);
+        let expected_type = from_type_to_string(*correct_literal_type);
+        let actual_type = from_type_to_string(*error_literal_type);
         let issue = TypeIssue::MismatchType {expected_type, actual_type};
 
         self.error.type_msg_data.push(
@@ -138,14 +134,14 @@ impl Semantic{
     ){
         self.error.has_error = true;
 
-       
+
 
         let span_id = self.error.span_ids[wrong_key as usize] as usize;
         let line = span_id + 1;
 
         let (start, end) = self.intervals[wrong_key as usize].get();
-       
-        
+
+
         let expected_type = from_type_to_string(*correct_type).to_string();
         let actual_type =  from_type_to_string(*error_type).to_string();
 
@@ -162,7 +158,7 @@ impl Semantic{
         );
 
     }
-    
+
     pub fn error_variable_out_of_range(
         &mut self,
         wrong_var_key : Key,
@@ -186,9 +182,9 @@ impl Semantic{
                 end,
                 span_id
             )
-        ); 
+        );
     }
-    
+
     pub fn error_mismatch_expression_type(
         &mut self,
         expr_idx      : NodeIdx,
@@ -199,13 +195,13 @@ impl Semantic{
 
 
         let(start_key, end_key) = self.get_min_and_max_key(expr_idx as usize);
-        
-        let span_id = self.error.span_ids[start_key as usize] as usize;
+
+        let span_id = self.error.span_ids[start_key] as usize;
         let line = span_id + 1;
 
         let start = self.intervals[start_key].start as usize;
         let end = self.intervals[end_key].end as usize;
-        
+
 
         let expected_type = from_type_to_string(*declared_type).to_string();
         let actual_type =  from_type_to_string(*expr_type).to_string();
@@ -276,7 +272,7 @@ impl Semantic{
         let op_end = interval.end as usize;
         
         let unary_op = self.input[op_start..op_end].to_string();
-        let right_type = from_type_state_to_string(&error_expr_type);
+        let right_type = from_type_to_string(error_expr_type);
         let issue = TypeIssue::UnaryMismatchType {unary_op, right_type};
 
         self.error.type_msg_data.push(
@@ -312,17 +308,11 @@ pub fn from_type_to_string(ty : Type) -> String{
     }.to_string()
 }
 
-fn from_type_state_to_string(ty : &Type) -> String{
+fn from_type_state_to_string(ty : &TypeState) -> String{
     match ty{
-        Type::i8 | Type::i16 | Type::i32 | Type::i64 | Type::i128 => {
-            "{integer}"
-        },
-        Type::f32 | Type::f64 => {
-            "{float}"
-        },
-        Type::bool => {
-           "bool"
-        }
+        TypeState::UndefInt(_, _) => "integer",
+        TypeState::UndefFlt(_) => "float",
+        TypeState::Bool(_)  => "bool",
         _ => unreachable!()
     }.to_string()
 }

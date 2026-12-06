@@ -51,37 +51,35 @@ fn diag_test() {
     let input = "
     struct A{
        a : i32,
-       b : i32,
+       b : f32,
 
        fn add() = i32{
-           return a + b;
+            return 1;
        }
     }
 
 
+
     fn main() = void{
-        var x = 1;
-        x += 1;
-        for i in 0..x | 1{}
+
     }
     "
     .to_string();
     let input = input + "\n\0\0\0";
     let mut lexer = Lexer::init(input, "main.joy".to_string());
     lexer.tokenize();
-    lexer.print_output();
+   // lexer.print_output();
     let mut parser = Parser::init(lexer);
     parser.build_tree();
 
-    parser.print_node();
     let mut semantic = Semantic::init(parser);
     semantic.analyze_tree();
-    semantic.print_variable_symbol();
-    //  let context = Context::create();
-    //  let mut llvm = Codegen::init(&context, semantic);
-    //  llvm.compile();
-    // // llvm.module.print_to_stderr();
-    // //
+    //semantic.print_variable_symbol();
+     let context = Context::create();
+     let mut llvm = Codegen::init(&context, semantic);
+     llvm.compile();
+    llvm.module.print_to_stderr();
+    //
     //   let engine = llvm.module.create_jit_execution_engine(OptimizationLevel::None).unwrap();
     //
     //    unsafe {

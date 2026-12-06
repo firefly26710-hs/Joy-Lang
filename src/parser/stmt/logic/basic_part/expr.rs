@@ -64,7 +64,7 @@ impl Parser{
                 if is_func_call(&self.peek_next()){
                     self.expr_func_call()
                 }else if is_struct_call(&self.peek_next()){
-                    return self.parse_struct_call();
+                     self.parse_struct_call()
                 }else {
                     let ident_key = self.current as Key;
                     self.eat();

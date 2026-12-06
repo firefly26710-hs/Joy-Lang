@@ -5,8 +5,8 @@ use crate::semantic::symbol::data::btype::Type;
 pub struct StructSymbol{
     pub name_keys  : Vec<Key>,
     pub range      : Vec<Interval>,
-    pub p_names    : Vec<Key>,
-    pub p_types    : Vec<Type>,
+    pub m_names    : Vec<Key>,
+    pub m_types    : Vec<Type>,
 }
 
 impl StructSymbol{
@@ -14,8 +14,8 @@ impl StructSymbol{
         Self{
             name_keys : Vec::with_capacity(64),
             range     : Vec::with_capacity(64),
-            p_names   : Vec::with_capacity(192),
-            p_types   : Vec::with_capacity(192)
+            m_names: Vec::with_capacity(192),
+            m_types: Vec::with_capacity(192)
         }
     }
 }

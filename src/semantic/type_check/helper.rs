@@ -1,7 +1,6 @@
 use crate::parser::tree::data::node::Key;
 use crate::semantic::center::sema::Semantic;
 use crate::semantic::symbol::data::btype::Type;
-use crate::semantic::type_check::data::type_state::TypeState;
 
 impl Semantic{
 
@@ -65,7 +64,7 @@ impl Semantic{
 pub fn is_in_same_set(type_a : &Type, type_b : &Type) -> bool{
     if in_range(type_a, 0, 10) && in_range(type_b, 0, 10){
         true
-    }else if in_range(type_a, 11, 20) && in_range(type_b, 11, 20){
+    }else if in_range(type_a, 10, 20) && in_range(type_b, 10, 20){
         true
     }else if weight(type_a) == 0 && weight(type_b) == 0{
         true
@@ -78,6 +77,7 @@ pub fn is_in_same_set(type_a : &Type, type_b : &Type) -> bool{
 
 
 pub fn in_range(ty : &Type, min : i32, max : i32) -> bool{
+
     min < weight(ty) && weight(ty) < max
 }
 

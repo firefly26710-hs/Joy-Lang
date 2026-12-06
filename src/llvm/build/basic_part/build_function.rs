@@ -1,10 +1,11 @@
-use inkwell::types::{BasicMetadataTypeEnum};
+use inkwell::AddressSpace;
 use crate::llvm::codegen::Codegen;
 use inkwell::values::{BasicValueEnum, FunctionValue};
 use crate::semantic::symbol::data::btype::Type;
 
 impl<'ctx>Codegen<'ctx>{
-    pub fn build_function(&mut self, func_idx : u32){
+
+    pub fn build_function(&mut self, func_idx : u32, in_struct : bool, struct_name_range: Option<[usize; 2]>){
         let (a_start, a_end) = self.semantic.nodes[func_idx as usize].usize_get();
 
         let edges = &self.semantic.edges[a_start..=a_end];
@@ -14,23 +15,22 @@ impl<'ctx>Codegen<'ctx>{
         let (b_start, b_end) = self.semantic.intervals[name_key as usize].get();
         let name_str = &self.semantic.input[b_start..b_end];
 
+        //creat function
+
+        if in_struct{
+            let ptr_t = self.context.ptr_type(inkwell::AddressSpace::default());
+            self.param_types.push(ptr_t.into());
+
+
+        }
+
         let has_param = edges.len() > 3;
         if has_param{
             let param_count = (edges.len() - 3) / 2;
             for i in 0..param_count{
                 let type_key = self.semantic.nodes[edges[2 + 2 * i] as usize].key;
                 let ty = &self.semantic.type_mapping(type_key);
-                let type_context : BasicMetadataTypeEnum = match ty{
-                    Type::i8   => self.context.i8_type().into(),
-                    Type::i16  => self.context.i16_type().into(),
-                    Type::i32  => self.context.i32_type().into(),
-                    Type::i64  => self.context.i64_type().into(),
-                    Type::i128 => self.context.i128_type().into(),
-                    Type::bool => self.context.bool_type().into(),
-                    Type::f64 => self.context.f64_type().into(),
-                    Type::f32 => self.context.f32_type().into(),
-                    _ => unreachable!()
-                };
+                let type_context  = self.get_type_context(ty).into();
                 self.param_types.push(type_context);
             }
         }
@@ -51,16 +51,28 @@ impl<'ctx>Codegen<'ctx>{
             _ => unreachable!()
         };
 
-        let func = self.module.add_function(name_str, fn_type, None);
+        let func = if in_struct{
+            let range = struct_name_range.unwrap();
+            let struct_name = &self.semantic.input[range[0]..range[1]];
+            let name = format!("{struct_name}_{name_str}");
+            self.module.add_function(name.as_str(), fn_type, None)
+        }else{
+            self.module.add_function(name_str, fn_type, None)
+        };
 
-        //creat function
+        let mut offset = 0;
+        if in_struct {
+            func.get_nth_param(0).unwrap().set_name("self");
+            offset = 1;
+        }
+
         if has_param{
             let param_count = (edges.len() - 3) / 2;
             for i in 0..param_count{
                 let param_key = self.semantic.nodes[edges[1 + 2 * i] as usize].key;
                 let (start, end) = self.semantic.intervals[param_key as usize].get();
                 let param_name_str = &self.semantic.input[start..end];
-                func.get_nth_param(i as u32).unwrap().set_name(param_name_str);
+                func.get_nth_param((offset + i) as u32).unwrap().set_name(param_name_str);
             }
         }
 
@@ -69,7 +81,7 @@ impl<'ctx>Codegen<'ctx>{
 
     }
 
-    pub fn compile_function(&mut self, func_idx : u32) {
+    pub fn compile_function(&mut self, func_idx : u32, in_struct : bool) {
         let func_node = &self.semantic.nodes[func_idx as usize];
         let (a_start, a_end) = func_node.usize_get();
         let edges = &self.semantic.edges[a_start..=a_end];
@@ -83,6 +95,21 @@ impl<'ctx>Codegen<'ctx>{
         let entry = self.context.append_basic_block(func, "entry");
         self.builder.position_at_end(entry);
         //build param
+        let mut offset  = 0;
+        if in_struct {
+            let self_param = func.get_nth_param(0).unwrap();
+            let ptr_type = self.context.ptr_type(AddressSpace::default());
+            let self_slot = self.builder.build_alloca(ptr_type, "self").unwrap();
+            self.builder.build_store(self_slot, self_param).unwrap();
+
+            
+            // 2. 把 self_slot 記下來（等 body 遇到欄位時，再 load self_slot -> build_struct_gep 對應欄位 index）
+            // self.variables.push(self_slot); // 或存進你的符號表
+
+            offset = 1;
+        }
+
+
         let has_param = edges.len() > 3;
 
         if has_param {
@@ -97,7 +124,7 @@ impl<'ctx>Codegen<'ctx>{
                 let param_type = &self.semantic.type_mapping(param_type_key);
 
 
-                let param_value: BasicValueEnum<'ctx> = func.get_nth_param(i as u32).unwrap().into();
+                let param_value: BasicValueEnum<'ctx> = func.get_nth_param((offset + i) as u32).unwrap().into();
                 let param_type = self.get_type_context(param_type);
                 let alloc = self.builder.build_alloca(param_type, name_str).unwrap();
                 self.builder.build_store(alloc, param_value).unwrap();

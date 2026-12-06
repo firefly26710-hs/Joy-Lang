@@ -40,8 +40,10 @@ impl Semantic {
         }
 
         let expr_idx = self.edges[start..=end][2];
-        let declared_type = match self.look_up_var_type(name_key, &Type::void,depth){
-            TypeState::Stable(ty) => ty,
+        let declared_type = match self.look_up_var_type(name_key, &Type::void, depth){
+            TypeState::UndefInt(_, _) => Type::i32,
+            TypeState::UndefFlt(_)    => Type::f64,
+            TypeState::DefType(ty) => ty,
             TypeState::Phi(_) => return,
             _ => unreachable!()
         };

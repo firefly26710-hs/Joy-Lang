@@ -16,7 +16,7 @@ impl<'ctx> Codegen<'ctx>{
             let curr_depth = self.semantic.v_symbol.source_infos[i].depth; 
             if self.semantic.matches_str(key, curr_key) && depth == curr_depth{
                     return self.semantic.v_symbol.var_types[i].get_type();
-                }
+            }
         }
 
         panic!("Can't be found this value");
