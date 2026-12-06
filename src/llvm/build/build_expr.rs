@@ -4,11 +4,11 @@ use inkwell::values::BasicValueEnum;
 use inkwell::{FloatPredicate, IntPredicate};
 use crate::lexer::tokenizer::source::token::Token;
 use crate::parser::tree::data::ast::NONE;
-use crate::semantic::symbol::data::btype::BType;
+use crate::semantic::symbol::data::btype::Type;
 
 impl<'ctx>Codegen<'ctx>{
 
-    pub fn build_expr(&mut self, expr_idx : usize, target_ty : &BType, depth : u8) -> BasicValueEnum<'ctx>{
+    pub fn build_expr(&mut self, expr_idx : usize, target_ty : &Type, depth : u8) -> BasicValueEnum<'ctx>{
         let expr = self.get_expr(expr_idx, depth);
         match target_ty{
             _ if self.is_int(target_ty) => self.extend_int(target_ty, expr),
@@ -262,7 +262,7 @@ impl<'ctx>Codegen<'ctx>{
             let b_start = self.get_param_type_start(name_key);
             for i in 0..param_count{
                 let expr_idx = self.semantic.edges[start as usize..=end as usize][1 + i] as usize;
-                let ty = &self.semantic.v_symbol.var_types[b_start + i];
+                let ty = &self.semantic.v_symbol.var_types[b_start + i].get_type();
                 let val = self.build_expr(expr_idx, &ty.clone(), depth);
                 self.call_param_types.push(val.into());
             }
@@ -281,31 +281,31 @@ impl<'ctx>Codegen<'ctx>{
 
 
 
-    pub fn int_type_mapping(&self, ty : &BType) -> inkwell::types::IntType<'ctx>{
+    pub fn int_type_mapping(&self, ty : &Type) -> inkwell::types::IntType<'ctx>{
         match ty{
-            BType::i8 => self.context.i8_type(),
-            BType::i16 => self.context.i16_type(),
-            BType::i32 =>  self.context.i32_type(),
-            BType::i64 =>  self.context.i64_type(),
-            BType::i128 => self.context.i128_type(),
-            BType::bool => self.context.bool_type(),
+            Type::i8 => self.context.i8_type(),
+            Type::i16 => self.context.i16_type(),
+            Type::i32 =>  self.context.i32_type(),
+            Type::i64 =>  self.context.i64_type(),
+            Type::i128 => self.context.i128_type(),
+            Type::bool => self.context.bool_type(),
             _ => unreachable!()
         }
     }
 
-    fn flt_type_mapping(&self, ty : &BType) -> inkwell::types::FloatType<'ctx>{
+    fn flt_type_mapping(&self, ty : &Type) -> inkwell::types::FloatType<'ctx>{
         match ty{
-            BType::f32 => self.context.f32_type().into(),
-            BType::f64 => self.context.f64_type().into(),
+            Type::f32 => self.context.f32_type().into(),
+            Type::f64 => self.context.f64_type().into(),
             _ => panic!("Expected Type in Float : {:?}", ty),
         }
     }
 
-    fn identifier_type_mapping(&self, ty : &BType) -> BasicTypeEnum<'ctx>{
+    fn identifier_type_mapping(&self, ty : &Type) -> BasicTypeEnum<'ctx>{
         match ty{
-            BType::i8 | BType::i16| BType::i32 | BType::i64 | BType::i128 => self.int_type_mapping(ty).into(),
-            BType::f32 | BType::f64 => self.flt_type_mapping(ty).into(),
-            BType::bool => self.context.bool_type().into(),
+            Type::i8 | Type::i16| Type::i32 | Type::i64 | Type::i128 => self.int_type_mapping(ty).into(),
+            Type::f32 | Type::f64 => self.flt_type_mapping(ty).into(),
+            Type::bool => self.context.bool_type().into(),
             _ => panic!("Expected Type{:?}", ty)
         }
     }

@@ -2,12 +2,12 @@ use crate::parser::tree::data::node::Key;
 use crate::semantic::center::sema::Semantic;
 use crate::semantic::symbol::data::kind_src::source_info::SourceInfo;
 use crate::semantic::symbol::data::kind_src::source_kind::SourceKind;
-use crate::semantic::symbol::data::btype::BType;
-use crate::semantic::symbol::data::ty::Type;
+use crate::semantic::symbol::data::btype::Type;
 use crate::semantic::type_check::data::type_state::TypeState;
+use crate::semantic::type_check::helper::{is_in_same_set, weight};
 
 impl Semantic{
-    pub fn symbol_insert_function(&mut self, func_key: Key, ret_type: BType) {
+    pub fn symbol_insert_function(&mut self, func_key: Key, ret_type: Type) {
         for i in 0..self.f_symbol.func_keys.len() {
             let cur_key = self.f_symbol.func_keys[i];
             if self.matches_str(func_key, cur_key) {
@@ -31,12 +31,44 @@ impl Semantic{
         false
     }
 
-    pub fn look_up_var_type(&mut self, var_key: Key, var_depth: u8) -> TypeState {
+    pub fn look_up_var_type(&mut self, var_key: Key, declared_type : &Type, var_depth: u8) -> TypeState {
         let len = self.v_symbol.var_keys.len();
         for i in (0..len).rev() {
             let cur_depth = self.v_symbol.source_infos[i].depth;
             if self.matches_str(var_key, self.v_symbol.var_keys[i]) && var_depth >= cur_depth {
-                return TypeState::Stable(self.v_symbol.var_types[i]);
+                if matches!(declared_type, Type::void){
+                    return self.v_symbol.var_types[i];
+                }
+
+                let var_type = match self.v_symbol.var_types[i]{
+                    TypeState::Integer(key, is_neg) => {
+                        &self.parse_int_type(key, is_neg)
+                    }
+                    TypeState::Float(key) => {
+                        &self.parse_flt_type(key)
+                    },
+                    TypeState::Bool(_) => {
+                        &Type::bool
+                    },
+                    TypeState::Stable(ty) => {
+                        &ty.clone()
+                    },
+                    TypeState::Phi(_) => {
+                        &Type::phi
+                    }
+                };
+
+                if !is_in_same_set(declared_type, var_type){
+                    self.variable_mismatch_type(var_key, declared_type, var_type);
+                    return TypeState::Phi(var_key);
+                }
+
+                if weight(var_type) > weight(declared_type){
+                    self.error_variable_out_of_range(var_key, declared_type);
+                    return TypeState::Phi(var_key);
+                }
+                self.v_symbol.var_types[i] = TypeState::Stable(*declared_type);
+                return self.v_symbol.var_types[i];
             }
         }
 
@@ -72,7 +104,7 @@ impl Semantic{
     pub fn symbol_insert_variable(
         &mut self,
         var_key: Key,
-        var_ty: BType,
+        var_ty: TypeState,
         source_kind : SourceKind,
         scope_name_key: Key,
         cur_depth: u8,
@@ -88,3 +120,5 @@ impl Semantic{
     }
 
 }
+
+

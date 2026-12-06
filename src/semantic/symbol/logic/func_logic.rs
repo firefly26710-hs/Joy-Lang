@@ -3,8 +3,7 @@ use crate::parser::tree::data::node::Key;
 use crate::semantic::center::sema::Semantic;
 use crate::semantic::symbol::data::kind_src::source_info::SourceInfo;
 use crate::semantic::symbol::data::kind_src::source_kind::SourceKind;
-use crate::semantic::symbol::data::btype::BType;
-use crate::semantic::symbol::data::ty::Type;
+use crate::semantic::symbol::data::btype::Type;
 
 impl Semantic{
     pub fn assign_function(&mut self, func_idx: NodeIdx, kind : SourceKind, src_name_key : Key, depth : u8) {
@@ -35,7 +34,7 @@ impl Semantic{
 
     }
 
-    pub fn look_up_ret_type(&self, func_key : Key) -> &BType {
+    pub fn look_up_ret_type(&self, func_key : Key) -> &Type {
         let len = self.f_symbol.func_keys.len();
         for i in 0..len{
             let curr_key = self.f_symbol.func_keys[i];
@@ -90,7 +89,7 @@ impl Semantic{
                 panic!("Out of Param Number");
             }
             let expr_idx = self.edges[range[0]..=range[1]][1 + i];
-            let param_type = &self.v_symbol.var_types[i];
+            let param_type = &self.v_symbol.var_types[i].get_type();
             self.type_check(&param_type.clone(), expr_idx, depth);
 
         }

@@ -4,8 +4,7 @@ use crate::semantic::diagnostic::data::func_issue::FunctionIssue;
 use crate::semantic::diagnostic::data::func_msg_data::FuncMsgData;
 use crate::semantic::center::sema::Semantic;
 use crate::semantic::diagnostic::logic::error_handling::type_issue_handling::from_type_to_string;
-use crate::semantic::symbol::data::btype::BType;
-use crate::semantic::symbol::data::ty::Type;
+use crate::semantic::symbol::data::btype::Type;
 
 impl Semantic{
     pub fn error_duplicate_function_name(&mut self, name_key : Key){
@@ -31,7 +30,7 @@ impl Semantic{
         );
     }
     
-    pub fn error_mismatch_ret_type(&mut self, expr_idx : NodeIdx, expected_type : &BType, actual_type : &BType){
+    pub fn error_mismatch_ret_type(&mut self, expr_idx : NodeIdx, expected_type : &Type, actual_type : &Type){
         self.error.has_error = true;
 
         let (start_tok_key, end_tok_key)  = self.get_min_and_max_key(expr_idx as usize);
@@ -60,7 +59,7 @@ impl Semantic{
         );
     }
     
-    pub fn error_void_but_expr(&mut self, expr_idx : NodeIdx, expr_type : &BType){
+    pub fn error_void_but_expr(&mut self, expr_idx : NodeIdx, expr_type : &Type){
         self.error.has_error = true;
 
         let (start_tok_key, end_tok_key)  = self.get_min_and_max_key(expr_idx as usize);
@@ -89,7 +88,7 @@ impl Semantic{
         );
     }
     
-    pub fn error_no_void_no_expr(&mut self, ret_key : Key, ret_type : &BType){
+    pub fn error_no_void_no_expr(&mut self, ret_key : Key, ret_type : &Type){
         self.error.has_error = true;
         
         let (start, end) = self.intervals[ret_key as usize].get();
@@ -110,7 +109,7 @@ impl Semantic{
         );
     }
     
-    pub fn error_no_void_no_ret(&mut self, ret_type_key : Key, ret_type : &BType){
+    pub fn error_no_void_no_ret(&mut self, ret_type_key : Key, ret_type : &Type){
         self.error.has_error = true;
 
         let (start, end) = self.intervals[ret_type_key as usize].get();

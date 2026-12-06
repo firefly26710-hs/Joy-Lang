@@ -61,6 +61,7 @@ fn diag_test() {
 
     fn main() = void{
         var x = 1;
+        x += 1;
         for i in 0..x | 1{}
     }
     "
@@ -75,19 +76,19 @@ fn diag_test() {
     parser.print_node();
     let mut semantic = Semantic::init(parser);
     semantic.analyze_tree();
-    //semantic.print_variable_symbol();
-     let context = Context::create();
-     let mut llvm = Codegen::init(&context, semantic);
-     llvm.compile();
-    // llvm.module.print_to_stderr();
+    semantic.print_variable_symbol();
+    //  let context = Context::create();
+    //  let mut llvm = Codegen::init(&context, semantic);
+    //  llvm.compile();
+    // // llvm.module.print_to_stderr();
+    // //
+    //   let engine = llvm.module.create_jit_execution_engine(OptimizationLevel::None).unwrap();
     //
-      let engine = llvm.module.create_jit_execution_engine(OptimizationLevel::None).unwrap();
-
-       unsafe {
-           let main_fn: inkwell::execution_engine::JitFunction<unsafe extern "C" fn()> =
-               engine.get_function("main").unwrap();
-
-           main_fn.call();
-       }
+    //    unsafe {
+    //        let main_fn: inkwell::execution_engine::JitFunction<unsafe extern "C" fn()> =
+    //            engine.get_function("main").unwrap();
+    //
+    //        main_fn.call();
+    //    }
 
 }

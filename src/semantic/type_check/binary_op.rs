@@ -1,6 +1,6 @@
 use crate::parser::tree::data::node::Key;
 use crate::semantic::center::sema::Semantic;
-use crate::semantic::symbol::data::btype::BType;
+use crate::semantic::symbol::data::btype::Type;
 use crate::semantic::type_check::data::type_state::TypeState;
 use crate::semantic::type_check::helper::{is_in_same_set, weight};
 
@@ -26,7 +26,7 @@ impl Semantic {
             }
             (TypeState::Integer(l_key, is_neg), TypeState::Bool(_)) => {
                 let l_type = self.parse_int_type(*l_key, *is_neg);
-                let r_type = BType::bool;
+                let r_type = Type::bool;
                 self.error_mismatch_type_between_literal_literal(*l_key, &l_type, &r_type);
                 TypeState::Phi(op_key)
             }
@@ -55,7 +55,7 @@ impl Semantic {
             }
             (TypeState::Float(l_key), TypeState::Bool(_)) => {
                 let l_type = self.parse_flt_type(*l_key);
-                let r_type = BType::bool;
+                let r_type = Type::bool;
                 self.error_mismatch_type_between_literal_literal(*l_key, &l_type, &r_type);
                 TypeState::Phi(op_key)
             }
@@ -77,20 +77,20 @@ impl Semantic {
             }
             (TypeState::Float(_), TypeState::Phi(key)) => TypeState::Phi(*key),
             (TypeState::Bool(_), TypeState::Integer(r_key, is_neg)) => {
-                let l_type = BType::bool;
+                let l_type = Type::bool;
                 let r_type = self.parse_int_type(*r_key, *is_neg);
                 self.error_mismatch_type_between_literal_literal(*r_key, &l_type, &r_type);
                 TypeState::Bool(op_key)
             }
             (TypeState::Bool(_), TypeState::Float(r_key)) => {
-                let l_type = BType::bool;
+                let l_type = Type::bool;
                 let r_type = self.parse_flt_type(*r_key);
                 self.error_mismatch_type_between_literal_literal(*r_key, &l_type, &r_type);
                 TypeState::Phi(op_key)
             }
             (TypeState::Bool(_), TypeState::Bool(_)) => TypeState::Bool(op_key),
             (TypeState::Bool(_), TypeState::Stable(r_type)) => {
-                let l_ty = &BType::bool;
+                let l_ty = &Type::bool;
                 let r_ty = r_type;
 
                 if weight(r_type) > 0{
@@ -146,7 +146,7 @@ impl Semantic {
             }
             (TypeState::Stable(ty), TypeState::Bool(_)) => {
                 let l_ty = ty;
-                let r_ty = &BType::bool;
+                let r_ty = &Type::bool;
 
                 if weight(l_ty) > 0{
                     self.error_between_op_literal(op_key, r_ty.clone(), l_ty.clone());

@@ -3,15 +3,14 @@ use crate::parser::tree::data::node::Key;
 use crate::semantic::center::sema::Semantic;
 use crate::semantic::diagnostic::data::type_issue::TypeIssue;
 use crate::semantic::diagnostic::data::type_msg_data::TypeMsgData;
-use crate::semantic::symbol::data::btype::BType;
-use crate::semantic::symbol::data::ty::Type;
+use crate::semantic::symbol::data::btype::Type;
 
 impl Semantic{
     pub fn error_between_op_literal_literal(
         &mut self,
         op_key      : Key,
-        l_node_type : BType,
-        r_node_type : BType
+        l_node_type : Type,
+        r_node_type : Type
     ){
 
         let span_id = self.error.span_ids[op_key as usize] as usize;
@@ -39,8 +38,8 @@ impl Semantic{
     pub fn error_between_op_literal(
         &mut self,
         op_key              : Key,
-        corr_literal_type   : BType,
-        error_literal_type  : BType,
+        corr_literal_type   : Type,
+        error_literal_type  : Type,
     ){
 
         self.error.has_error = true;
@@ -75,7 +74,7 @@ impl Semantic{
     pub fn error_literal_out_of_range(
         &mut self,
         op_key : Key,
-        expected_type : &BType,
+        expected_type : &Type,
     ){
         self.error.has_error = true;
 
@@ -102,8 +101,8 @@ impl Semantic{
     pub fn error_mismatch_type_between_literal_literal(
         &mut self,
         op_key               : Key,
-        correct_literal_type : &BType,
-        error_literal_type   : &BType
+        correct_literal_type : &Type,
+        error_literal_type   : &Type
     ){
         self.error.has_error = true;
 
@@ -131,25 +130,82 @@ impl Semantic{
 
     }
 
-    pub fn error_mismatch_type_with_expression(
+    pub fn variable_mismatch_type(
         &mut self,
-        expr_idx      : NodeIdx,
-        declared_type : &BType,
-        expr_type     : &BType,
+        wrong_key     : Key,
+        correct_type  : &Type,
+        error_type    : &Type,
     ){
         self.error.has_error = true;
 
-        let (start_tok_key, end_tok_key)  = self.get_min_and_max_key(expr_idx as usize);
+       
 
-        let span_id = self.error.span_ids[start_tok_key] as usize;
+        let span_id = self.error.span_ids[wrong_key as usize] as usize;
         let line = span_id + 1;
 
-        let start_interval = &self.intervals[start_tok_key];
-        let start = start_interval.start as usize;
+        let (start, end) = self.intervals[wrong_key as usize].get();
+       
+        
+        let expected_type = from_type_to_string(*correct_type).to_string();
+        let actual_type =  from_type_to_string(*error_type).to_string();
 
-        let end_interval = &self.intervals[end_tok_key];
-        let end = end_interval.end  as usize;
 
+        let issue = TypeIssue::MismatchType {expected_type, actual_type};
+        self.error.type_msg_data.push(
+            TypeMsgData::new(
+                issue.clone(),
+                line,
+                start,
+                end,
+                span_id
+            )
+        );
+
+    }
+    
+    pub fn error_variable_out_of_range(
+        &mut self,
+        wrong_var_key : Key,
+        expected_type : &Type
+    ){
+        self.error.has_error = true;
+
+        let span_id = self.error.span_ids[wrong_var_key as usize] as usize;
+        let line = span_id + 1;
+
+        let (start, end) = self.intervals[wrong_var_key as usize].get();
+
+        let expected_type_string = from_type_to_string(*expected_type);
+        let issue = TypeIssue::LiteralOutOfRange {expected_type_string};
+
+        self.error.type_msg_data.push(
+            TypeMsgData::new(
+                issue.clone(),
+                line,
+                start,
+                end,
+                span_id
+            )
+        ); 
+    }
+    
+    pub fn error_mismatch_expression_type(
+        &mut self,
+        expr_idx      : NodeIdx,
+        declared_type : &Type,
+        expr_type     : &Type,
+    ){
+        self.error.has_error = true;
+
+
+        let(start_key, end_key) = self.get_min_and_max_key(expr_idx as usize);
+        
+        let span_id = self.error.span_ids[start_key as usize] as usize;
+        let line = span_id + 1;
+
+        let start = self.intervals[start_key].start as usize;
+        let end = self.intervals[end_key].end as usize;
+        
 
         let expected_type = from_type_to_string(*declared_type).to_string();
         let actual_type =  from_type_to_string(*expr_type).to_string();
@@ -165,10 +221,9 @@ impl Semantic{
                 span_id
             )
         );
-
     }
 
-    pub fn error_expression_out_of_range(&mut self, expr_idx : NodeIdx, expected_type : &BType){
+    pub fn error_expression_out_of_range(&mut self, expr_idx : NodeIdx, expected_type : &Type){
         self.error.has_error = true;
 
         let (start_tok_key, end_tok_key)  = self.get_min_and_max_key(expr_idx as usize);
@@ -201,7 +256,7 @@ impl Semantic{
         &mut self,
         op_key : Key,
         error_expr_idx : NodeIdx,
-        error_expr_type : BType
+        error_expr_type : Type
     ){
         self.error.has_error = true;
 
@@ -242,30 +297,30 @@ impl Semantic{
 
 
 
-pub fn from_type_to_string(ty : BType) -> String{
+pub fn from_type_to_string(ty : Type) -> String{
     match ty{
-        BType::i8   => "i8",
-        BType::i16  => "i16",
-        BType::i32  => "i32",
-        BType::i64  => "i64",
-        BType::i128 => "i128",
-        BType::f32  => "f32",
-        BType::f64  => "f64",
-        BType::bool => "bool",
-        BType::phi  => "phi",
+        Type::i8   => "i8",
+        Type::i16  => "i16",
+        Type::i32  => "i32",
+        Type::i64  => "i64",
+        Type::i128 => "i128",
+        Type::f32  => "f32",
+        Type::f64  => "f64",
+        Type::bool => "bool",
+        Type::phi  => "phi",
         _ => unreachable!()
     }.to_string()
 }
 
-fn from_type_state_to_string(ty : &BType) -> String{
+fn from_type_state_to_string(ty : &Type) -> String{
     match ty{
-        BType::i8 | BType::i16 | BType::i32 | BType::i64 | BType::i128 => {
+        Type::i8 | Type::i16 | Type::i32 | Type::i64 | Type::i128 => {
             "{integer}"
         },
-        BType::f32 | BType::f64 => {
+        Type::f32 | Type::f64 => {
             "{float}"
         },
-        BType::bool => {
+        Type::bool => {
            "bool"
         }
         _ => unreachable!()

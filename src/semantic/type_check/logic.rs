@@ -1,81 +1,57 @@
 use crate::lexer::tokenizer::source::token::Token;
 use crate::parser::tree::data::ast::{NONE, NodeIdx};
 use crate::semantic::center::sema::Semantic;
-use crate::semantic::symbol::data::btype::BType;
-use crate::semantic::symbol::data::ty::Type;
+use crate::semantic::symbol::data::btype::Type;
 use crate::semantic::type_check::data::type_state::TypeState;
 use crate::semantic::type_check::helper::{is_in_same_set, weight};
 
 impl Semantic {
-    pub fn type_check(&mut self, declared_type: &BType, expr_idx: NodeIdx, depth : u8) -> BType {
-        if expr_idx == NONE{return BType::phi;}
-        let expr_type_state = self.get_expr_type_state(expr_idx, depth);
-        if matches!(declared_type, BType::void){
-            match expr_type_state{
-                TypeState::Integer(key, is_neg) => {
-                    match self.parse_int_type(key, is_neg){
-                        BType::i8 | BType::i16 | BType::i32 => BType::i32,
-                        BType::i64 => BType::i64,
-                        BType::i128=> BType::i128,
-                        _ => unreachable!()
-                    }
-                },
-                TypeState::Float(key) => {
-                    match self.parse_flt_type(key){
-                        BType::f32 | BType::f64 => BType::f64,
-                        _ => unreachable!()
-                    }
-                },
-                TypeState::Bool(_) => {
-                    BType::bool
-                },
-                TypeState::Stable(ty) => {
-                    ty
-                },
-                TypeState::Phi(_) => {
-                    BType::phi
-                }
-            }
-        }else{
-            match expr_type_state{
-                TypeState::Integer(key, is_neg) => {
-                    let expr_type = &self.parse_int_type(key, is_neg);
-                    if !is_in_same_set(declared_type, expr_type){
-                        self.error_mismatch_type_with_expression(expr_idx, declared_type, expr_type);
-                        return declared_type.clone();
-                    }
+    pub fn type_check(&mut self, declared_type: &Type, expr_idx: NodeIdx, depth : u8) -> TypeState {
+        if expr_idx == NONE{return TypeState::Phi(NONE);}
+        let expr_type_state = &self.get_expr_type_state(expr_idx, declared_type, depth);
+        if matches!(declared_type, Type::void){
+            return *expr_type_state;
+        }
+
+        match expr_type_state{
+            TypeState::Integer(key, is_neg) => {
+                let expr_type = &self.parse_int_type(*key, *is_neg);
+                if !is_in_same_set(declared_type, expr_type){
+                    self.error_mismatch_expression_type(expr_idx, declared_type, expr_type);
+                    return TypeState::Stable(declared_type.clone());
+                 }
 
                     if weight(declared_type) <  weight(expr_type) {
                        self.error_expression_out_of_range(expr_idx, declared_type);
                     }
 
-                    declared_type.clone()
+                    TypeState::Stable(declared_type.clone())
                 },
                 TypeState::Float(key) => {
-                    let expr_type = &self.parse_flt_type(key);
+                    let expr_type = &self.parse_flt_type(*key);
                     if !is_in_same_set(declared_type, expr_type){
-                         self.error_mismatch_type_with_expression(expr_idx, declared_type, expr_type);
-                        return declared_type.clone();
+                        self.error_mismatch_expression_type(expr_idx, declared_type, expr_type);
+                        return TypeState::Stable(declared_type.clone());
                     }
 
                     if weight(declared_type) < weight(expr_type) {
-                        self.error_mismatch_type_with_expression(expr_idx, declared_type, expr_type);
+                        self.error_mismatch_expression_type(expr_idx, declared_type, expr_type);
                     }
 
-                    declared_type.clone()
+                    TypeState::Stable(declared_type.clone())
                 },
                 TypeState::Bool(_) => {
-                    if declared_type != &BType::bool{
-                        self.error_mismatch_type_with_expression(expr_idx, declared_type, &BType::bool);
+                    if declared_type != &Type::bool{
+                        self.error_mismatch_expression_type(expr_idx, declared_type, &Type::bool);
                     }
 
-                    declared_type.clone()
+                    TypeState::Stable(declared_type.clone())
 
                 },
                 TypeState::Stable(expr_type) => {
                     if !is_in_same_set(declared_type, &expr_type){
-                        self.error_mismatch_type_with_expression(expr_idx, declared_type, &expr_type);
-                        return declared_type.clone();
+                        self.error_mismatch_expression_type(expr_idx, declared_type, &expr_type);
+                        return TypeState::Stable(declared_type.clone());
                     }
 
                     if weight(declared_type) < weight(&expr_type){
@@ -83,18 +59,18 @@ impl Semantic {
                     }
 
                     if weight(declared_type) > weight(&expr_type){
-                        self.error_mismatch_type_with_expression(expr_idx, declared_type, &expr_type)
+                        self.error_mismatch_expression_type(expr_idx, declared_type, &expr_type);
                     }
 
-                    declared_type.clone()
+                    TypeState::Stable(declared_type.clone())
                 }
-                TypeState::Phi(_) => {
-                    BType::phi
+                TypeState::Phi(key) => {
+                    TypeState::Phi(*key)
                 }
             }
-        }
+
     }
-    fn get_expr_type_state(&mut self, expr_idx : NodeIdx, var_depth : u8) -> TypeState{
+    fn get_expr_type_state(&mut self, expr_idx : NodeIdx, declared_type : &Type,var_depth : u8) -> TypeState{
         let node = &self.nodes[expr_idx as usize];
         let tok = &node.token;
         let key = node.key;
@@ -112,7 +88,7 @@ impl Semantic {
                 Token::Int                  => TypeState::Integer(key, false),
                 Token::Float                => TypeState::Float(key),
                 Token::True | Token::False  => TypeState::Bool(key),
-                Token::Ident                => self.look_up_var_type(key, var_depth),
+                Token::Ident                => self.look_up_var_type(key, declared_type, var_depth),
                 _ => unreachable!()
             },
             (l_span, r_span) => {
@@ -123,7 +99,7 @@ impl Semantic {
                     (NONE, r_idx) => {
                         match tok{
                             Token::Sub => {
-                                let r_state = self.get_expr_type_state(r_idx, var_depth);
+                                let r_state = self.get_expr_type_state(r_idx, declared_type,var_depth);
                                 match r_state{
                                     TypeState::Integer(val_key, is_reg) => {
                                         match is_reg{
@@ -135,13 +111,13 @@ impl Semantic {
                                         TypeState::Float(val_key)
                                     },
                                     TypeState::Bool(_) => {
-                                        self.error_unary_mismatch_type(key, r_idx, BType::bool);
+                                        self.error_unary_mismatch_type(key, r_idx, Type::bool);
                                         TypeState::Phi(key)
 
                                     },
                                     TypeState::Stable(ty) => {
                                         if weight(&ty) == 0{
-                                        self.error_unary_mismatch_type(key, r_idx, BType::bool);
+                                        self.error_unary_mismatch_type(key, r_idx, Type::bool);
                                         }
 
                                         TypeState::Stable(ty)
@@ -153,7 +129,7 @@ impl Semantic {
                                 }
                             },
                             Token::LogicNot => {
-                                let r_state = self.get_expr_type_state(r_idx, var_depth);
+                                let r_state = self.get_expr_type_state(r_idx, declared_type,var_depth);
                                 match r_state{
                                     TypeState::Integer(val_key, is_reg) => {
                                         let int_type = self.parse_int_type(val_key, is_reg);
@@ -188,19 +164,19 @@ impl Semantic {
                         match tok{
                             Token::Add | Token::Sub | Token::Mul | Token::Div => {
 
-                                let l_state = self.get_expr_type_state(l_idx, var_depth);
-                                let r_state = self.get_expr_type_state(r_idx, var_depth);
+                                let l_state = self.get_expr_type_state(l_idx, declared_type,var_depth);
+                                let r_state = self.get_expr_type_state(r_idx, declared_type,var_depth);
                                 self.check_regular_op_matches(&l_state, &r_state, key)
                             },
                             Token::Grt| Token::GrtEq | Token::Les | Token::LesEq|
                             Token::EqEq | Token::NotEq => {
-                                let l_state = self.get_expr_type_state(l_idx, var_depth);
-                                let r_state = self.get_expr_type_state(r_idx, var_depth);
+                                let l_state = self.get_expr_type_state(l_idx, declared_type,var_depth);
+                                let r_state = self.get_expr_type_state(r_idx, declared_type,var_depth);
                                 self.check_comparison_op_matches(&l_state, &r_state, key)
                             },
                             Token::LogicAnd | Token::LogicOr => {
-                                let l_state = self.get_expr_type_state(l_idx, var_depth);
-                                let r_state = self.get_expr_type_state(r_idx, var_depth);
+                                let l_state = self.get_expr_type_state(l_idx, declared_type,var_depth);
+                                let r_state = self.get_expr_type_state(r_idx, declared_type,var_depth);
                                 self.check_binary_op_matches(&l_state, &r_state, key)
                             },
                             Token::Dot => {

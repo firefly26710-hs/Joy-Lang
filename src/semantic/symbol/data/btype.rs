@@ -1,5 +1,5 @@
 #[derive(Debug, Clone, PartialEq, Copy)]
-pub enum BType {
+pub enum Type {
     i8,
     i16,
     i32,

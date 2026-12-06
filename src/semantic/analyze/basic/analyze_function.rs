@@ -1,7 +1,7 @@
 use crate::semantic::center::sema::Semantic;
 use crate::semantic::symbol::data::kind_src::source_kind::SourceKind;
-use crate::semantic::symbol::data::btype::BType;
-use crate::semantic::symbol::data::ty::Type;
+use crate::semantic::symbol::data::btype::Type;
+use crate::semantic::type_check::data::type_state::TypeState;
 
 impl Semantic {
     pub fn analyze_function(&mut self, func_idx: usize) {
@@ -33,7 +33,7 @@ impl Semantic {
 
                 self.symbol_insert_variable(
                     param_key,
-                    param_type,
+                    TypeState::Stable(param_type),
                     SourceKind::Fn,
                     name_key,
                     1
@@ -44,7 +44,7 @@ impl Semantic {
         let scope_idx = self.edges[start..=end][len - 1];
         self.analyze_scope(scope_idx, 1);
 
-        if matches!(ret_type ,BType::void){
+        if matches!(ret_type ,Type::void){
             return;
         }else{
             if !self.is_last_type_ret(scope_idx) && !self.is_branch_type_ret(scope_idx){

@@ -1,12 +1,11 @@
 use crate::parser::tree::data::node::Key;
-use crate::semantic::symbol::data::btype::BType;
 use crate::semantic::symbol::data::kind_src::source_info::SourceInfo;
-use crate::semantic::symbol::data::ty::Type;
+use crate::semantic::type_check::data::type_state::TypeState;
 
 const VAR_PART_ALLOC_SIZE: usize = 128;
 pub struct VariableSymbol {
     pub var_keys                 : Vec<Key>,
-    pub var_types                : Vec<BType>,
+    pub var_types                : Vec<TypeState>,
     pub source_infos             : Vec<SourceInfo>,
     pub name_keys                : Vec<Key>,
 }
