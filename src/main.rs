@@ -31,19 +31,19 @@ fn main() {
     parser.build_tree();
     let mut semantic = Semantic::init(parser);
     semantic.analyze_tree();
-    let context = Context::create();
-    let mut llvm = Codegen::init(&context, semantic);
-    llvm.compile();
-
-
-    let engine = llvm.module.create_jit_execution_engine(OptimizationLevel::None).unwrap();
-
-    unsafe {
-        let main_fn: inkwell::execution_engine::JitFunction<unsafe extern "C" fn()> =
-            engine.get_function("main").unwrap();
-
-        main_fn.call();
-    }
+    // let context = Context::create();
+    // let mut llvm = Codegen::init(&context, semantic);
+    // llvm.compile();
+    //
+    //
+    // let engine = llvm.module.create_jit_execution_engine(OptimizationLevel::None).unwrap();
+    //
+    // unsafe {
+    //     let main_fn: inkwell::execution_engine::JitFunction<unsafe extern "C" fn()> =
+    //         engine.get_function("main").unwrap();
+    //
+    //     main_fn.call();
+    // }
 }
 
 #[test]
@@ -56,12 +56,12 @@ fn diag_test() {
        fn add() = i32{
            return a + b;
        }
-       fn w() = void{}
     }
 
 
     fn main() = void{
-        var x = A{6, 7};
+        var x = 1;
+        for i in 0..x | 1{}
     }
     "
     .to_string();
@@ -74,23 +74,20 @@ fn diag_test() {
 
     parser.print_node();
     let mut semantic = Semantic::init(parser);
-    if semantic.error.has_error{
-        semantic.output_semantic_error();
-    }
-  // semantic.analyze_tree();
+    semantic.analyze_tree();
     //semantic.print_variable_symbol();
-    //  let context = Context::create();
-    //  let mut llvm = Codegen::init(&context, semantic);
-    //  llvm.compile();
-    // // llvm.module.print_to_stderr();
-    // //
-    //   let engine = llvm.module.create_jit_execution_engine(OptimizationLevel::None).unwrap();
+     let context = Context::create();
+     let mut llvm = Codegen::init(&context, semantic);
+     llvm.compile();
+    // llvm.module.print_to_stderr();
     //
-    //    unsafe {
-    //        let main_fn: inkwell::execution_engine::JitFunction<unsafe extern "C" fn()> =
-    //            engine.get_function("main").unwrap();
-    //
-    //        main_fn.call();
-    //    }
+      let engine = llvm.module.create_jit_execution_engine(OptimizationLevel::None).unwrap();
+
+       unsafe {
+           let main_fn: inkwell::execution_engine::JitFunction<unsafe extern "C" fn()> =
+               engine.get_function("main").unwrap();
+
+           main_fn.call();
+       }
 
 }

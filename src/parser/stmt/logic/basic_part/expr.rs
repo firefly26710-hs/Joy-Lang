@@ -123,6 +123,7 @@ impl Parser{
             Token::Add | Token::Sub => (1.0, 2.0),
             Token::Div    | Token::Mod       => (3.0, 3.1),
             Token::Mul                       => (4.0, 4.0),
+            Token::Dot                       => (67.1, 67.2),
             _         => panic!("[Line {:?}]Unknown Operator : {:?}",self.current_line(), op)
         }
     }
@@ -151,7 +152,7 @@ pub fn is_expr_val(peek : &Token) -> bool{
 
 
 pub fn is_op(tok : &Token) -> bool{
-    is_regular_op(tok) || is_comparison_op(tok) || is_binary_op(tok)
+    is_regular_op(tok) || is_comparison_op(tok) || is_binary_op(tok) || tok == &Token::Dot
 }
 
 fn is_regular_op(tok : &Token) -> bool{

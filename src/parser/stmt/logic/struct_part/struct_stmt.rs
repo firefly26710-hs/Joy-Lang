@@ -60,7 +60,7 @@ impl Parser{
             };
         }
 
-        if self.mismatch_tok(&Token::Rbrace){return NONE;}
+        if self.unclosed_delimiter(){return NONE;}
 
         let start = self.ast.edge_start();
         self.ast.edges.extend(self.stmt.struct_call_recorder.drain(d_start..));

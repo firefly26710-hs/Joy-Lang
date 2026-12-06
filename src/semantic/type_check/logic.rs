@@ -1,38 +1,39 @@
 use crate::lexer::tokenizer::source::token::Token;
 use crate::parser::tree::data::ast::{NONE, NodeIdx};
 use crate::semantic::center::sema::Semantic;
+use crate::semantic::symbol::data::btype::BType;
 use crate::semantic::symbol::data::ty::Type;
 use crate::semantic::type_check::data::type_state::TypeState;
 use crate::semantic::type_check::helper::{is_in_same_set, weight};
 
 impl Semantic {
-    pub fn type_check(&mut self, declared_type: &Type, expr_idx: NodeIdx, depth : u8) -> Type{
-        if expr_idx == NONE{return Type::phi;}
+    pub fn type_check(&mut self, declared_type: &BType, expr_idx: NodeIdx, depth : u8) -> BType {
+        if expr_idx == NONE{return BType::phi;}
         let expr_type_state = self.get_expr_type_state(expr_idx, depth);
-        if matches!(declared_type, Type::void){
+        if matches!(declared_type, BType::void){
             match expr_type_state{
                 TypeState::Integer(key, is_neg) => {
                     match self.parse_int_type(key, is_neg){
-                        Type::i8 | Type::i16 | Type::i32 => Type::i32,
-                        Type::i64 => Type::i64,
-                        Type::i128=> Type::i128,
+                        BType::i8 | BType::i16 | BType::i32 => BType::i32,
+                        BType::i64 => BType::i64,
+                        BType::i128=> BType::i128,
                         _ => unreachable!()
                     }
                 },
                 TypeState::Float(key) => {
                     match self.parse_flt_type(key){
-                        Type::f32 | Type::f64 => Type::f64,
+                        BType::f32 | BType::f64 => BType::f64,
                         _ => unreachable!()
                     }
                 },
                 TypeState::Bool(_) => {
-                    Type::bool
+                    BType::bool
                 },
                 TypeState::Stable(ty) => {
                     ty
                 },
                 TypeState::Phi(_) => {
-                    Type::phi
+                    BType::phi
                 }
             }
         }else{
@@ -64,8 +65,8 @@ impl Semantic {
                     declared_type.clone()
                 },
                 TypeState::Bool(_) => {
-                    if declared_type != &Type::bool{
-                        self.error_mismatch_type_with_expression(expr_idx, declared_type, &Type::bool);
+                    if declared_type != &BType::bool{
+                        self.error_mismatch_type_with_expression(expr_idx, declared_type, &BType::bool);
                     }
 
                     declared_type.clone()
@@ -88,7 +89,7 @@ impl Semantic {
                     declared_type.clone()
                 }
                 TypeState::Phi(_) => {
-                    Type::phi
+                    BType::phi
                 }
             }
         }
@@ -134,13 +135,13 @@ impl Semantic {
                                         TypeState::Float(val_key)
                                     },
                                     TypeState::Bool(_) => {
-                                        self.error_unary_mismatch_type(key, r_idx, Type::bool);
+                                        self.error_unary_mismatch_type(key, r_idx, BType::bool);
                                         TypeState::Phi(key)
 
                                     },
                                     TypeState::Stable(ty) => {
                                         if weight(&ty) == 0{
-                                        self.error_unary_mismatch_type(key, r_idx, Type::bool);
+                                        self.error_unary_mismatch_type(key, r_idx, BType::bool);
                                         }
 
                                         TypeState::Stable(ty)
@@ -201,6 +202,9 @@ impl Semantic {
                                 let l_state = self.get_expr_type_state(l_idx, var_depth);
                                 let r_state = self.get_expr_type_state(r_idx, var_depth);
                                 self.check_binary_op_matches(&l_state, &r_state, key)
+                            },
+                            Token::Dot => {
+                                todo!()
                             },
                             _ => unreachable!()
                         }

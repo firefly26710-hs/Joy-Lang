@@ -1,7 +1,7 @@
 use inkwell::types::{BasicMetadataTypeEnum};
 use crate::llvm::codegen::Codegen;
 use inkwell::values::{BasicValueEnum, FunctionValue};
-use crate::semantic::symbol::data::ty::Type;
+use crate::semantic::symbol::data::btype::BType;
 
 impl<'ctx>Codegen<'ctx>{
     pub fn build_function(&mut self, func_idx : u32){
@@ -21,14 +21,14 @@ impl<'ctx>Codegen<'ctx>{
                 let type_key = self.semantic.nodes[edges[2 + 2 * i] as usize].key;
                 let ty = &self.semantic.type_mapping(type_key);
                 let type_context : BasicMetadataTypeEnum = match ty{
-                    Type::i8   => self.context.i8_type().into(),
-                    Type::i16  => self.context.i16_type().into(),
-                    Type::i32  => self.context.i32_type().into(),
-                    Type::i64  => self.context.i64_type().into(),
-                    Type::i128 => self.context.i128_type().into(),
-                    Type::bool => self.context.bool_type().into(),
-                    Type::f64 => self.context.f64_type().into(),
-                    Type::f32 => self.context.f32_type().into(),
+                    BType::i8   => self.context.i8_type().into(),
+                    BType::i16  => self.context.i16_type().into(),
+                    BType::i32  => self.context.i32_type().into(),
+                    BType::i64  => self.context.i64_type().into(),
+                    BType::i128 => self.context.i128_type().into(),
+                    BType::bool => self.context.bool_type().into(),
+                    BType::f64 => self.context.f64_type().into(),
+                    BType::f32 => self.context.f32_type().into(),
                     _ => unreachable!()
                 };
                 self.param_types.push(type_context);
@@ -39,15 +39,15 @@ impl<'ctx>Codegen<'ctx>{
         let ret_type = self.semantic.look_up_ret_type(name_key);
 
         let fn_type = match ret_type {
-            Type::i8 => self.context.i8_type().fn_type(&self.param_types, false),
-            Type::i16 => self.context.i16_type().fn_type(&self.param_types, false),
-            Type::i32 => self.context.i32_type().fn_type(&self.param_types, false),
-            Type::i64 => self.context.i64_type().fn_type(&self.param_types, false),
-            Type::i128 => self.context.i128_type().fn_type(&self.param_types, false),
-            Type::f32 => self.context.f32_type().fn_type(&self.param_types, false),
-            Type::f64 => self.context.f64_type().fn_type(&self.param_types, false),
-            Type::bool => self.context.bool_type().fn_type(&self.param_types, false),
-            Type::void => self.context.void_type().fn_type(&self.param_types, false),
+            BType::i8 => self.context.i8_type().fn_type(&self.param_types, false),
+            BType::i16 => self.context.i16_type().fn_type(&self.param_types, false),
+            BType::i32 => self.context.i32_type().fn_type(&self.param_types, false),
+            BType::i64 => self.context.i64_type().fn_type(&self.param_types, false),
+            BType::i128 => self.context.i128_type().fn_type(&self.param_types, false),
+            BType::f32 => self.context.f32_type().fn_type(&self.param_types, false),
+            BType::f64 => self.context.f64_type().fn_type(&self.param_types, false),
+            BType::bool => self.context.bool_type().fn_type(&self.param_types, false),
+            BType::void => self.context.void_type().fn_type(&self.param_types, false),
             _ => unreachable!()
         };
 
@@ -124,7 +124,7 @@ impl<'ctx>Codegen<'ctx>{
         let ret_type = self.semantic.look_up_ret_type(self.cur_fn_key);
 
 
-        if ret_type == &Type::void{
+        if ret_type == &BType::void{
             self.builder.build_return(None).unwrap();
             return;
         }
@@ -182,8 +182,8 @@ impl<'ctx>Codegen<'ctx>{
         let ty= &self.semantic.type_mapping(key);
 
         let format = match ty{
-            Type::i32 | Type::bool    => "%d",
-            Type::f64    			  => "%f",
+            BType::i32 | BType::bool    => "%d",
+            BType::f64    			  => "%f",
             _ => unreachable!()
         };
 

@@ -1,9 +1,8 @@
 use crate::parser::tree::data::node::Key;
-use crate::semantic::symbol::data::ty::Type;
+use crate::semantic::symbol::data::btype::BType;
 
-#[derive(Debug, Clone, PartialEq)]
 pub enum TypeState{
-    Stable(Type),
+    Stable(BType),
     Integer(Key, bool),
     Float(Key),
     Bool(Key),

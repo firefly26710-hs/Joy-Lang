@@ -2,15 +2,16 @@ use crate::parser::tree::data::node::Key;
 use crate::semantic::center::sema::Semantic;
 use crate::semantic::symbol::data::kind_src::source_info::SourceInfo;
 use crate::semantic::symbol::data::kind_src::source_kind::SourceKind;
+use crate::semantic::symbol::data::btype::BType;
 use crate::semantic::symbol::data::ty::Type;
 use crate::semantic::type_check::data::type_state::TypeState;
 
 impl Semantic{
-    pub fn symbol_insert_function(&mut self, func_key: Key, ret_type: Type) {
+    pub fn symbol_insert_function(&mut self, func_key: Key, ret_type: BType) {
         for i in 0..self.f_symbol.func_keys.len() {
             let cur_key = self.f_symbol.func_keys[i];
             if self.matches_str(func_key, cur_key) {
-                self.f_symbol.ret_types.push(ret_type.clone());
+                self.f_symbol.ret_types.push(ret_type);
                 return;
             }
         }
@@ -35,8 +36,7 @@ impl Semantic{
         for i in (0..len).rev() {
             let cur_depth = self.v_symbol.source_infos[i].depth;
             if self.matches_str(var_key, self.v_symbol.var_keys[i]) && var_depth >= cur_depth {
-                let ty = &self.v_symbol.var_types[i];
-                return TypeState::Stable(ty.clone());
+                return TypeState::Stable(self.v_symbol.var_types[i]);
             }
         }
 
@@ -54,7 +54,7 @@ impl Semantic{
                         for (j, p_key) in self.s_symbol.p_names[start..=end].iter().enumerate(){
                             if self.matches_str(var_key, *p_key){
                                 let p_type = &self.s_symbol.p_types[start..=end][j];
-                                return TypeState::Stable(p_type.clone());
+                                return TypeState::Stable(*p_type);
                             }
                         }
                     }
@@ -72,7 +72,7 @@ impl Semantic{
     pub fn symbol_insert_variable(
         &mut self,
         var_key: Key,
-        var_ty: Type,
+        var_ty: BType,
         source_kind : SourceKind,
         scope_name_key: Key,
         cur_depth: u8,

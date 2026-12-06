@@ -3,14 +3,15 @@ use crate::parser::tree::data::node::Key;
 use crate::semantic::center::sema::Semantic;
 use crate::semantic::diagnostic::data::type_issue::TypeIssue;
 use crate::semantic::diagnostic::data::type_msg_data::TypeMsgData;
+use crate::semantic::symbol::data::btype::BType;
 use crate::semantic::symbol::data::ty::Type;
 
 impl Semantic{
     pub fn error_between_op_literal_literal(
         &mut self,
         op_key      : Key,
-        l_node_type : Type,
-        r_node_type : Type
+        l_node_type : BType,
+        r_node_type : BType
     ){
 
         let span_id = self.error.span_ids[op_key as usize] as usize;
@@ -38,8 +39,8 @@ impl Semantic{
     pub fn error_between_op_literal(
         &mut self,
         op_key              : Key,
-        corr_literal_type   : Type,
-        error_literal_type  : Type,
+        corr_literal_type   : BType,
+        error_literal_type  : BType,
     ){
 
         self.error.has_error = true;
@@ -74,7 +75,7 @@ impl Semantic{
     pub fn error_literal_out_of_range(
         &mut self,
         op_key : Key,
-        expected_type : &Type,
+        expected_type : &BType,
     ){
         self.error.has_error = true;
 
@@ -83,7 +84,7 @@ impl Semantic{
         let line = span_id + 1;
 
 
-        let expected_type_string = from_type_to_string(&expected_type).to_string();
+        let expected_type_string = from_type_to_string(*expected_type).to_string();
         let issue = TypeIssue::LiteralOutOfRange {expected_type_string};
 
         self.error.type_msg_data.push(
@@ -101,8 +102,8 @@ impl Semantic{
     pub fn error_mismatch_type_between_literal_literal(
         &mut self,
         op_key               : Key,
-        correct_literal_type : &Type,
-        error_literal_type   : &Type
+        correct_literal_type : &BType,
+        error_literal_type   : &BType
     ){
         self.error.has_error = true;
 
@@ -133,8 +134,8 @@ impl Semantic{
     pub fn error_mismatch_type_with_expression(
         &mut self,
         expr_idx      : NodeIdx,
-        declared_type : &Type,
-        expr_type     : &Type,
+        declared_type : &BType,
+        expr_type     : &BType,
     ){
         self.error.has_error = true;
 
@@ -150,8 +151,8 @@ impl Semantic{
         let end = end_interval.end  as usize;
 
 
-        let expected_type = from_type_to_string(declared_type).to_string();
-        let actual_type =  from_type_to_string(expr_type).to_string();
+        let expected_type = from_type_to_string(*declared_type).to_string();
+        let actual_type =  from_type_to_string(*expr_type).to_string();
 
 
         let issue = TypeIssue::MismatchType {expected_type, actual_type};
@@ -167,7 +168,7 @@ impl Semantic{
 
     }
 
-    pub fn error_expression_out_of_range(&mut self, expr_idx : NodeIdx, expected_type : &Type){
+    pub fn error_expression_out_of_range(&mut self, expr_idx : NodeIdx, expected_type : &BType){
         self.error.has_error = true;
 
         let (start_tok_key, end_tok_key)  = self.get_min_and_max_key(expr_idx as usize);
@@ -182,7 +183,7 @@ impl Semantic{
         let end = end_interval.end as usize;
 
 
-        let expected_type_string = from_type_to_string(&expected_type).to_string();
+        let expected_type_string = from_type_to_string(*expected_type).to_string();
         let issue = TypeIssue::ExpressionLiteralOutOfRange {expected_type_string};
 
         self.error.type_msg_data.push(
@@ -200,7 +201,7 @@ impl Semantic{
         &mut self,
         op_key : Key,
         error_expr_idx : NodeIdx,
-        error_expr_type :Type
+        error_expr_type : BType
     ){
         self.error.has_error = true;
 
@@ -241,30 +242,30 @@ impl Semantic{
 
 
 
-pub fn from_type_to_string(ty : &Type) -> String{
+pub fn from_type_to_string(ty : BType) -> String{
     match ty{
-        Type::i8   => "i8",
-        Type::i16  => "i16",
-        Type::i32  => "i32",
-        Type::i64  => "i64",
-        Type::i128 => "i128",
-        Type::f32  => "f32",
-        Type::f64  => "f64",
-        Type::bool => "bool",
-        Type::phi  => "phi",
+        BType::i8   => "i8",
+        BType::i16  => "i16",
+        BType::i32  => "i32",
+        BType::i64  => "i64",
+        BType::i128 => "i128",
+        BType::f32  => "f32",
+        BType::f64  => "f64",
+        BType::bool => "bool",
+        BType::phi  => "phi",
         _ => unreachable!()
     }.to_string()
 }
 
-fn from_type_state_to_string(ty : &Type) -> String{
+fn from_type_state_to_string(ty : &BType) -> String{
     match ty{
-        Type::i8 | Type::i16 | Type::i32 | Type::i64 | Type::i128 => {
+        BType::i8 | BType::i16 | BType::i32 | BType::i64 | BType::i128 => {
             "{integer}"
         },
-        Type::f32 | Type::f64 => {
+        BType::f32 | BType::f64 => {
             "{float}"
         },
-        Type::bool => {
+        BType::bool => {
            "bool"
         }
         _ => unreachable!()

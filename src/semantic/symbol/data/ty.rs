@@ -1,14 +1,7 @@
-#[derive(Debug, Clone, PartialEq)]
-pub enum Type{
-    i8,
-    i16,
-    i32,
-    i64,
-    i128,
-    f32,
-    f64,
-    bool,
-    void,
-    phi
+use crate::parser::tree::data::node::Key;
+use crate::semantic::symbol::data::btype::BType;
+#[repr(C)]
+pub union Type{
+    BType : BType,
+    SType : Key
 }
-

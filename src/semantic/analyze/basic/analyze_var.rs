@@ -1,7 +1,7 @@
 use crate::parser::tree::data::ast::NONE;
 use crate::semantic::center::sema::Semantic;
 use crate::semantic::symbol::data::kind_src::source_kind::SourceKind;
-use crate::semantic::symbol::data::ty::Type;
+use crate::semantic::symbol::data::btype::BType;
 use crate::semantic::type_check::data::type_state::TypeState;
 
 impl Semantic {
@@ -16,7 +16,7 @@ impl Semantic {
         //type
         let type_key = self.nodes[edges[1] as usize].key;
         let declared_ty = if type_key == NONE {
-            &Type::void
+            &BType::void
         } else {
             &self.type_mapping(type_key)
         };

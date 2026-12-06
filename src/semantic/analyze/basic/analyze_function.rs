@@ -1,5 +1,6 @@
 use crate::semantic::center::sema::Semantic;
 use crate::semantic::symbol::data::kind_src::source_kind::SourceKind;
+use crate::semantic::symbol::data::btype::BType;
 use crate::semantic::symbol::data::ty::Type;
 
 impl Semantic {
@@ -18,8 +19,8 @@ impl Semantic {
         
         let ret_type_idx = edges[len - 2] as usize;
         let ret_type_key = self.nodes[ret_type_idx].key;
-        let ret_type = &self.type_mapping(ret_type_key);
-        self.symbol_insert_function(name_key, ret_type.clone());
+        let ret_type = self.type_mapping(ret_type_key);
+        self.symbol_insert_function(name_key, ret_type);
         if has_param {
             let param_count = (len - 3) / 2;
             for i in 0..param_count {
@@ -43,11 +44,11 @@ impl Semantic {
         let scope_idx = self.edges[start..=end][len - 1];
         self.analyze_scope(scope_idx, 1);
 
-        if ret_type == &Type::void{
+        if matches!(ret_type ,BType::void){
             return;
         }else{
             if !self.is_last_type_ret(scope_idx) && !self.is_branch_type_ret(scope_idx){
-                self.error_no_void_no_ret(ret_type_key, ret_type);
+                self.error_no_void_no_ret(ret_type_key, &ret_type);
             }
         }
     }

@@ -4,6 +4,7 @@ use crate::semantic::diagnostic::data::func_issue::FunctionIssue;
 use crate::semantic::diagnostic::data::func_msg_data::FuncMsgData;
 use crate::semantic::center::sema::Semantic;
 use crate::semantic::diagnostic::logic::error_handling::type_issue_handling::from_type_to_string;
+use crate::semantic::symbol::data::btype::BType;
 use crate::semantic::symbol::data::ty::Type;
 
 impl Semantic{
@@ -30,7 +31,7 @@ impl Semantic{
         );
     }
     
-    pub fn error_mismatch_ret_type(&mut self,expr_idx : NodeIdx, expected_type : &Type, actual_type : &Type){
+    pub fn error_mismatch_ret_type(&mut self, expr_idx : NodeIdx, expected_type : &BType, actual_type : &BType){
         self.error.has_error = true;
 
         let (start_tok_key, end_tok_key)  = self.get_min_and_max_key(expr_idx as usize);
@@ -44,8 +45,8 @@ impl Semantic{
         let end_interval = &self.intervals[end_tok_key];
         let end = end_interval.end as usize;
 
-        let ret_type = from_type_to_string(expected_type);
-        let expr_type = from_type_to_string(actual_type);
+        let ret_type = from_type_to_string(*expected_type);
+        let expr_type = from_type_to_string(*actual_type);
         let issue = FunctionIssue::MismatchRetType {ret_type, expr_type};
 
         self.error.func_msg_data.push(
@@ -59,7 +60,7 @@ impl Semantic{
         );
     }
     
-    pub fn error_void_but_expr(&mut self, expr_idx : NodeIdx, expr_type : &Type){
+    pub fn error_void_but_expr(&mut self, expr_idx : NodeIdx, expr_type : &BType){
         self.error.has_error = true;
 
         let (start_tok_key, end_tok_key)  = self.get_min_and_max_key(expr_idx as usize);
@@ -74,7 +75,7 @@ impl Semantic{
         let end = end_interval.end as usize;
 
        
-        let expr_type = from_type_to_string(expr_type);
+        let expr_type = from_type_to_string(*expr_type);
         let issue = FunctionIssue::VoidButExpr{expr_type};
 
         self.error.func_msg_data.push(
@@ -88,14 +89,14 @@ impl Semantic{
         );
     }
     
-    pub fn error_no_void_no_expr(&mut self, ret_key : Key, ret_type : &Type){
+    pub fn error_no_void_no_expr(&mut self, ret_key : Key, ret_type : &BType){
         self.error.has_error = true;
         
         let (start, end) = self.intervals[ret_key as usize].get();
         let span_id = self.error.span_ids[ret_key as usize] as usize;
         let line = span_id + 1;
 
-        let ret_type = from_type_to_string(ret_type);
+        let ret_type = from_type_to_string(*ret_type);
         let issue = FunctionIssue::NoVoidButNoExpr{ret_type};
 
         self.error.func_msg_data.push(
@@ -109,14 +110,14 @@ impl Semantic{
         );
     }
     
-    pub fn error_no_void_no_ret(&mut self, ret_type_key : Key, ret_type : &Type){
+    pub fn error_no_void_no_ret(&mut self, ret_type_key : Key, ret_type : &BType){
         self.error.has_error = true;
 
         let (start, end) = self.intervals[ret_type_key as usize].get();
         let span_id = self.error.span_ids[ret_type_key as usize] as usize;
         let line = span_id + 1;
 
-        let ret_type = from_type_to_string(ret_type);
+        let ret_type = from_type_to_string(*ret_type);
         let issue = FunctionIssue::NoVoidNoRet{ret_type};
 
         self.error.func_msg_data.push(
