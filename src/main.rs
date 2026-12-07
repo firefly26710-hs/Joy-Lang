@@ -54,14 +54,12 @@ fn diag_test() {
        b : i32,
 
        fn add() = i32{
-            return a + 1;
+            return a + b;
        }
     }
 
-
-
     fn main() = void{
-        var x = 5;
+        var x = A{1, 2};
     }
     "
     .to_string();
@@ -71,10 +69,11 @@ fn diag_test() {
    // lexer.print_output();
     let mut parser = Parser::init(lexer);
     parser.build_tree();
-
+    parser.print_node();
     let mut semantic = Semantic::init(parser);
     semantic.analyze_tree();
     semantic.print_variable_symbol();
+
      let context = Context::create();
      let mut llvm = Codegen::init(&context, semantic);
      llvm.compile();

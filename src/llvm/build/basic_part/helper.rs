@@ -20,16 +20,22 @@ impl<'ctx> Codegen<'ctx>{
             }
         }
 
-
-
-
         None
     }
 
+    pub fn get_struct_index(&self, name_key : Key) -> usize{
+        for (i, key ) in self.semantic.s_symbol.name_keys.iter().enumerate(){
+            if self.semantic.matches_str(name_key, *key){
+                return i;
+            }
+        }
+        usize::MAX
+    }
+
     pub fn get_param_type_start(&self, name_key : Key) -> usize{
-        let (a_start, a_end) = self.semantic.intervals[name_key as usize].get();
+        // let (a_start, a_end) = self.semantic.intervals[name_key as usize].get();
         let len = self.semantic.v_symbol.var_types.len();
-        let input = &self.semantic.input[a_start..a_end];
+        // let input = &self.semantic.input[a_start..a_end];
 
         for i in 0..len {
             let scope_kind = &self.semantic.v_symbol.source_infos[i].kind;
@@ -40,11 +46,7 @@ impl<'ctx> Codegen<'ctx>{
             }
 
             let src_name_key = self.semantic.v_symbol.name_keys[i];
-            let (b_start, b_end) = self.semantic.intervals[src_name_key as usize].get();
-
-            let cur_str = &self.semantic.input[b_start..b_end];
-
-            if input == cur_str {
+            if self.semantic.matches_str(name_key ,src_name_key){
                 return i;
             }
         }

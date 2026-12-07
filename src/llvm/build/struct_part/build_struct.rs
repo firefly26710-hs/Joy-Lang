@@ -1,3 +1,5 @@
+
+use inkwell::values::BasicValueEnum;
 use crate::lexer::tokenizer::source::token::Token;
 use crate::llvm::codegen::Codegen;
 use crate::parser::tree::data::ast::NodeIdx;
@@ -58,4 +60,46 @@ impl<'ctx> Codegen<'ctx>{
         }
 
     }
+
+    pub fn build_struct_call(&mut self, start : u32, end : u32, depth : u8) -> BasicValueEnum<'ctx>{
+        let name_idx = self.semantic.edges[start as usize..=end as usize][0] as usize;
+        let name_key = self.semantic.nodes[name_idx].key;
+
+        let (a_start, a_end) = self.semantic.intervals[name_key as usize].get();
+        let struct_name = &self.semantic.input[a_start..a_end];
+        let struct_type =self.context.get_struct_type(struct_name).unwrap();
+
+        let instance_ptr = self
+            .builder
+            .build_alloca(struct_type, format!("{struct_name}.ins").as_str())
+            .unwrap();
+
+
+        let has_member = self.semantic.edges[start as usize..=end as usize].len() > 1;
+        if has_member{
+            let struct_idx = self.get_struct_index(name_key);
+            let (m_start, m_end) = self.semantic.s_symbol.range[struct_idx].get();
+            let member_count = self
+                .semantic
+                .s_symbol
+                .m_names[m_start..m_end]
+                .len();
+
+
+            for i in 0..member_count{
+                let edges = &self.semantic.edges[start as usize..=end as usize];
+                let expr = self.get_expr(edges[1 + i] as usize, depth);
+
+                let member_ptr = self
+                    .builder
+                    .build_struct_gep(struct_type, instance_ptr, i as u32, "member.ptr")
+                    .unwrap();
+                self.builder.build_store(member_ptr, expr).unwrap();
+            }
+        }
+        instance_ptr.into()
+
+    }
+
+
 }

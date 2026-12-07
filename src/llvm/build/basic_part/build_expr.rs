@@ -11,6 +11,7 @@ impl<'ctx>Codegen<'ctx>{
 
     pub fn build_expr(&mut self, expr_idx : usize, target_ty : &StType, depth : u8) -> BasicValueEnum<'ctx>{
         let expr = self.get_expr(expr_idx, depth);
+        dbg!(expr);
         match target_ty{
             StType::BType(any) => match any{
                 _ if self.is_int(any) => self.extend_int(any, expr),
@@ -26,9 +27,12 @@ impl<'ctx>Codegen<'ctx>{
         let tok = self.semantic.nodes[expr_idx].token.clone();
         let key = self.semantic.nodes[expr_idx].key;
         let (start, end) = self.semantic.nodes[expr_idx].u32_get();
-
         if matches!(tok, Token::FnCallKw){
-           return self.build_expr_call(start, end, depth)
+           return self.build_fn_call(start, end, depth)
+        }
+
+        if matches!(tok, Token::StructCallKw){
+            return self.build_struct_call(start, end, depth);
         }
         match(start, end){
             (NONE, NONE) => match tok{
@@ -299,32 +303,7 @@ impl<'ctx>Codegen<'ctx>{
 
     }
 
-    fn build_expr_call(&mut self ,start : u32, end : u32, depth : u8) -> BasicValueEnum<'ctx>{
-        let edges = &self.semantic.edges[start as usize..=end as usize];
-        let name_node = &self.semantic.nodes[edges[0] as usize];
-        let name_key = name_node.key;
-        let has_param = edges.len() > 1;
-        if has_param{
-            let param_count = edges.len() - 1;
-            let b_start = self.get_param_type_start(name_key);
-            for i in 0..param_count{
-                let expr_idx = self.semantic.edges[start as usize..=end as usize][1 + i] as usize;
-                let ty = &self.semantic.v_symbol.var_types[b_start + i].as_st_type();
-                let val = self.build_expr(expr_idx, &ty.clone(), depth);
-                self.call_param_types.push(val.into());
-            }
 
-
-        }
-
-        let func = self.get_func_ptr(name_key);
-        let (a_start, a_end) = self.semantic.intervals[name_key as usize].get();
-
-        let name_str = &self.semantic.input[a_start..a_end];
-        let func_call_val = self.builder.build_call(func, &self.call_param_types, format!("function {name_str}").as_str()).unwrap();
-        self.call_param_types.clear();
-        func_call_val.try_as_basic_value().unwrap_basic()
-    }
 
 
 
