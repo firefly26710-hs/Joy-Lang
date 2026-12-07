@@ -1,27 +1,27 @@
 use crate::parser::tree::data::ast::NONE;
 use crate::parser::tree::data::node::Key;
 use crate::semantic::center::sema::Semantic;
-use crate::semantic::symbol::data::btype::Type;
+use crate::semantic::symbol::data::typ::Type;
 use crate::semantic::symbol::data::kind_src::source_kind::from_scope_kind_to_string;
 use crate::semantic::type_check::data::type_state::TypeState;
 
 impl Semantic {
-    pub fn type_mapping(&self, key: Key) -> Type {
-        let (start, end) = self.intervals[key as usize].get();
-        let str = &self.input[start..end];
-        match str {
-            "i8"   => Type::i8,
-            "i16"  => Type::i16,
-            "i32"  => Type::i32,
-            "i64"  => Type::i64,
-            "i128" => Type::i128,
-            "f32"  => Type::f32,
-            "f64"  => Type::f64,
-            "bool" => Type::bool,
-            "void" => Type::void,
-            _ => unreachable!(),
-        }
-    }
+    // pub fn type_mapping(&self, key: Key) -> Type {
+    //     let (start, end) = self.intervals[key as usize].get();
+    //     let str = &self.input[start..end];
+    //     match str {
+    //         "i8"   => Type::i8,
+    //         "i16"  => Type::i16,
+    //         "i32"  => Type::i32,
+    //         "i64"  => Type::i64,
+    //         "i128" => Type::i128,
+    //         "f32"  => Type::f32,
+    //         "f64"  => Type::f64,
+    //         "bool" => Type::bool,
+    //         "void" => Type::void,
+    //         _ => unreachable!(),
+    //     }
+    // }
 
     pub fn print_variable_symbol(&self) {
         println!("=========================Variable Symbol=========================");

@@ -1,7 +1,8 @@
 use crate::lexer::tokenizer::source::token::Token;
 use crate::parser::tree::data::ast::{NodeIdx, NONE};
 use crate::semantic::center::sema::Semantic;
-use crate::semantic::symbol::data::btype::Type;
+use crate::semantic::symbol::data::typ::Type;
+use crate::semantic::symbol::StType::StType;
 
 impl Semantic{
     pub fn analyze_ret(&mut self, ret_idx : usize, depth : u8){
@@ -13,19 +14,17 @@ impl Semantic{
         let expr_idx = edge[1];
 
 
-
         match (ret_type, expr_idx){
-            (Type::void, NONE) => {
+            (StType::BType(Type::void), NONE) => {
                 return;
             },
-            (Type::void, expr_idx) if expr_idx == NONE => {
-                let expr_type =
-                    self
-                        .type_check(&Type::void, expr_idx, depth)
-                        .get_type();
+            (StType::BType(Type::void), expr_idx) if expr_idx == NONE => {
+                let expr_type = self
+                    .type_check(&StType::BType(Type::void), expr_idx, depth)
+                    .as_st_type();
                 self.error_void_but_expr(expr_idx, &expr_type);
             },
-            (any, expr_idx) if any != &Type::void && expr_idx == NONE => {
+            (any, expr_idx) if !matches!(any, StType::BType(Type::void))&& expr_idx == NONE => {
                 let ret_key = self.nodes[edge[0] as usize].key;
                 self.error_no_void_no_expr(ret_key, &any.clone());
             },

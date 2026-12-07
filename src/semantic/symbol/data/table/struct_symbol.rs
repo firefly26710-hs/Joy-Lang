@@ -1,12 +1,13 @@
 use crate::lexer::tokenizer::source::interval::Interval;
 use crate::parser::tree::data::node::Key;
-use crate::semantic::symbol::data::btype::Type;
+use crate::semantic::symbol::data::typ::Type;
+use crate::semantic::symbol::StType::StType;
 
 pub struct StructSymbol{
     pub name_keys  : Vec<Key>,
     pub range      : Vec<Interval>,
     pub m_names    : Vec<Key>,
-    pub m_types    : Vec<Type>,
+    pub m_types    : Vec<StType>,
 }
 
 impl StructSymbol{

@@ -28,7 +28,7 @@ impl Semantic {
                 _ => unreachable!()
             }
         }
-        if dbg!(self.error.has_error){ self.output_semantic_error(); }
+        if self.error.has_error{ self.output_semantic_error(); }
 
 
     }

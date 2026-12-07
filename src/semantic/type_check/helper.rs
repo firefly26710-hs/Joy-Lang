@@ -1,6 +1,6 @@
 use crate::parser::tree::data::node::Key;
 use crate::semantic::center::sema::Semantic;
-use crate::semantic::symbol::data::btype::Type;
+use crate::semantic::symbol::data::typ::Type;
 
 impl Semantic{
 

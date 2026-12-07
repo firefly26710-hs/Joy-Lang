@@ -1,78 +1,105 @@
 use crate::lexer::tokenizer::source::token::Token;
 use crate::parser::tree::data::ast::{NONE, NodeIdx};
 use crate::semantic::center::sema::Semantic;
-use crate::semantic::symbol::data::btype::Type;
+use crate::semantic::symbol::data::typ::Type;
+use crate::semantic::symbol::StType::StType;
 use crate::semantic::type_check::data::type_state::TypeState;
 use crate::semantic::type_check::helper::{is_in_same_set, weight};
 
 impl Semantic {
-    pub fn type_check(&mut self, declared_type: &Type, expr_idx: NodeIdx, depth : u8) -> TypeState {
+    pub fn type_check(&mut self, declared_type: &StType, expr_idx: NodeIdx, depth : u8) -> TypeState {
         if expr_idx == NONE{return TypeState::Phi(NONE);}
         let expr_type_state = &self.get_expr_type_state(expr_idx, declared_type, false,depth);
-        if matches!(declared_type, Type::void){
+        if matches!(declared_type, StType::BType(Type::void)){
             return *expr_type_state;
         }
 
         match expr_type_state{
             TypeState::UndefInt(key, is_neg) => {
-                let expr_type = &self.parse_int_type(*key, *is_neg);
-                if !is_in_same_set(declared_type, expr_type){
-                    self.error_mismatch_expression_type(expr_idx, declared_type, expr_type);
-                    return TypeState::DefType(declared_type.clone());
+                match declared_type{
+                    StType::BType(dec_ty) => {
+                        let expr_type = &self.parse_int_type(*key, *is_neg);
+                        if !is_in_same_set(dec_ty, expr_type){
+                            self.error_mismatch_expression_type(expr_idx, dec_ty, expr_type);
+                            return TypeState::DefType(*dec_ty);
+                        }
+
+                        if weight(dec_ty) < weight(expr_type) {
+                            self.error_expression_out_of_range(expr_idx, dec_ty);
+                        }
+
+                        TypeState::DefType(*dec_ty)
+                    }
+                    StType::SType(key) => todo!(),
                 }
 
-                if weight(declared_type) < weight(expr_type) {
-                    self.error_expression_out_of_range(expr_idx, declared_type);
-                }
-
-                TypeState::DefType(declared_type.clone())
             },
             TypeState::UndefFlt(key) => {
-                let expr_type = &self.parse_flt_type(*key);
-                if !is_in_same_set(declared_type, expr_type){
-                    self.error_mismatch_expression_type(expr_idx, declared_type, expr_type);
-                    return TypeState::DefType(declared_type.clone());
-                }
-                if weight(declared_type) < weight(expr_type) {
-                    self.error_mismatch_expression_type(expr_idx, declared_type, expr_type);
+                match declared_type {
+                    StType::BType(dec_ty) => {
+                        let expr_type = &self.parse_flt_type(*key);
+                        if !is_in_same_set(dec_ty, expr_type){
+                            self.error_mismatch_expression_type(expr_idx, dec_ty, expr_type);
+                            return TypeState::DefType(*dec_ty);
+                        }
+                        if weight(dec_ty) < weight(expr_type) {
+                            self.error_mismatch_expression_type(expr_idx, dec_ty, expr_type);
+                        }
+
+                        TypeState::DefType(*dec_ty)
+                    }
+                    StType::SType(key) => todo!()
                 }
 
-                TypeState::DefType(declared_type.clone())
             },
             TypeState::Bool(_) => {
-                if declared_type != &Type::bool{
-                    self.error_mismatch_expression_type(expr_idx, declared_type, &Type::bool);
+                match declared_type {
+                    StType::BType(dec_ty) => {
+                        let expr_type = &Type::bool;
+                        if !is_in_same_set(dec_ty, expr_type){
+                            self.error_mismatch_expression_type(expr_idx, dec_ty, expr_type);
+                            return TypeState::DefType(*dec_ty);
+                        }
+                        if weight(dec_ty) < weight(expr_type) {
+                            self.error_mismatch_expression_type(expr_idx, dec_ty, expr_type);
+                        }
+
+                        TypeState::DefType(*dec_ty)
+                    }
+                    StType::SType(key) => todo!()
                 }
-
-                TypeState::DefType(declared_type.clone())
-
             },
             TypeState::DefType(expr_type) => {
-                if !is_in_same_set(declared_type, &expr_type){
-                    self.error_mismatch_expression_type(expr_idx, declared_type, &expr_type);
-                    return TypeState::DefType(declared_type.clone());
-                }
+                match declared_type {
+                    StType::BType(dec_ty) => {
+                        if !is_in_same_set(dec_ty, &expr_type){
+                            self.error_mismatch_expression_type(expr_idx, dec_ty, &expr_type);
+                            return TypeState::DefType(*dec_ty);
+                        }
 
-                if weight(declared_type) < weight(&expr_type){
-                    self.error_expression_out_of_range(expr_idx, declared_type);
-                }
+                        if weight(dec_ty) < weight(&expr_type){
+                            self.error_expression_out_of_range(expr_idx, dec_ty);
+                        }
 
-                if weight(declared_type) > weight(&expr_type){
-                   self.error_mismatch_expression_type(expr_idx, declared_type, expr_type);
-                }
-
-                TypeState::DefType(declared_type.clone())
-                },
-                TypeState::SpcType(key) => {
-                    todo!()
-                }
-                TypeState::Phi(key) => {
-                    TypeState::Phi(*key)
+                        if weight(dec_ty) > weight(&expr_type){
+                            self.error_mismatch_expression_type(expr_idx, dec_ty, expr_type);
+                        }
+                        TypeState::DefType(*dec_ty)
+                    }
+                    StType::SType(key) => todo!()
                 }
             }
 
+            TypeState::SpcType(key) => {
+                    todo!()
+            }
+            TypeState::Phi(key) => {
+                TypeState::Phi(*key)
+            }
+        }
+
     }
-    fn get_expr_type_state(&mut self, expr_idx : NodeIdx, declared_type : &Type, is_reg_op : bool,var_depth : u8) -> TypeState{
+    fn get_expr_type_state(&mut self, expr_idx : NodeIdx, declared_type : &StType, is_reg_op : bool,var_depth : u8) -> TypeState{
         let node = &self.nodes[expr_idx as usize];
         let tok = &node.token;
         let key = node.key;

@@ -3,7 +3,8 @@ use crate::parser::tree::data::node::Key;
 use crate::semantic::center::sema::Semantic;
 use crate::semantic::symbol::data::kind_src::source_info::SourceInfo;
 use crate::semantic::symbol::data::kind_src::source_kind::SourceKind;
-use crate::semantic::symbol::data::btype::Type;
+use crate::semantic::symbol::data::typ::Type;
+use crate::semantic::symbol::StType::StType;
 
 impl Semantic{
     pub fn assign_function(&mut self, func_idx: NodeIdx, kind : SourceKind, src_name_key : Key, depth : u8) {
@@ -34,7 +35,7 @@ impl Semantic{
 
     }
 
-    pub fn look_up_ret_type(&self, func_key : Key) -> &Type {
+    pub fn look_up_ret_type(&self, func_key : Key) -> &StType {
         let len = self.f_symbol.func_keys.len();
         for i in 0..len{
             let curr_key = self.f_symbol.func_keys[i];
@@ -42,7 +43,7 @@ impl Semantic{
                 return &self.f_symbol.ret_types[i];
             }
         }
-        &Type::phi
+        unreachable!()
     }
 
     pub fn check_function_call_type(&mut self, name_key: Key, range: [usize; 2], depth: u8) {
@@ -89,7 +90,7 @@ impl Semantic{
                 panic!("Out of Param Number");
             }
             let expr_idx = self.edges[range[0]..=range[1]][1 + i];
-            let param_type = &self.v_symbol.var_types[i].get_type();
+            let param_type = &self.v_symbol.var_types[i].as_st_type();
             self.type_check(&param_type.clone(), expr_idx, depth);
 
         }

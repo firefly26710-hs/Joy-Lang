@@ -1,6 +1,7 @@
 use crate::semantic::center::sema::Semantic;
 use crate::semantic::symbol::data::kind_src::source_kind::SourceKind;
-use crate::semantic::symbol::data::btype::Type;
+use crate::semantic::symbol::data::typ::Type;
+use crate::semantic::symbol::StType::StType;
 use crate::semantic::type_check::data::type_state::TypeState;
 
 impl Semantic {
@@ -19,7 +20,7 @@ impl Semantic {
         
         let ret_type_idx = edges[len - 2] as usize;
         let ret_type_key = self.nodes[ret_type_idx].key;
-        let ret_type = self.type_mapping(ret_type_key);
+        let ret_type = self.trans_to_st_type(ret_type_key);
         self.symbol_insert_function(name_key, ret_type);
         if has_param {
             let param_count = (len - 3) / 2;
@@ -29,11 +30,13 @@ impl Semantic {
 
                 let param_key = self.nodes[param_idx].key;
                 let type_key = self.nodes[type_idx].key;
-                let param_type = self.type_mapping(type_key);
+                let param_type = self
+                    .trans_to_st_type(type_key)
+                    .as_type_state();
 
                 self.symbol_insert_variable(
                     param_key,
-                    TypeState::DefType(param_type),
+                    param_type,
                     SourceKind::Fn,
                     name_key,
                     1
@@ -43,8 +46,9 @@ impl Semantic {
 
         let scope_idx = self.edges[start..=end][len - 1];
         self.analyze_scope(scope_idx, 1);
-
-        if matches!(ret_type ,Type::void){
+        
+        
+        if matches!(ret_type ,StType::BType(Type::void)){
             return;
         }else{
             if !self.is_last_type_ret(scope_idx) && !self.is_branch_type_ret(scope_idx){
@@ -74,10 +78,10 @@ impl Semantic {
         }
 
         let ret_type = *self.look_up_ret_type(name_key);
-        if ret_type == Type::phi{
+        if matches!(ret_type, StType::BType(Type::phi)){
             return TypeState::Phi(name_key)
         }
-        TypeState::DefType(ret_type)
+        ret_type.as_type_state()
 
     }
 
@@ -87,7 +91,7 @@ impl Semantic {
         let edge = &self.edges[start..=end];
 
         let type_key = self.nodes[edge[0] as usize].key;
-        let ty = &self.type_mapping(type_key);
+        let ty = &self.trans_to_st_type(type_key);
 
         let expr_idx = edge[1];
         self.type_check(ty, expr_idx, depth);

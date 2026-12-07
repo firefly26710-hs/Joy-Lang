@@ -1,5 +1,6 @@
 use crate::llvm::codegen::Codegen;
-use crate::semantic::symbol::data::btype::Type;
+use crate::semantic::symbol::data::typ::Type;
+use crate::semantic::symbol::StType::StType;
 
 impl<'ctx>Codegen<'ctx>{
     pub fn build_for_stmt(&mut self ,start : usize, end : usize, depth : u8){
@@ -17,10 +18,10 @@ impl<'ctx>Codegen<'ctx>{
         let str_s = str_interval.start as usize;
         let str_e = str_interval.end as usize;
 
-
-        let s_number    = self.build_expr(start_expr, &Type::i128, depth);
-        let e_number    = self.build_expr(end_expr, &Type::i128, depth);
-        let step_number = self.build_expr(step_expr, &Type::i128, depth);
+        let i128_type = StType::BType(Type::i128);
+        let s_number    = self.build_expr(start_expr, &i128_type, depth);
+        let e_number    = self.build_expr(end_expr  , &i128_type, depth);
+        let step_number = self.build_expr(step_expr , &i128_type, depth);
 
         let i128_type = self.context.i128_type();
         let name_str = &self.semantic.input[str_s..str_e];
@@ -98,9 +99,10 @@ impl<'ctx>Codegen<'ctx>{
 
 
         //while.cond
+        let bool_type = StType::BType(Type::bool);
         self.builder.build_unconditional_branch(cond_bb).unwrap();
         self.builder.position_at_end(cond_bb);
-        let cond_val = self.build_expr(cond_idx as usize, &Type::bool, depth).into_int_value();
+        let cond_val = self.build_expr(cond_idx as usize, &bool_type, depth).into_int_value();
         self.builder.build_conditional_branch(cond_val, body_bb, end_bb).unwrap();
 
         //while.body

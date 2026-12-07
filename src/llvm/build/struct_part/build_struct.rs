@@ -11,9 +11,7 @@ impl<'ctx> Codegen<'ctx>{
         let (b_start, b_end) = self.semantic.intervals[name_key as usize].get();
         let name_str = &self.semantic.input[b_start..b_end];
         let struct_type = self.context.opaque_struct_type(name_str);
-
-        self.struct_key = name_key;
-        self.curr_struct = Some(struct_type);
+        self.struct_types.push(struct_type);
 
 
         let len = self.semantic.edges[a_start..=a_end].len() - 1;
@@ -24,12 +22,15 @@ impl<'ctx> Codegen<'ctx>{
                 Token::Ident => {
                     let m_type_idx = edges[(1 + i) + 1];
                     let m_type_key = self.semantic.nodes[m_type_idx as usize].key;
-                    let m_type = &self.semantic.type_mapping(m_type_key);
+                    let m_type = &self.semantic.trans_to_st_type(m_type_key);
                     let type_context  = self.get_type_context(m_type);
                     self.member_param_types.push(type_context);
                 },
                 Token::FuncKw=> {
-                    self.build_function(edges[1 + i], true, Some([b_start, b_end]))
+                    self.in_struct = true;
+                    self.struct_name_range = Some([b_start, b_end]);
+                    self.build_function(edges[1 + i]);
+                    self.in_struct = false;
                 },
 
                 _ => continue
@@ -50,7 +51,10 @@ impl<'ctx> Codegen<'ctx>{
         for i in 0..len{
             let tok = &self.semantic.nodes[self.semantic.edges[start..=end][i] as usize].token;
             if tok != &Token::FuncKw{continue}
-            self.compile_function(self.semantic.edges[start..=end][i], true);
+            self.struct_key = self.semantic.nodes[self.semantic.edges[start..=end][0] as usize].key;
+            self.in_struct = true;
+            self.compile_function(self.semantic.edges[start..=end][i]);
+            self.in_struct = false;
         }
 
     }

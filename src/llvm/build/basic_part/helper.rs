@@ -2,24 +2,28 @@ use crate::lexer::tokenizer::source::token::Token;
 use crate::llvm::codegen::Codegen;
 use crate::parser::tree::data::node::Key;
 use crate::semantic::symbol::data::kind_src::source_kind::SourceKind;
-use crate::semantic::symbol::data::btype::Type;
+use crate::semantic::symbol::data::typ::Type;
 use crate::semantic::type_check::helper::weight;
 use inkwell::types::BasicTypeEnum;
 use inkwell::values::{BasicValueEnum, PointerValue};
+use crate::semantic::symbol::StType::StType;
 use crate::semantic::type_check::data::type_state::TypeState;
 
 impl<'ctx> Codegen<'ctx>{
-    pub fn get_var_type(&mut self, key : Key, depth : u8) -> Type {
+    pub fn get_var_type(&mut self, key : Key, depth : u8) -> Option<StType> {
         let len = self.semantic.v_symbol.var_keys.len();
         for i in (0..len).rev(){
             let curr_key = self.semantic.v_symbol.var_keys[i];
             let curr_depth = self.semantic.v_symbol.source_infos[i].depth; 
             if self.semantic.matches_str(key, curr_key) && depth == curr_depth{
-                    return self.semantic.v_symbol.var_types[i].get_type();
+                    return Some(self.semantic.v_symbol.var_types[i].as_st_type());
             }
         }
 
-        panic!("Can't be found this value");
+
+
+
+        None
     }
 
     pub fn get_param_type_start(&self, name_key : Key) -> usize{
@@ -55,25 +59,29 @@ impl<'ctx> Codegen<'ctx>{
             }
         }
 
+
         panic!("Can't find variable")
     }
     
-    pub fn get_type_context(&self, ty : &Type) -> BasicTypeEnum<'ctx>{
+    pub fn get_type_context(&self, ty : &StType) -> BasicTypeEnum<'ctx>{
         match ty {
-            Type::i8   => self.context.i8_type().into(),
-            Type::i16  => self.context.i16_type().into(),
-            Type::i32  => self.context.i32_type().into(),
-            Type::i64  => self.context.i64_type().into(),
-            Type::i128 => self.context.i128_type().into(),
-            Type::bool => self.context.bool_type().into(),
-            Type::f32  => self.context.f32_type().into(),
-            Type::f64  => self.context.f64_type().into(),
-            _ => unreachable!()
+            StType::BType(ty) => match ty {
+                Type::i8   => self.context.i8_type().into(),
+                Type::i16  => self.context.i16_type().into(),
+                Type::i32  => self.context.i32_type().into(),
+                Type::i64  => self.context.i64_type().into(),
+                Type::i128 => self.context.i128_type().into(),
+                Type::bool => self.context.bool_type().into(),
+                Type::f32  => self.context.f32_type().into(),
+                Type::f64  => self.context.f64_type().into(),
+                _ => panic!("wtf is this type : {:?}", ty)
+            }
+            _ => todo!()
         }
     }
 
     pub fn extend_int(&self, declared_type : &Type, expr: BasicValueEnum<'ctx>) -> BasicValueEnum<'ctx>{
-        let target_ty = self.get_type_context(declared_type).into_int_type();
+        let target_ty = self.get_type_context(&StType::BType(*declared_type)).into_int_type();
         if target_ty == expr.get_type().into_int_type(){
             return expr;
         }
@@ -86,7 +94,7 @@ impl<'ctx> Codegen<'ctx>{
     }
 
     pub fn extend_flt(&self, declared_type : &Type, expr : BasicValueEnum<'ctx>) -> BasicValueEnum<'ctx>{
-        let target_ty = self.get_type_context(declared_type).into_float_type();
+        let target_ty = self.get_type_context(&StType::BType(*declared_type)).into_float_type();
         if target_ty == expr.get_type().into_float_type(){
             return expr;
         }

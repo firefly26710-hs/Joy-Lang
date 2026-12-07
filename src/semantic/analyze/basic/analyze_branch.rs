@@ -1,4 +1,5 @@
-use crate::{semantic::center::sema::Semantic, semantic::symbol::data::btype::Type};
+use crate::{semantic::center::sema::Semantic, semantic::symbol::data::typ::Type};
+use crate::semantic::symbol::StType::StType;
 
 impl Semantic {
     pub fn analyze_if(&mut self, kw_idx: usize, depth: u8) {
@@ -10,7 +11,8 @@ impl Semantic {
         for i in 0..(len / 2) {
             let expr_idx = self.edges[start..=end][2 * i];
             let stmt_idx = self.edges[start..=end][2 * i + 1];
-            self.type_check(&Type::bool, expr_idx, depth);
+            let bool_type = StType::BType(Type::bool);
+            self.type_check(&bool_type, expr_idx, depth);
             
             self.analyze_scope(stmt_idx, depth + 1)
         }

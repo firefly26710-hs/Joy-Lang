@@ -1,11 +1,13 @@
 use inkwell::AddressSpace;
+use inkwell::types::{BasicType, BasicTypeEnum};
 use crate::llvm::codegen::Codegen;
 use inkwell::values::{BasicValueEnum, FunctionValue};
-use crate::semantic::symbol::data::btype::Type;
+use crate::semantic::symbol::data::typ::Type;
+use crate::semantic::symbol::StType::StType;
 
 impl<'ctx>Codegen<'ctx>{
 
-    pub fn build_function(&mut self, func_idx : u32, in_struct : bool, struct_name_range: Option<[usize; 2]>){
+    pub fn build_function(&mut self, func_idx : u32){
         let (a_start, a_end) = self.semantic.nodes[func_idx as usize].usize_get();
 
         let edges = &self.semantic.edges[a_start..=a_end];
@@ -17,10 +19,9 @@ impl<'ctx>Codegen<'ctx>{
 
         //creat function
 
-        if in_struct{
+        if self.in_struct{
             let ptr_t = self.context.ptr_type(inkwell::AddressSpace::default());
             self.param_types.push(ptr_t.into());
-
 
         }
 
@@ -29,7 +30,7 @@ impl<'ctx>Codegen<'ctx>{
             let param_count = (edges.len() - 3) / 2;
             for i in 0..param_count{
                 let type_key = self.semantic.nodes[edges[2 + 2 * i] as usize].key;
-                let ty = &self.semantic.type_mapping(type_key);
+                let ty = &self.semantic.trans_to_st_type(type_key);
                 let type_context  = self.get_type_context(ty).into();
                 self.param_types.push(type_context);
             }
@@ -38,30 +39,35 @@ impl<'ctx>Codegen<'ctx>{
         //ret type
         let ret_type = self.semantic.look_up_ret_type(name_key);
 
-        let fn_type = match ret_type {
-            Type::i8 => self.context.i8_type().fn_type(&self.param_types, false),
-            Type::i16 => self.context.i16_type().fn_type(&self.param_types, false),
-            Type::i32 => self.context.i32_type().fn_type(&self.param_types, false),
-            Type::i64 => self.context.i64_type().fn_type(&self.param_types, false),
-            Type::i128 => self.context.i128_type().fn_type(&self.param_types, false),
-            Type::f32 => self.context.f32_type().fn_type(&self.param_types, false),
-            Type::f64 => self.context.f64_type().fn_type(&self.param_types, false),
-            Type::bool => self.context.bool_type().fn_type(&self.param_types, false),
-            Type::void => self.context.void_type().fn_type(&self.param_types, false),
-            _ => unreachable!()
+
+        //let fn_entry = ret_type.fn_type(&self.param_types, false);
+        let fn_entry = match ret_type {
+            StType::BType(ty) => match ty{
+                Type::i8 => self.context.i8_type().fn_type(&self.param_types, false),
+                Type::i16 => self.context.i16_type().fn_type(&self.param_types, false),
+                Type::i32 => self.context.i32_type().fn_type(&self.param_types, false),
+                Type::i64 => self.context.i64_type().fn_type(&self.param_types, false),
+                Type::i128 => self.context.i128_type().fn_type(&self.param_types, false),
+                Type::f32 => self.context.f32_type().fn_type(&self.param_types, false),
+                Type::f64 => self.context.f64_type().fn_type(&self.param_types, false),
+                Type::bool => self.context.bool_type().fn_type(&self.param_types, false),
+                Type::void => self.context.void_type().fn_type(&self.param_types, false),
+                _ => unreachable!()
+            },
+            StType::SType(key) => todo!()
         };
 
-        let func = if in_struct{
-            let range = struct_name_range.unwrap();
+        let func = if self.in_struct{
+            let range = self.struct_name_range.unwrap();
             let struct_name = &self.semantic.input[range[0]..range[1]];
             let name = format!("{struct_name}_{name_str}");
-            self.module.add_function(name.as_str(), fn_type, None)
+            self.module.add_function(name.as_str(), fn_entry, None)
         }else{
-            self.module.add_function(name_str, fn_type, None)
+            self.module.add_function(name_str, fn_entry, None)
         };
 
         let mut offset = 0;
-        if in_struct {
+        if self.in_struct {
             func.get_nth_param(0).unwrap().set_name("self");
             offset = 1;
         }
@@ -81,7 +87,7 @@ impl<'ctx>Codegen<'ctx>{
 
     }
 
-    pub fn compile_function(&mut self, func_idx : u32, in_struct : bool) {
+    pub fn compile_function(&mut self, func_idx : u32) {
         let func_node = &self.semantic.nodes[func_idx as usize];
         let (a_start, a_end) = func_node.usize_get();
         let edges = &self.semantic.edges[a_start..=a_end];
@@ -96,16 +102,11 @@ impl<'ctx>Codegen<'ctx>{
         self.builder.position_at_end(entry);
         //build param
         let mut offset  = 0;
-        if in_struct {
-            let self_param = func.get_nth_param(0).unwrap();
+        if self.in_struct {
+            let self_value = func.get_nth_param(0).unwrap();
             let ptr_type = self.context.ptr_type(AddressSpace::default());
             let self_slot = self.builder.build_alloca(ptr_type, "self").unwrap();
-            self.builder.build_store(self_slot, self_param).unwrap();
-
-            
-            // 2. 把 self_slot 記下來（等 body 遇到欄位時，再 load self_slot -> build_struct_gep 對應欄位 index）
-            // self.variables.push(self_slot); // 或存進你的符號表
-
+            self.builder.build_store(self_slot, self_value).unwrap();
             offset = 1;
         }
 
@@ -121,7 +122,7 @@ impl<'ctx>Codegen<'ctx>{
                 let name_str = &self.semantic.input[start..end];
 
                 let param_type_key = self.semantic.nodes[edges[2 + 2 * i] as usize].key;
-                let param_type = &self.semantic.type_mapping(param_type_key);
+                let param_type = &self.semantic.trans_to_st_type(param_type_key);
 
 
                 let param_value: BasicValueEnum<'ctx> = func.get_nth_param((offset + i) as u32).unwrap().into();
@@ -150,7 +151,7 @@ impl<'ctx>Codegen<'ctx>{
         let ret_type = self.semantic.look_up_ret_type(self.cur_fn_key);
 
 
-        if ret_type == &Type::void{
+        if matches!(ret_type, StType::BType(Type::void)){
             self.builder.build_return(None).unwrap();
             return;
         }
@@ -172,7 +173,7 @@ impl<'ctx>Codegen<'ctx>{
             let b_start = self.get_param_type_start(name_key);
             for i in 0..param_count{
                 let expr_idx = self.semantic.edges[start..=end][1 + i] as usize;
-                let ty = &self.semantic.v_symbol.var_types[b_start + i].get_type();
+                let ty = &self.semantic.v_symbol.var_types[b_start + i].as_st_type();
                 let val = self.build_expr(expr_idx, &ty.clone(), depth);
                 self.call_param_types.push(val.into());
             }
@@ -205,11 +206,16 @@ impl<'ctx>Codegen<'ctx>{
         let expr_idx = edges[1];
 
         let key = self.get_node(type_idx).key;
-        let ty= &self.semantic.type_mapping(key);
+        let ty= &self.semantic.trans_to_st_type(key);
 
         let format = match ty{
-            Type::i32 | Type::bool    => "%d",
-            Type::f64    			  => "%f",
+            StType::BType(ty) => match ty{
+                Type::i8  | Type::i16 | Type::i32 |
+                Type::i64 | Type::i128| Type::bool=> "%d",
+                Type::f32 | Type::f64     => "%f",
+                _ => unreachable!()
+            },
+            StType::SType(key) => todo!(),
             _ => unreachable!()
         };
 

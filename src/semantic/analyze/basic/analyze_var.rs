@@ -1,7 +1,8 @@
 use crate::parser::tree::data::ast::NONE;
 use crate::semantic::center::sema::Semantic;
 use crate::semantic::symbol::data::kind_src::source_kind::SourceKind;
-use crate::semantic::symbol::data::btype::Type;
+use crate::semantic::symbol::data::typ::Type;
+use crate::semantic::symbol::StType::StType;
 use crate::semantic::type_check::data::type_state::TypeState;
 
 impl Semantic {
@@ -16,9 +17,9 @@ impl Semantic {
         //type
         let type_key = self.nodes[edges[1] as usize].key;
         let declared_ty = if type_key == NONE {
-            &Type::void
+            &StType::BType(Type::void)
         } else {
-            &self.type_mapping(type_key)
+            &self.trans_to_st_type(type_key)
         };
 
         //type_check
@@ -40,13 +41,15 @@ impl Semantic {
         }
 
         let expr_idx = self.edges[start..=end][2];
-        let declared_type = match self.look_up_var_type(name_key, &Type::void, depth){
-            TypeState::UndefInt(_, _) => Type::i32,
-            TypeState::UndefFlt(_)    => Type::f64,
-            TypeState::DefType(ty) => ty,
-            TypeState::Phi(_) => return,
-            _ => unreachable!()
+        let declared_type = match self.look_up_var_type(name_key, &StType::BType(Type::void), depth){
+            TypeState::UndefInt(_, _)   => StType::BType(Type::i32),
+            TypeState::UndefFlt(_)      => StType::BType(Type::f64),
+            TypeState::Bool(_)          => StType::BType(Type::bool),
+            TypeState::Phi(_)           => StType::BType(Type::phi),
+            TypeState::DefType(ty)=> StType::BType(ty),
+            TypeState::SpcType(key)=> StType::SType(key),
         };
+
 
         self.type_check(&declared_type, expr_idx, depth);
     }

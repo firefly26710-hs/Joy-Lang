@@ -5,7 +5,7 @@ use crate::parser::tree::data::ast::{NodeIdx, NONE};
 use crate::parser::tree::data::node::{Key, Node};
 use crate::semantic::special_type::spc_ty::SpecialTypeCollector;
 use crate::semantic::symbol::data::table::function_symbol::FunctionSymbol;
-use crate::semantic::symbol::data::table::struct_table::StructSymbol;
+use crate::semantic::symbol::data::table::struct_symbol::StructSymbol;
 use crate::semantic::symbol::data::table::variable_symbol::VariableSymbol;
 
 pub struct Semantic{

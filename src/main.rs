@@ -51,17 +51,17 @@ fn diag_test() {
     let input = "
     struct A{
        a : i32,
-       b : f32,
+       b : i32,
 
        fn add() = i32{
-            return 1;
+            return a + 1;
        }
     }
 
 
 
     fn main() = void{
-
+        var x = 5;
     }
     "
     .to_string();
@@ -74,19 +74,19 @@ fn diag_test() {
 
     let mut semantic = Semantic::init(parser);
     semantic.analyze_tree();
-    //semantic.print_variable_symbol();
+    semantic.print_variable_symbol();
      let context = Context::create();
      let mut llvm = Codegen::init(&context, semantic);
      llvm.compile();
     llvm.module.print_to_stderr();
-    //
-    //   let engine = llvm.module.create_jit_execution_engine(OptimizationLevel::None).unwrap();
-    //
-    //    unsafe {
-    //        let main_fn: inkwell::execution_engine::JitFunction<unsafe extern "C" fn()> =
-    //            engine.get_function("main").unwrap();
-    //
-    //        main_fn.call();
-    //    }
+
+      // let engine = llvm.module.create_jit_execution_engine(OptimizationLevel::None).unwrap();
+      //
+      //  unsafe {
+      //      let main_fn: inkwell::execution_engine::JitFunction<unsafe extern "C" fn()> =
+      //          engine.get_function("main").unwrap();
+      //
+      //      main_fn.call();
+      //  }
 
 }

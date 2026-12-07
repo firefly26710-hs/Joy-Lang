@@ -3,12 +3,12 @@ use inkwell::builder::Builder;
 use inkwell::context::Context;
 use inkwell::module::Module;
 use inkwell::types::{BasicMetadataTypeEnum, BasicTypeEnum, StructType};
-use inkwell::values::{BasicMetadataValueEnum, BasicValueEnum, FunctionValue, PointerValue};
+use inkwell::values::{BasicMetadataValueEnum, FunctionValue, PointerValue};
 use crate::lexer::tokenizer::source::token::Token;
 use crate::parser::tree::data::ast::{NodeIdx, NONE};
 use crate::parser::tree::data::node::{Key, Node};
 use crate::semantic::center::sema::Semantic;
-use crate::semantic::symbol::data::btype::Type;
+use crate::semantic::symbol::data::typ::Type;
 
 pub struct Codegen<'ctx> {
     pub context             : &'ctx Context,
@@ -30,7 +30,11 @@ pub struct Codegen<'ctx> {
     pub member_param_types  : Vec<BasicTypeEnum<'ctx>>,
 
     pub struct_key          : Key,
-    pub curr_struct         : Option<StructType<'ctx>>,
+    pub struct_types        : Vec<StructType<'ctx>>,
+    pub cur_struct_type     : Option<StructType<'ctx>>,
+    pub in_struct           : bool,
+    pub struct_name_range   : Option<[usize ; 2]>,
+
 
     pub current_fn          : Option<FunctionValue<'ctx>>,
     pub cur_fn_key          : Key,
@@ -61,9 +65,12 @@ impl<'ctx> Codegen<'ctx>{
 
 
             //Struct Part
-            struct_key : NONE,
-            curr_struct : None,
-            member_param_types  : Vec::with_capacity(16),
+            struct_key         : NONE,
+            struct_types       : Vec::with_capacity(16),
+            cur_struct_type    : None,
+            member_param_types : Vec::with_capacity(16),
+            in_struct          : false,
+            struct_name_range  : None,
 
             current_fn : None,
             cur_fn_key : NONE,
@@ -80,18 +87,22 @@ impl<'ctx> Codegen<'ctx>{
             let edges = &self.semantic.edges[start..=end];
             let tok = &self.semantic.nodes[edges[i] as usize].token;
             match tok{
-                Token::FuncKw => self.build_function(self.semantic.edges[start..=end][i], false, None),
+                Token::FuncKw => self.build_function(self.semantic.edges[start..=end][i]),
                 Token::StructKw=> self.build_struct(self.semantic.edges[start..=end][i]),
                 _ => unreachable!()
             }
         }
-
+        let mut struct_count = 0;
         for i in 0..len {
             let edges = &self.semantic.edges[start..=end];
             let tok = &self.semantic.nodes[edges[i] as usize].token;
             match tok {
-                Token::FuncKw => self.compile_function(self.semantic.edges[start..=end][i], false),
-                Token::StructKw => self.compile_struct(self.semantic.edges[start..=end][i]),
+                Token::FuncKw => self.compile_function(self.semantic.edges[start..=end][i]),
+                Token::StructKw =>{
+                    self.cur_struct_type = Some(self.struct_types[struct_count]);
+                    self.compile_struct(self.semantic.edges[start..=end][i]);
+                    struct_count += 1;
+                }
                 _ => unreachable!()
             }
         }

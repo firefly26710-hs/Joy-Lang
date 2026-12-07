@@ -115,7 +115,7 @@ impl Semantic{
                     let m_name = part_m_name[j];
                     if self.matches_str(member_key, m_name){
                         let m_type = self.s_symbol.m_types[start..=end][j];
-                        return TypeState::DefType(m_type);
+                        return m_type.as_type_state();
                     }
                 }
             }
@@ -147,7 +147,7 @@ impl Semantic{
 
     pub fn insert_struct_symbol(&mut self, p_name_key : Key, p_type_key : Key){
         self.s_symbol.m_names.push(p_name_key);
-        let p_type = self.type_mapping(p_type_key);
+        let p_type = self.trans_to_st_type(p_type_key);
         self.s_symbol.m_types.push(p_type);
     }
 
