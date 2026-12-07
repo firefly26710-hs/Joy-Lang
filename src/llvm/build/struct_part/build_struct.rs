@@ -82,13 +82,14 @@ impl<'ctx> Codegen<'ctx>{
             let member_count = self
                 .semantic
                 .s_symbol
-                .m_names[m_start..m_end]
+                .m_names[m_start..=m_end]
                 .len();
 
 
             for i in 0..member_count{
                 let edges = &self.semantic.edges[start as usize..=end as usize];
-                let expr = self.get_expr(edges[1 + i] as usize, depth);
+                let ty = self.semantic.s_symbol.m_types[m_start..=m_end][i];
+                let expr = self.build_expr(edges[1 + i] as usize, &ty, depth);
 
                 let member_ptr = self
                     .builder

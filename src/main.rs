@@ -60,6 +60,7 @@ fn diag_test() {
 
     fn main() = void{
         var x = A{1, 2};
+        var y = x.a;
     }
     "
     .to_string();

@@ -78,7 +78,9 @@ impl<'ctx> Codegen<'ctx>{
                 Type::f64  => self.context.f64_type().into(),
                 _ => panic!("wtf is this type : {:?}", ty)
             }
-            _ => todo!()
+            StType::SType(_) => {
+                self.context.ptr_type(inkwell::AddressSpace::default()).into()
+            }
         }
     }
 
