@@ -71,7 +71,7 @@ impl Semantic{
     pub fn error_literal_out_of_range(
         &mut self,
         wrong_literal_key : Key,
-        expected_type : &Type,
+        expected_type : &StType,
     ){
         self.error.has_error = true;
 
@@ -80,7 +80,7 @@ impl Semantic{
         let line = span_id + 1;
 
 
-        let expected_type_string = from_btype_to_string(*expected_type).to_string();
+        let expected_type_string = self.from_type_to_string(*expected_type).to_string();
         let issue = TypeIssue::LiteralOutOfRange {expected_type_string};
 
         self.error.type_msg_data.push(
@@ -127,11 +127,11 @@ impl Semantic{
 
     }
 
-    pub fn variable_mismatch_type(
+    pub fn error_variable_mismatch_type(
         &mut self,
         wrong_key     : Key,
-        correct_type  : &Type,
-        error_type    : &Type,
+        correct_type  : &StType,
+        error_type    : &StType,
     ){
         self.error.has_error = true;
 
@@ -143,8 +143,8 @@ impl Semantic{
         let (start, end) = self.intervals[wrong_key as usize].get();
 
 
-        let expected_type = from_btype_to_string(*correct_type).to_string();
-        let actual_type =  from_btype_to_string(*error_type).to_string();
+        let expected_type = self.from_type_to_string(*correct_type).to_string();
+        let actual_type =  self.from_type_to_string(*error_type).to_string();
 
 
         let issue = TypeIssue::MismatchType {expected_type, actual_type};
@@ -189,23 +189,23 @@ impl Semantic{
     pub fn error_mismatch_expression_type(
         &mut self,
         expr_idx      : NodeIdx,
-        declared_type : &Type,
-        expr_type     : &Type,
+        declared_type : &StType,
+        expr_type     : &StType,
     ){
         self.error.has_error = true;
-
-
         let(start_key, end_key) = self.get_min_and_max_key(expr_idx as usize);
-
         let span_id = self.error.span_ids[start_key] as usize;
         let line = span_id + 1;
 
-        let start = self.intervals[start_key].start as usize;
-        let end = self.intervals[end_key].end as usize;
+        let start_interval = &self.intervals[start_key];
+        let start = start_interval.start as usize;
+
+        let end_interval = &self.intervals[end_key];
+        let end = end_interval.end as usize;
 
 
-        let expected_type = from_btype_to_string(*declared_type).to_string();
-        let actual_type =  from_btype_to_string(*expr_type).to_string();
+        let expected_type = self.from_type_to_string(*declared_type).to_string();
+        let actual_type =  self.from_type_to_string(*expr_type).to_string();
 
 
         let issue = TypeIssue::MismatchType {expected_type, actual_type};

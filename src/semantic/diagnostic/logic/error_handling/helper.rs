@@ -1,3 +1,4 @@
+use crate::lexer::tokenizer::source::token::Token;
 use crate::parser::tree::data::ast::NONE;
 use crate::parser::tree::data::node::Key;
 use crate::semantic::center::sema::Semantic;
@@ -14,10 +15,21 @@ impl Semantic{
     pub fn dfs(&mut self, expr_idx: usize, max_key : &mut Key, min_key : &mut Key){
         let node = &self.nodes[expr_idx];
         let mut key = node.key;
+        let tok = &node.token;
         let(span_start, span_end) = node.u32_get();
+        if matches!(tok, Token::FnCallKw | Token::StructCallKw){
+            let edges = &self.edges[span_start as usize..=span_end as usize];
+            if edges.len() > 1{
+                *min_key = self.nodes[edges[0] as usize].key;
+                *max_key = self.nodes[*edges.last().unwrap() as usize].key + 1;
+                return;
+            }else{
+                *min_key = self.nodes[edges[0] as usize].key;
+                *max_key = self.nodes[edges[0] as usize].key + 1;
+                return;
+            }
 
-
-
+        }
 
         *max_key = *max_key.max(&mut key);
         *min_key = *min_key.min(&mut key);

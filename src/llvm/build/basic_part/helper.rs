@@ -3,7 +3,7 @@ use crate::llvm::codegen::Codegen;
 use crate::parser::tree::data::node::Key;
 use crate::semantic::symbol::data::kind_src::source_kind::SourceKind;
 use crate::semantic::symbol::data::typ::Type;
-use crate::semantic::type_check::helper::weight;
+use crate::semantic::type_check::helper::mem_size;
 use inkwell::types::BasicTypeEnum;
 use inkwell::values::{BasicValueEnum, PointerValue};
 use crate::semantic::symbol::StType::StType;
@@ -110,19 +110,19 @@ impl<'ctx> Codegen<'ctx>{
     }
 
     pub fn is_int(&self, ty : &Type) -> bool{
-        let weight = weight(ty);
+        let weight = mem_size(ty);
         if weight > 0 && weight < 10{true}
         else{false}
     }
 
     pub fn is_flt(&self, ty : &Type) -> bool{
-        let weight = weight(ty);
+        let weight = mem_size(ty);
         if weight > 10 && weight < 20{true}
         else{false}
     }
     
     pub fn is_bool(&self, ty : &Type) -> bool{
-        let weight = weight(ty);
+        let weight = mem_size(ty);
         if weight == 0{true}
         else{false}
     }

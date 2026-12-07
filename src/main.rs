@@ -50,24 +50,26 @@ fn main() {
 fn diag_test() {
     let input = "
     struct A{
-       a : i32,
-       b : i32,
+       _a : i32,
+       _b : i32,
 
-       fn add() = i32{
-            return a + b;
+       fn init(a : i32, b: i32) = A{
+            return A{3, 5};
+       }
+       fn add(a : i32) = i32{
+            return _a + a;
        }
     }
 
     fn main() = void{
-        var x = A{1, 2};
-        var y = x.a;
+        var x : A = ;
+        var y = x.add(5);
     }
     "
     .to_string();
     let input = input + "\n\0\0\0";
     let mut lexer = Lexer::init(input, "main.joy".to_string());
     lexer.tokenize();
-   // lexer.print_output();
     let mut parser = Parser::init(lexer);
     parser.build_tree();
     parser.print_node();

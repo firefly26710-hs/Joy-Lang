@@ -1,8 +1,9 @@
 use crate::parser::tree::data::node::Key;
 use crate::semantic::center::sema::Semantic;
 use crate::semantic::symbol::data::typ::Type;
+use crate::semantic::symbol::StType::StType;
 use crate::semantic::type_check::data::type_state::TypeState;
-use crate::semantic::type_check::helper::{is_in_same_set, weight};
+use crate::semantic::type_check::helper::{is_in_same_set, mem_size};
 
 impl Semantic {
     pub fn check_regular_op_matches(
@@ -16,7 +17,7 @@ impl Semantic {
                 let l_type = &self.parse_int_type(*l_key, *l_is_neg);
                 let r_type =  &self.parse_int_type(*r_key, *r_is_neg);
 
-                if weight(&l_type) >= (weight(&r_type)) {
+                if mem_size(&l_type) >= (mem_size(&r_type)) {
                     TypeState::UndefInt(*l_key, *l_is_neg)
                 } else {
                     TypeState::UndefInt(*r_key, *r_is_neg)
@@ -39,8 +40,8 @@ impl Semantic {
                     return TypeState::Phi(op_key);
                 }
 
-                if weight(l_ty) > weight(r_ty) {
-                    self.error_literal_out_of_range(op_key, r_ty)
+                if mem_size(l_ty) > mem_size(r_ty) {
+                    self.error_literal_out_of_range(op_key, &StType::BType(*r_ty))
                 }
 
                 TypeState::DefType(ty.clone())
@@ -55,7 +56,7 @@ impl Semantic {
                 let l_type = self.parse_flt_type(*l_key);
                 let r_type = self.parse_flt_type(*r_key);
 
-                if weight(&l_type) >= (weight(&r_type)) {
+                if mem_size(&l_type) >= (mem_size(&r_type)) {
                     TypeState::UndefFlt(*l_key)
                 } else {
                     TypeState::UndefFlt(*r_key)
@@ -78,8 +79,8 @@ impl Semantic {
                     return TypeState::Phi(op_key);
                 }
 
-                if weight(l_ty) > weight(r_ty) {
-                    self.error_literal_out_of_range(op_key, l_ty);
+                if mem_size(l_ty) > mem_size(r_ty) {
+                    self.error_literal_out_of_range(op_key, &StType::BType(*r_ty));
                     return TypeState::Phi(op_key);
                 }
 
@@ -127,7 +128,7 @@ impl Semantic {
                     return TypeState::Phi(op_key);
                 }
 
-                if weight(l_ty) < weight(r_ty) {
+                if mem_size(l_ty) < mem_size(r_ty) {
                     panic!("Mismatch Type {:?} ", l_ty)
                 }
 
@@ -143,7 +144,7 @@ impl Semantic {
                     return TypeState::Phi(op_key);
                 }
 
-                if weight(l_ty) < weight(r_ty) {
+                if mem_size(l_ty) < mem_size(r_ty) {
                     panic!("literal out of range {:?} ", l_ty)
                 }
                 TypeState::DefType(l_ty.clone())
@@ -156,7 +157,7 @@ impl Semantic {
                     return TypeState::Phi(op_key)
                 }
 
-                if weight(l_ty) < weight(r_ty) {
+                if mem_size(l_ty) < mem_size(r_ty) {
                     panic!("literal out of range {:?} ", l_ty);
                 }
 

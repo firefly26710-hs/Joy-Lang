@@ -47,30 +47,17 @@ impl Semantic{
     }
 
     pub fn check_function_call_type(&mut self, name_key: Key, range: [usize; 2], depth: u8) {
-
-        let name_interval = &self.intervals[name_key as usize];
-        let name_start = name_interval.start as usize;
-        let name_end = name_interval.end as usize;
-
         let len = self.v_symbol.var_types.len();
-
         let mut param_start = 0;
         for i in 0..len {
-
             let scope_kind = &self.v_symbol.source_infos[i].kind;
-            if !matches!(scope_kind, SourceKind::Fn)
-                || matches!(scope_kind, SourceKind::Local | SourceKind::Global)
-            {
+            if !matches!(scope_kind, SourceKind::Fn) {
                 continue;
             }
 
             let src_name_key = self.v_symbol.name_keys[i];
 
-            let input = &self.input[name_start..name_end];
-            let (b_start, b_end) = self.intervals[src_name_key as usize].get();
-            let cur_str = &self.input[b_start..b_end];
-
-            if input == cur_str {
+            if self.matches_str(name_key, src_name_key) {
                 param_start = i;
                 break;
             }
@@ -78,21 +65,21 @@ impl Semantic{
 
         let expr_idxs = &self.edges[range[0]..=range[1]][1..];
         let param_number = expr_idxs.len();
-        let mut param_count = 0;
+        let mut count = 0;
         for i in param_start..len {
-            let scope_kind = &self.v_symbol.source_infos[i].kind;
-            if !matches!(scope_kind, SourceKind::Fn) {
+            let src_kind = &self.v_symbol.source_infos[i].kind;
+            if !matches!(src_kind, SourceKind::Fn){
                 break;
             }
-
-            param_count += 1;
-            if param_number < param_count {
+            count += 1;
+            if param_number <  count{
                 panic!("Out of Param Number");
             }
+
+
             let expr_idx = self.edges[range[0]..=range[1]][1 + i];
             let param_type = &self.v_symbol.var_types[i].as_st_type();
             self.type_check(&param_type.clone(), expr_idx, depth);
-
         }
     }
 

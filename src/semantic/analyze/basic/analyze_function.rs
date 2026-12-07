@@ -61,8 +61,7 @@ impl Semantic {
         let node = &self.nodes[call_idx];
         let(start, end) = node.usize_get();
         let edge = &self.edges[start..=end];
-        let len = edge.len();
-        
+
 
         let name_node_idx = edge[0] as usize;
         let name_key = self.nodes[name_node_idx].key;
@@ -71,11 +70,9 @@ impl Semantic {
             return TypeState::Phi(name_key);
         }
         
-        let has_param = len > 1;
-        if has_param {
-            let range = [start, end];
-            self.check_function_call_type(name_key, range, depth);
-        }
+
+        let range = [start, end];
+        self.check_function_call_type(name_key, range, depth);
 
         let ret_type = *self.look_up_ret_type(name_key);
         if matches!(ret_type, StType::BType(Type::phi)){

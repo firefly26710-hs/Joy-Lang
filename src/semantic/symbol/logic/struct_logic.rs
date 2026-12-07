@@ -133,12 +133,9 @@ impl Semantic{
         let len = self.f_symbol.func_keys.len();
 
         for i in 0..len{
-            let src_name_key = self.f_symbol.src_name_keys[i];
-            if src_name_key == NONE{continue;}
             let cur_fn_name_key = self.f_symbol.func_keys[i];
-                if self.matches_str(name_key, src_name_key)
-                && self.matches_str(fn_name_key, cur_fn_name_key){
-                    return self.analyze_fn_call(fn_call_idx as usize, depth);
+            if self.matches_str(fn_name_key, cur_fn_name_key){
+                return self.analyze_fn_call(fn_call_idx as usize, depth);
             }
         }
 

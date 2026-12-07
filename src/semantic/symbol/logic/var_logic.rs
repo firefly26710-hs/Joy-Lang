@@ -5,7 +5,7 @@ use crate::semantic::symbol::data::kind_src::source_kind::SourceKind;
 use crate::semantic::symbol::data::typ::Type;
 use crate::semantic::symbol::StType::StType;
 use crate::semantic::type_check::data::type_state::TypeState;
-use crate::semantic::type_check::helper::{is_in_same_set, weight};
+use crate::semantic::type_check::helper::{is_in_same_set, mem_size};
 
 impl Semantic{
     pub fn symbol_insert_function(&mut self, func_key: Key, ret_type: StType) {
@@ -41,45 +41,85 @@ impl Semantic{
                 if matches!(declared_type, StType::BType(Type::void)){
                     return self.v_symbol.var_types[i];
                 }
-
-                let var_type = match self.v_symbol.var_types[i]{
-                    TypeState::UndefInt(key, is_neg) => {
-                        &self.parse_int_type(key, is_neg)
-                    }
-                    TypeState::UndefFlt(key) => {
-                        &self.parse_flt_type(key)
-                    },
-                    TypeState::Bool(_) => {
-                        &Type::bool
-                    },
-                    TypeState::DefType(ty) => {
-                        &ty.clone()
-                    },
-                    TypeState::SpcType(key) => {
-                        return TypeState::SpcType(key);
-                    }
-                    TypeState::Phi(_) => {
-                        &Type::phi
-                    },
-                };
+                let var_type = self.v_symbol.var_types[i];
                 match declared_type{
-                    StType::BType(dec_ty) => {
-                        if !is_in_same_set(dec_ty, var_type){
-                            self.variable_mismatch_type(var_key, dec_ty, var_type);
-                            return TypeState::Phi(var_key);
+                    StType::BType(dec_ty) => match var_type{
+                        TypeState::UndefInt(key, is_neg) => {
+                            let int_type = &self.parse_int_type(key, is_neg);
+                            if !is_in_same_set(dec_ty, int_type){
+                                self.error_variable_mismatch_type(var_key, declared_type, &var_type.as_st_type());
+                                return TypeState::Phi(var_key);
+                            }
+                            if mem_size(dec_ty) < mem_size(int_type){
+                                self.error_variable_out_of_range(var_key, dec_ty);
+                                return TypeState::Phi(var_key);
+                            }
+                            self.v_symbol.var_types[i] = TypeState::DefType(*dec_ty);
+                            return self.v_symbol.var_types[i];
+                            
+                        },
+                        TypeState::UndefFlt(key) =>{
+                            let int_type = &self.parse_flt_type(key);
+                            if !is_in_same_set(dec_ty, int_type){
+                                self.error_variable_mismatch_type(var_key, declared_type, &var_type.as_st_type());
+                                return TypeState::Phi(var_key);
+                            }
+                            if mem_size(dec_ty) < mem_size(int_type){
+                                self.error_variable_out_of_range(var_key, dec_ty);
+                                return TypeState::Phi(var_key);
+                            }
+                            self.v_symbol.var_types[i] = TypeState::DefType(*dec_ty);
+                            return self.v_symbol.var_types[i];
+                        },
+                        TypeState::Bool(_) => {
+                            let ty = &Type::bool;
+                            if !is_in_same_set(dec_ty, ty){
+                                self.error_variable_mismatch_type(var_key, declared_type, &var_type.as_st_type());
+                                return TypeState::Phi(var_key);
+                            }
+                            if mem_size(dec_ty) < mem_size(ty){
+                                self.error_variable_out_of_range(var_key, dec_ty);
+                                return TypeState::Phi(var_key);
+                            }
+                            self.v_symbol.var_types[i] = TypeState::DefType(*dec_ty);
+                            return self.v_symbol.var_types[i];
+                        },
+                        TypeState::DefType(ty) => {
+                            if !is_in_same_set(dec_ty, &ty){
+                                self.error_variable_mismatch_type(var_key, declared_type, &var_type.as_st_type());
+                                return TypeState::Phi(var_key);
+                            }
+                            if mem_size(dec_ty) < mem_size(&ty){
+                                self.error_variable_out_of_range(var_key, dec_ty);
+                                return TypeState::Phi(var_key);
+                            }
+                            self.v_symbol.var_types[i] = TypeState::DefType(*dec_ty);
+                            return self.v_symbol.var_types[i];
+                        },
+                        TypeState::SpcType(_) => {
+                            self.error_variable_mismatch_type(var_key, declared_type, &var_type.as_st_type());
                         }
-                        if weight(var_type) > weight(dec_ty){
-                            self.error_variable_out_of_range(var_key, dec_ty);
+                        TypeState::Phi(_) => {
                             return TypeState::Phi(var_key);
-                        }
-                        self.v_symbol.var_types[i] = TypeState::DefType(*dec_ty);
-                        return self.v_symbol.var_types[i];
+                        },
                     },
-                    StType::SType(dec_ty) => todo!()
+                    StType::SType(dec_key) => match var_type{
+                        TypeState::SpcType(key) => {
+                            if !self.matches_str(*dec_key, key){
+                                self.error_variable_mismatch_type(var_key, declared_type, &var_type.as_st_type()); 
+                            }
+                            return TypeState::SpcType(key);
+                        }
+                        TypeState::Phi(key) => {
+                            return TypeState::Phi(key)
+                        },
+                        _ => {
+                            self.error_variable_mismatch_type(var_key, declared_type, &var_type.as_st_type());
+                        }
+                        
+                    }
                 }
-
-
-
+                
             }
         }
 

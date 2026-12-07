@@ -66,7 +66,7 @@ pub fn is_in_same_set(type_a : &Type, type_b : &Type) -> bool{
         true
     }else if in_range(type_a, 10, 20) && in_range(type_b, 10, 20){
         true
-    }else if weight(type_a) == 0 && weight(type_b) == 0{
+    }else if mem_size(type_a) == 0 && mem_size(type_b) == 0{
         true
     }else{
         false
@@ -78,10 +78,10 @@ pub fn is_in_same_set(type_a : &Type, type_b : &Type) -> bool{
 
 pub fn in_range(ty : &Type, min : i32, max : i32) -> bool{
 
-    min < weight(ty) && weight(ty) < max
+    min < mem_size(ty) && mem_size(ty) < max
 }
 
-pub fn weight(ty : &Type) -> i32{
+pub fn mem_size(ty : &Type) -> i32{
     match ty {
         Type::bool => 0,
         Type::i8   => 1,

@@ -54,7 +54,11 @@ impl<'ctx>Codegen<'ctx>{
                 Type::void => self.context.void_type().fn_type(&self.param_types, false),
                 _ => unreachable!()
             },
-            StType::SType(key) => todo!()
+            StType::SType(key) => self
+                .context
+                .ptr_type(AddressSpace::default())
+                .fn_type(&self.param_types, false)
+
         };
 
         let func = if self.in_struct{

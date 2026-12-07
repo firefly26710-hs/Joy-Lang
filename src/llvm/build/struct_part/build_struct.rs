@@ -1,5 +1,7 @@
-
+use inkwell::AddressSpace;
 use inkwell::values::BasicValueEnum;
+use crate::semantic::symbol::data::typ::Type;
+use crate::semantic::symbol::StType::StType;
 use crate::lexer::tokenizer::source::token::Token;
 use crate::llvm::codegen::Codegen;
 use crate::parser::tree::data::ast::NodeIdx;
@@ -99,6 +101,86 @@ impl<'ctx> Codegen<'ctx>{
             }
         }
         instance_ptr.into()
+
+    }
+
+    pub fn build_struct_member_take(&mut self, lhs_idx : usize, rhs_idx : usize, depth : u8) -> BasicValueEnum<'ctx>{
+        let ptr_type = self.context.ptr_type(AddressSpace::default());
+        let var_key = self.semantic.nodes[lhs_idx].key;
+
+        let var_type = self
+            .semantic
+            .look_up_var_type(var_key, &StType::BType(Type::void), depth)
+            .as_st_type();
+        let struct_key = match var_type {
+            StType::SType(key) => key,
+            _ => unreachable!()
+        };
+        let (s_start, s_end) = self.semantic.intervals[struct_key as usize].get();
+        let name = &self.semantic.input[s_start..s_end];
+        let struct_type = self.context.get_struct_type(name).unwrap();
+        let var_ptr = self.get_var_ptr(var_key);
+        let inst_ptr = self
+            .builder
+            .build_load(ptr_type, var_ptr, "inst.ptr")
+            .unwrap()
+            .into_pointer_value();
+
+        let struct_idx = self.get_struct_index(struct_key);
+        let rhs_key = self.semantic.nodes[rhs_idx].key;
+        let (m_start, m_end) = self
+            .semantic.s_symbol.range[struct_idx].get();
+        let len = self.semantic.s_symbol.m_names[m_start..=m_end].len();
+        for i in 0..len{
+            let cur_m_key = self.semantic.s_symbol.m_names[m_start..=m_end][i];
+            if self.semantic.matches_str(rhs_key, cur_m_key){
+                let member_ptr = self
+                    .builder
+                    .build_struct_gep(struct_type, inst_ptr, i as u32, "member_ptr")
+                    .unwrap();
+                let st_type = self.semantic.s_symbol.m_types[m_start..=m_end][i];
+                let type_context = self.get_type_context(&st_type);
+                return self.builder.build_load(type_context, member_ptr, "member_val").unwrap();
+            }
+        }
+        
+        unreachable!()
+    }
+
+    pub fn build_struct_fn_call(&mut self, lhs_idx : usize, rhs_idx : usize, depth : u8) -> BasicValueEnum<'ctx>{
+        let ptr_type = self.context.ptr_type(AddressSpace::default());
+        let var_key = self.semantic.nodes[lhs_idx].key;
+
+        let var_ptr = self.get_var_ptr(var_key);
+        let self_ptr = self
+            .builder
+            .build_load(ptr_type, var_ptr, "self.ptr")
+            .unwrap()
+            .into_pointer_value();
+
+
+        self.call_param_types.push(self_ptr.into());
+        let(e_start, e_end) = self.semantic.nodes[rhs_idx].usize_get();
+
+        let edges = &self.semantic.edges[e_start..=e_end];
+        let func_name_key = self.semantic.nodes[edges[0] as usize].key;
+        let has_param = edges.len() > 1;
+        if has_param{
+            let param_count = edges.len() - 1;
+            let b_start = self.get_param_type_start(func_name_key);
+            for i in 0..param_count{
+                let expr_idx = self.semantic.edges[e_start..=e_end][1 + i] as usize;
+                let ty = &self.semantic.v_symbol.var_types[b_start + i].as_st_type();
+                let val = self.build_expr(expr_idx, &ty.clone(), depth);
+                self.call_param_types.push(val.into());
+            }
+        }
+        let func = self.get_func_ptr(func_name_key);
+        let (a_start, a_end) = self.semantic.intervals[func_name_key as usize].get();
+        let name_str = &self.semantic.input[a_start..a_end];
+        let func_call_val = self.builder.build_call(func, &self.call_param_types, format!("function.{name_str}").as_str()).unwrap();
+        self.call_param_types.clear();
+        func_call_val.try_as_basic_value().unwrap_basic()
 
     }
 

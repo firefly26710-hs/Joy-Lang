@@ -152,48 +152,16 @@ impl<'ctx>Codegen<'ctx>{
                             let rhs_idx = idxs[1] as usize;
 
                             if matches!(tok, Token::Dot){
-                                let ptr_type = self.context.ptr_type(AddressSpace::default());
+
                                 let rhs_tok = &self.semantic.nodes[rhs_idx].token;
+
                                 match rhs_tok{
                                     Token::Ident => {
-                                        let var_key = self.semantic.nodes[lhs_idx].key;
-                                        let var_type = self
-                                            .semantic
-                                            .look_up_var_type(var_key, &StType::BType(Type::void), depth)
-                                            .as_st_type();
-                                        let struct_key = match var_type {
-                                            StType::SType(key) => key,
-                                            _ => unreachable!()
-                                        };
-                                        let (s_start, s_end) = self.semantic.intervals[struct_key as usize].get();
-                                        let name = &self.semantic.input[s_start..s_end];
-                                        let struct_type = self.context.get_struct_type(name).unwrap();
-                                        let var_ptr = self.get_var_ptr(var_key);
-                                        let inst_ptr = self
-                                            .builder
-                                            .build_load(ptr_type, var_ptr, "inst.ptr")
-                                            .unwrap()
-                                            .into_pointer_value();
-
-                                        let struct_idx = self.get_struct_index(struct_key);
-                                        let rhs_key = self.semantic.nodes[rhs_idx].key;
-                                        let (m_start, m_end) = self
-                                            .semantic.s_symbol.range[struct_idx].get();
-                                        let len = self.semantic.s_symbol.m_names[m_start..=m_end].len();
-                                        for i in 0..len{
-                                            let cur_m_key = self.semantic.s_symbol.m_names[m_start..=m_end][i];
-                                            if self.semantic.matches_str(rhs_key, cur_m_key){
-                                                let member_ptr = self
-                                                    .builder
-                                                    .build_struct_gep(struct_type, inst_ptr, i as u32, "member_ptr")
-                                                    .unwrap();
-                                                let st_type = self.semantic.s_symbol.m_types[m_start..=m_end][i];
-                                                let type_context = self.get_type_context(&st_type);
-                                                return self.builder.build_load(type_context, member_ptr, "member_val").unwrap();
-                                            }
-                                        }
+                                       return  self.build_struct_member_take(lhs_idx, rhs_idx, depth)
                                     },
-                                    Token::FuncKw=> todo!(),
+                                    Token::FnCallKw=> {
+                                        return self.build_struct_fn_call(lhs_idx, rhs_idx, depth);
+                                    },
                                     _ => unreachable!()
                                 }
 

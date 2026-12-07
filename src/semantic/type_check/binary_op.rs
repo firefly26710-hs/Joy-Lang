@@ -2,7 +2,7 @@ use crate::parser::tree::data::node::Key;
 use crate::semantic::center::sema::Semantic;
 use crate::semantic::symbol::data::typ::Type;
 use crate::semantic::type_check::data::type_state::TypeState;
-use crate::semantic::type_check::helper::{is_in_same_set, weight};
+use crate::semantic::type_check::helper::{is_in_same_set, mem_size};
 
 impl Semantic {
     pub fn check_binary_op_matches(
@@ -66,7 +66,7 @@ impl Semantic {
                 let l_ty = &self.parse_flt_type(*l_key);
                 let r_ty = ty;
 
-                if weight(r_ty) > 0 {
+                if mem_size(r_ty) > 0 {
                     self.error_between_illegal_op_using(
                         op_key,
                         l_ty.clone(),
@@ -96,7 +96,7 @@ impl Semantic {
             }
             (TypeState::Bool(_), TypeState::Bool(_)) => TypeState::Bool(op_key),
             (TypeState::Bool(_), TypeState::DefType(r_type)) => {
-                if weight(r_type) > 0{
+                if mem_size(r_type) > 0{
                     self.error_mismatch_between_two_type_state(op_key, state_a, state_a);
                     return TypeState::Phi(op_key);
                 }
@@ -108,17 +108,17 @@ impl Semantic {
                 todo!()
             }
             (TypeState::DefType(l_ty), TypeState::DefType(r_ty)) => {
-                if weight(l_ty) == 0 && weight(r_ty) == 0 {
+                if mem_size(l_ty) == 0 && mem_size(r_ty) == 0 {
                     self.error_between_illegal_op_using(
                         op_key,
                         l_ty.clone(),
                         r_ty.clone(),
                     );
                     TypeState::Phi(op_key)
-                } else if weight(l_ty) == 0 && weight(r_ty) > 0 {
+                } else if mem_size(l_ty) == 0 && mem_size(r_ty) > 0 {
                     self.error_mismatch_between_two_type_state(op_key, state_a, state_a);
                     return TypeState::Phi(op_key);
-                } else if weight(l_ty) > 0 && weight(r_ty) == 0 {
+                } else if mem_size(l_ty) > 0 && mem_size(r_ty) == 0 {
                     self.error_mismatch_between_two_type_state(op_key, state_a, state_a);
                     return TypeState::Phi(op_key);
                 } else {
@@ -138,7 +138,7 @@ impl Semantic {
             (TypeState::DefType(ty), TypeState::UndefFlt(r_key)) => {
                 let l_ty = ty;
                 let r_ty = &self.parse_flt_type(*r_key);
-                if weight(l_ty) > 0 {
+                if mem_size(l_ty) > 0 {
                     self.error_between_illegal_op_using(
                         op_key,
                         l_ty.clone(),
@@ -153,7 +153,7 @@ impl Semantic {
             (TypeState::DefType(ty), TypeState::Bool(_)) => {
                let l_ty = ty;
 
-                if weight(l_ty) > 0{
+                if mem_size(l_ty) > 0{
                     self.error_mismatch_between_two_type_state(op_key, state_a, state_a);
                     return TypeState::Phi(op_key);
                 }
