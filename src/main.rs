@@ -64,9 +64,9 @@ fn diag_test() {
     }
 
     fn main() = void{
-        var x = A{B{6.0, 7}, 4}; //expected 3
-        var y = x.b.k;
-        //print(f64, y);
+        var x = A{B{1.0, 2}, 4}; //expected 3
+        var y = x.b.add();
+        print(f64, y);
     }
     "
     .to_string();
