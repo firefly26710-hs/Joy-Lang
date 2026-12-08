@@ -1,9 +1,10 @@
 use crate::llvm::codegen::Codegen;
-use inkwell::types::BasicTypeEnum;
+use inkwell::types::{BasicType, BasicTypeEnum};
 use inkwell::values::BasicValueEnum;
 use inkwell::{AddressSpace, FloatPredicate, IntPredicate};
 use crate::lexer::tokenizer::source::token::Token;
 use crate::parser::tree::data::ast::NONE;
+use crate::parser::tree::data::node::Key;
 use crate::semantic::symbol::data::typ::Type;
 use crate::semantic::symbol::StType::StType;
 
@@ -18,7 +19,7 @@ impl<'ctx>Codegen<'ctx>{
                 _ if self.is_bool(any)=> expr,
                 _ => unreachable!()
             },
-            StType::SType(key) => expr
+            StType::SType(_) => expr
         }
 
     }
@@ -60,7 +61,6 @@ impl<'ctx>Codegen<'ctx>{
                 },
                 Token::Ident => {
                     let (a_start, a_end) = self.semantic.intervals[key as usize].get();
-
                     let var_type = &self.get_var_type(key, depth);
                     match var_type{
                         Some(ty) => {
@@ -150,14 +150,12 @@ impl<'ctx>Codegen<'ctx>{
                             let idxs = &self.semantic.edges[start as usize..=end as usize];
                             let lhs_idx = idxs[0] as usize;
                             let rhs_idx = idxs[1] as usize;
-
                             if matches!(tok, Token::Dot){
-
+                                let lhs =self.get_expr(lhs_idx, depth);
                                 let rhs_tok = &self.semantic.nodes[rhs_idx].token;
-
                                 match rhs_tok{
                                     Token::Ident => {
-                                       return  self.build_struct_member_take(lhs_idx, rhs_idx, depth)
+                                       return  self.build_struct_member_take(lhs, lhs_idx,rhs_idx, depth)
                                     },
                                     Token::FnCallKw=> {
                                         return self.build_struct_fn_call(lhs_idx, rhs_idx, depth);
@@ -354,7 +352,7 @@ impl<'ctx>Codegen<'ctx>{
                 Type::bool => self.context.bool_type().into(),
                 _ => panic!("Expected Type{:?}", ty)
             },
-            StType::SType(key) => todo!()
+            StType::SType(_) => self.context.ptr_type(AddressSpace::default()).as_basic_type_enum(),
         }
     }
 

@@ -16,20 +16,13 @@
       <change beforePath="$PROJECT_DIR$/src/llvm/build/basic_part/build_expr.rs" beforeDir="false" afterPath="$PROJECT_DIR$/src/llvm/build/basic_part/build_expr.rs" afterDir="false" />
       <change beforePath="$PROJECT_DIR$/src/llvm/build/basic_part/build_function.rs" beforeDir="false" afterPath="$PROJECT_DIR$/src/llvm/build/basic_part/build_function.rs" afterDir="false" />
       <change beforePath="$PROJECT_DIR$/src/llvm/build/basic_part/helper.rs" beforeDir="false" afterPath="$PROJECT_DIR$/src/llvm/build/basic_part/helper.rs" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/src/llvm/build/basic_part/mod.rs" beforeDir="false" afterPath="$PROJECT_DIR$/src/llvm/build/basic_part/mod.rs" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/src/llvm/build/basic_part/var_stmt.rs" beforeDir="false" afterPath="$PROJECT_DIR$/src/llvm/build/basic_part/build_var.rs" afterDir="false" />
       <change beforePath="$PROJECT_DIR$/src/llvm/build/struct_part/build_struct.rs" beforeDir="false" afterPath="$PROJECT_DIR$/src/llvm/build/struct_part/build_struct.rs" afterDir="false" />
       <change beforePath="$PROJECT_DIR$/src/main.rs" beforeDir="false" afterPath="$PROJECT_DIR$/src/main.rs" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/src/semantic/analyze/basic/analyze_function.rs" beforeDir="false" afterPath="$PROJECT_DIR$/src/semantic/analyze/basic/analyze_function.rs" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/src/semantic/diagnostic/logic/error_handling/helper.rs" beforeDir="false" afterPath="$PROJECT_DIR$/src/semantic/diagnostic/logic/error_handling/helper.rs" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/src/semantic/diagnostic/logic/error_handling/type_issue_handling.rs" beforeDir="false" afterPath="$PROJECT_DIR$/src/semantic/diagnostic/logic/error_handling/type_issue_handling.rs" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/src/semantic/symbol/logic/func_logic.rs" beforeDir="false" afterPath="$PROJECT_DIR$/src/semantic/symbol/logic/func_logic.rs" afterDir="false" />
       <change beforePath="$PROJECT_DIR$/src/semantic/symbol/logic/struct_logic.rs" beforeDir="false" afterPath="$PROJECT_DIR$/src/semantic/symbol/logic/struct_logic.rs" afterDir="false" />
       <change beforePath="$PROJECT_DIR$/src/semantic/symbol/logic/var_logic.rs" beforeDir="false" afterPath="$PROJECT_DIR$/src/semantic/symbol/logic/var_logic.rs" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/src/semantic/type_check/binary_op.rs" beforeDir="false" afterPath="$PROJECT_DIR$/src/semantic/type_check/binary_op.rs" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/src/semantic/type_check/comparison_op.rs" beforeDir="false" afterPath="$PROJECT_DIR$/src/semantic/type_check/comparison_op.rs" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/src/semantic/type_check/helper.rs" beforeDir="false" afterPath="$PROJECT_DIR$/src/semantic/type_check/helper.rs" afterDir="false" />
       <change beforePath="$PROJECT_DIR$/src/semantic/type_check/logic.rs" beforeDir="false" afterPath="$PROJECT_DIR$/src/semantic/type_check/logic.rs" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/src/semantic/type_check/regular_op_part.rs" beforeDir="false" afterPath="$PROJECT_DIR$/src/semantic/type_check/regular_op_part.rs" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/target/.rustc_info.json" beforeDir="false" afterPath="$PROJECT_DIR$/target/.rustc_info.json" afterDir="false" />
     </list>
     <option name="SHOW_DIALOG" value="false" />
     <option name="HIGHLIGHT_CONFLICTS" value="true" />
@@ -251,7 +244,7 @@
         </line-breakpoint>
         <line-breakpoint enabled="true" type="com.jetbrains.cidr.execution.debugger.OCBreakpointType">
           <url>file://$PROJECT_DIR$/src/llvm/build/basic_part/build_function.rs</url>
-          <line>238</line>
+          <line>239</line>
           <option name="timeStamp" value="15" />
         </line-breakpoint>
       </breakpoints>

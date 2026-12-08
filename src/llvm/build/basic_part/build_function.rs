@@ -132,15 +132,16 @@ impl<'ctx>Codegen<'ctx>{
                 let param_value: BasicValueEnum<'ctx> = func.get_nth_param((offset + i) as u32).unwrap().into();
                 let param_type = self.get_type_context(param_type);
                 let alloc = self.builder.build_alloca(param_type, name_str).unwrap();
-                self.builder.build_store(alloc, param_value).unwrap();
                 self.variables.push(alloc);
+                self.builder.build_store(alloc, param_value).unwrap();
             }
         }
 
         self.current_fn = Some(func);
 
         let scope_idx = *edges.last().unwrap();
-        self.build_scope(scope_idx, 1);
+        let depth = if self.in_struct{2}else{1};
+        self.build_scope(scope_idx, depth);
 
         if self.builder.get_insert_block().unwrap().get_terminator().is_none() {
             self.builder.build_return(None).unwrap();

@@ -20,9 +20,7 @@ impl Semantic{
         let (start, end) = self.nodes[idx as usize].usize_get();
         let struct_name_idx = self.edges[start..=end][0] as usize;
         let struct_name_key = self.nodes[struct_name_idx].key;
-        self.stc_collect(struct_name_key, SourceKind::Struct);
-        
-        
+
         let len= self.edges[start..=end].len() - 1;
         let b_start = self.s_symbol.m_names.len();
         for i in 0..len{
@@ -109,10 +107,10 @@ impl Semantic{
         for (i, key) in self.s_symbol.name_keys.iter().enumerate(){
             if self.matches_str(name_key, *key){
                 let (start, end) = self.s_symbol.range[i].get();
-                let part_m_name = &self.s_symbol.m_names[start..=end];
-                let len = part_m_name.len();
+                let m_names = &self.s_symbol.m_names[start..=end];
+                let len = m_names.len();
                 for j in 0..len{
-                    let m_name = part_m_name[j];
+                    let m_name = m_names[j];
                     if self.matches_str(member_key, m_name){
                         let m_type = self.s_symbol.m_types[start..=end][j];
                         return m_type.as_type_state();

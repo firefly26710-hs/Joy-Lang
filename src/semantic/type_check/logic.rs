@@ -89,7 +89,10 @@ impl Semantic {
                         // }
                         TypeState::DefType(*dec_ty)
                     }
-                    StType::SType(key) => todo!()
+                    StType::SType(key) => {
+                        self.error_mismatch_expression_type(expr_idx, declared_type, &expr_type_state.as_st_type());
+                        TypeState::Phi(*key)
+                    }
                 }
             }
 
@@ -248,7 +251,7 @@ impl Semantic {
                                 let l_state = self.get_expr_type_state(l_idx, declared_type, false, var_depth);
                                 let spc_key = match l_state{
                                     TypeState::SpcType(key) => key,
-                                    _ => todo!()
+                                    _ => unreachable!()
                                 };
                                 let r_tok = &self.nodes[r_idx as usize].token;
                                 match r_tok{

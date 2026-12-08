@@ -14,8 +14,9 @@ impl<'ctx> Codegen<'ctx>{
         let len = self.semantic.v_symbol.var_keys.len();
         for i in (0..len).rev(){
             let curr_key = self.semantic.v_symbol.var_keys[i];
-            let curr_depth = self.semantic.v_symbol.source_infos[i].depth; 
-            if self.semantic.matches_str(key, curr_key) && depth == curr_depth{
+            let curr_depth = self.semantic.v_symbol.source_infos[i].depth;
+            if self.semantic.matches_str(key, curr_key)
+                && depth == curr_depth{
                     return Some(self.semantic.v_symbol.var_types[i].as_st_type());
             }
         }
@@ -33,9 +34,7 @@ impl<'ctx> Codegen<'ctx>{
     }
 
     pub fn get_param_type_start(&self, name_key : Key) -> usize{
-        // let (a_start, a_end) = self.semantic.intervals[name_key as usize].get();
         let len = self.semantic.v_symbol.var_types.len();
-        // let input = &self.semantic.input[a_start..a_end];
 
         for i in 0..len {
             let scope_kind = &self.semantic.v_symbol.source_infos[i].kind;
@@ -55,7 +54,7 @@ impl<'ctx> Codegen<'ctx>{
     }
 
     pub fn get_var_ptr(&self, input_key : Key) -> PointerValue<'ctx>{
-        for (i, key) in self.semantic.v_symbol.var_keys.iter().enumerate(){
+        for (i, key) in self.semantic.v_symbol.var_keys.iter().enumerate().rev(){
             if self.semantic.matches_str(input_key, *key){
                 return self.variables[i];
             }

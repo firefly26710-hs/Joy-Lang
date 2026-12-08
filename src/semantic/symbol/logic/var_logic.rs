@@ -98,6 +98,7 @@ impl Semantic{
                         },
                         TypeState::SpcType(_) => {
                             self.error_variable_mismatch_type(var_key, declared_type, &var_type.as_st_type());
+                            return TypeState::Phi(var_key)
                         }
                         TypeState::Phi(_) => {
                             return TypeState::Phi(var_key);
@@ -115,6 +116,7 @@ impl Semantic{
                         },
                         _ => {
                             self.error_variable_mismatch_type(var_key, declared_type, &var_type.as_st_type());
+                            return TypeState::Phi(var_key)
                         }
                         
                     }

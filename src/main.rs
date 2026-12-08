@@ -50,20 +50,23 @@ fn main() {
 fn diag_test() {
     let input = "
     struct A{
-       _a : i32,
-       _b : i32,
+       b : B,
+       y : i32,
+    }
 
-       fn init(a : i32, b: i32) = A{
-            return A{3, 5};
-       }
-       fn add(a : i32) = i32{
-            return _a + a;
-       }
+    struct B{
+        k : f64,
+        y : i32,
+
+        fn add() = f64{
+            return k + 1.0;
+        }
     }
 
     fn main() = void{
-        var x : A = ;
-        var y = x.add(5);
+        var x = A{B{6.0, 7}, 4}; //expected 3
+        var y = x.b.k;
+        //print(f64, y);
     }
     "
     .to_string();
@@ -82,13 +85,13 @@ fn diag_test() {
      llvm.compile();
     llvm.module.print_to_stderr();
 
-      // let engine = llvm.module.create_jit_execution_engine(OptimizationLevel::None).unwrap();
-      //
-      //  unsafe {
-      //      let main_fn: inkwell::execution_engine::JitFunction<unsafe extern "C" fn()> =
-      //          engine.get_function("main").unwrap();
-      //
-      //      main_fn.call();
-      //  }
+    let engine = llvm.module.create_jit_execution_engine(OptimizationLevel::None).unwrap();
+
+       unsafe {
+           let main_fn: inkwell::execution_engine::JitFunction<unsafe extern "C" fn()> =
+               engine.get_function("main").unwrap();
+
+           main_fn.call();
+       }
 
 }
