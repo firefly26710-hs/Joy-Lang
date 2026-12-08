@@ -14,7 +14,7 @@ impl Semantic {
             let tok = &self.nodes[idx as usize].token;
             match tok{
                 Token::StructKw => self.assign_struct(idx),
-                Token::FuncKw   => self.assign_function(idx, NONE),
+                Token::FuncKw   => self.assign_function(idx),
                 _ => unreachable!()
             }
         }

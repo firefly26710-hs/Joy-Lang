@@ -1,5 +1,6 @@
 use crate::lexer::tokenizer::source::token::Token;
 use crate::parser::tree::data::ast::{NONE, NodeIdx};
+use crate::parser::tree::data::node::Key;
 use crate::semantic::center::sema::Semantic;
 use crate::semantic::symbol::data::typ::Type;
 use crate::semantic::symbol::StType::StType;
@@ -122,7 +123,13 @@ impl Semantic {
         }
 
     }
-    fn get_expr_type_state(&mut self, expr_idx : NodeIdx, declared_type : &StType, is_reg_op : bool,var_depth : u8) -> TypeState{
+    fn get_expr_type_state(
+        &mut self,
+        expr_idx : NodeIdx,
+        declared_type : &StType,
+        is_reg_op : bool,
+        var_depth : u8
+    ) -> TypeState{
         let node = &self.nodes[expr_idx as usize];
         let tok = &node.token;
         let key = node.key;
@@ -161,7 +168,7 @@ impl Semantic {
                     (NONE, r_idx) => {
                         match tok{
                             Token::Sub => {
-                                let r_state = self.get_expr_type_state(r_idx, declared_type, is_reg_op,var_depth);
+                                let r_state = self.get_expr_type_state(r_idx, declared_type, is_reg_op, var_depth);
                                 match r_state{
                                     TypeState::UndefInt(val_key, is_reg) => {
                                         match is_reg{
@@ -194,7 +201,7 @@ impl Semantic {
                                 }
                             },
                             Token::LogicNot => {
-                                let r_state = self.get_expr_type_state(r_idx, declared_type, is_reg_op,var_depth);
+                                let r_state = self.get_expr_type_state(r_idx, declared_type, is_reg_op, var_depth);
                                 match r_state{
                                     TypeState::UndefInt(val_key, is_reg) => {
                                         let int_type = self.parse_int_type(val_key, is_reg);
@@ -239,7 +246,7 @@ impl Semantic {
                             Token::Grt| Token::GrtEq | Token::Les | Token::LesEq|
                             Token::EqEq | Token::NotEq => {
                                 let l_state = self.get_expr_type_state(l_idx, declared_type,false, var_depth);
-                                let r_state = self.get_expr_type_state(r_idx, declared_type,false, var_depth);
+                                let r_state = self.get_expr_type_state(r_idx, declared_type,false,  var_depth);
                                 self.check_comparison_op_matches(&l_state, &r_state, key)
                             },
                             Token::LogicAnd | Token::LogicOr => {
@@ -248,7 +255,7 @@ impl Semantic {
                                 self.check_binary_op_matches(&l_state, &r_state, key)
                             },
                             Token::Dot => {
-                                let l_state = self.get_expr_type_state(l_idx, declared_type, false, var_depth);
+                                let l_state = self.get_expr_type_state(l_idx, declared_type, false,  var_depth);
                                 let spc_key = match l_state{
                                     TypeState::SpcType(key) => key,
                                     _ => unreachable!()

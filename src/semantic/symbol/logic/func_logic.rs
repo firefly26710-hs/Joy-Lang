@@ -7,7 +7,7 @@ use crate::semantic::symbol::data::typ::Type;
 use crate::semantic::symbol::StType::StType;
 
 impl Semantic{
-    pub fn assign_function(&mut self, func_idx: NodeIdx, src_name_key : Key){
+    pub fn assign_function(&mut self, func_idx: NodeIdx){
         if func_idx == NONE{return;}
         let node = &self.nodes[func_idx as usize];
         let (start, end) = (node.start as usize, (node.start + node.len as u32) as usize);
@@ -16,13 +16,8 @@ impl Semantic{
         if !self.f_symbol.func_keys.is_empty() {
             let len = self.f_symbol.func_keys.len();
             for i in 0..len {
-                let cur_func_key = self.f_symbol.func_keys[i] as usize;
-                let (name_start, name_end) = self.intervals[name_key as usize].get();
-                let (cur_name_start, cur_name_end) = self.intervals[cur_func_key].get();
-
-                let name_str = &self.input[name_start..name_end];
-                let cur_name_str = &self.input[cur_name_start..cur_name_end];
-                if name_str == cur_name_str {
+                let cur_func_key = self.f_symbol.func_keys[i];
+                if self.matches_str(name_key, cur_func_key) {
                     self.error_duplicate_function_name(name_key);
                     return;
                 }
@@ -30,7 +25,6 @@ impl Semantic{
         }
 
         self.f_symbol.func_keys.push(name_key);
-        self.f_symbol.src_name_keys.push(src_name_key);
 
     }
 
@@ -45,41 +39,33 @@ impl Semantic{
         unreachable!()
     }
 
-    pub fn check_function_call_type(&mut self, name_key: Key, range: [usize; 2], depth: u8) {
-        let len = self.v_symbol.var_types.len();
-        let mut param_start = 0;
-        for i in 0..len {
-            let scope_kind = &self.v_symbol.source_infos[i].kind;
-            if !matches!(scope_kind, LocateKind::Fn) {
-                continue;
-            }
-
-            let src_name_key = self.v_symbol.name_keys[i];
-
-            if self.matches_str(name_key, src_name_key) {
-                param_start = i;
-                break;
-            }
-        }
-
+    pub fn check_function_call_type(&mut self, range: [usize; 2], fn_name_key : Key,depth: u8) {
         let expr_idxs = &self.edges[range[0]..=range[1]][1..];
-        let param_number = expr_idxs.len();
-        let mut count = 0;
-        for i in param_start..len {
-            let src_kind = &self.v_symbol.source_infos[i].kind;
-            if !matches!(src_kind, LocateKind::Fn){
-                break;
-            }
-            count += 1;
-            if param_number <  count{
-                panic!("Out of Param Number");
-            }
+        let expr_number = expr_idxs.len();
 
+        for i in 0..self.f_symbol.func_keys.len(){
+            let key = self.f_symbol.func_keys[i];
+            if self.matches_str(fn_name_key, key){
+                let (t_start, t_end) = self.f_symbol.range[i].get();
+                if t_start == t_end{
+                    if expr_number > 0{
+                        panic!("mismatch args number");
+                    }
+                    break;
+                }
+                for j in 0..self.f_symbol.args_type[t_start..t_end].len(){
+                    if j == expr_number{
+                        panic!("mismatch args number");
+                    }
+                    let expr_idx = self.edges[range[0]..=range[1]][1 + i];
+                    let arg_type = self.f_symbol.args_type[t_start..t_end][j];
+                    self.type_check(&arg_type, expr_idx, depth);
+                }
 
-            let expr_idx = self.edges[range[0]..=range[1]][1 + i];
-            let param_type = &self.v_symbol.var_types[i].as_st_type();
-            self.type_check(&param_type.clone(), expr_idx, depth);
+            }
         }
+
+
     }
 
 

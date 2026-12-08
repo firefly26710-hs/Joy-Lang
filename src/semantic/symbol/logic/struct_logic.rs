@@ -18,7 +18,6 @@ impl Semantic{
     }
     pub fn assign_struct(&mut self, idx : NodeIdx){
         let (start, end) = self.nodes[idx as usize].usize_get();
-        let struct_name_idx = self.edges[start..=end][0] as usize;
         //let struct_name_key = self.nodes[struct_name_idx].key;
 
         let len= self.edges[start..=end].len() - 1;
@@ -45,12 +44,14 @@ impl Semantic{
         let name_idx = self.edges[start..=end][0];
         let name_key = self.nodes[name_idx as usize].key;
 
-
+        self.s_symbol.name_keys.push(name_key);
         if b_start == b_end{
-            self.insert_range(name_key, Interval::new(NONE, NONE));
+            self.s_symbol.range.push(Interval::new(NONE, NONE))
         }else{
-            self.insert_range(name_key, Interval::new(b_start as u32, (b_end - 1) as u32));
+            self.s_symbol.range.push(Interval::new(b_start as u32, b_end as u32))
         }
+
+
     }
 
     pub fn is_struct_exist(&self, name_key : Key) -> bool{
@@ -83,7 +84,7 @@ impl Semantic{
         }
 
         let (b_start, b_end) = self.s_symbol.range[idx].get();
-        let member_number = self.s_symbol.m_names[b_start..=b_end].len();
+        let member_number = self.s_symbol.m_names[b_start..b_end].len();
         let mut expr_count = 0;
 
         let expr_idxs = &self.edges[range[0]..=range[1]][1..];
@@ -96,7 +97,7 @@ impl Semantic{
             }
             
             let expr_idx = self.edges[range[0]..=range[1]][1 + i];
-            let m_type = self.s_symbol.m_types[r_start..=r_end][i];
+            let m_type = self.s_symbol.m_types[r_start..r_end][i];
             self.type_check(&m_type, expr_idx, depth);
 
         }
@@ -146,10 +147,7 @@ impl Semantic{
         self.s_symbol.m_types.push(p_type);
     }
 
-    pub fn insert_range(&mut self, name_key : Key, range : Interval){
-        self.s_symbol.name_keys.push(name_key);
-        self.s_symbol.range.push(range);
-    }
+
 
 
 }

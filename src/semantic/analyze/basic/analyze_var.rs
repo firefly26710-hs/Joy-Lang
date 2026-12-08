@@ -1,4 +1,5 @@
 use crate::parser::tree::data::ast::NONE;
+use crate::parser::tree::data::node::Key;
 use crate::semantic::center::sema::Semantic;
 use crate::semantic::symbol::data::kind_src::source_kind::LocateKind;
 use crate::semantic::symbol::data::typ::Type;
@@ -25,7 +26,7 @@ impl Semantic {
         //type_check
         if edges[2] != NONE {
             let actual_ty = self.type_check(declared_ty, edges[2], depth);
-            self.symbol_insert_variable(var_name_key, actual_ty, LocateKind::Local, NONE, depth);
+            self.symbol_insert_variable(var_name_key, actual_ty, self.fn_key, self.scope_id,depth);
         }
     }
 

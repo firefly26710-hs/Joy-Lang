@@ -24,7 +24,7 @@ impl Semantic{
         let len = self.v_symbol.var_keys.len();
         for i in (0..len).rev(){
             let cur_var_key = self.v_symbol.var_keys[i];
-            let cur_var_depth = self.v_symbol.source_infos[i].depth;
+            let cur_var_depth = self.v_symbol.depths[i];
             if self.matches_str(var_key, cur_var_key) && var_depth >= cur_var_depth{
                 return true;
             }
@@ -33,39 +33,20 @@ impl Semantic{
         false
     }
 
-    pub fn look_up_var_type(&mut self, var_key: Key, var_depth: u8) -> TypeState {
+    pub fn look_up_var_type(&mut self, var_key: Key, depth : u8) -> TypeState {
         let len = self.v_symbol.var_keys.len();
         for i in (0..len).rev() {
-            let cur_depth = self.v_symbol.source_infos[i].depth;
-            if self.matches_str(var_key, self.v_symbol.var_keys[i]) && var_depth >= cur_depth {
+            let cur_depth = self.v_symbol.depths[i];
+            let cur_func_name_key = self.v_symbol.locate[i].fn_name;
+            let cur_func_scope_id = self.v_symbol.locate[i].scope_id;
+             if self.matches_str(var_key, self.v_symbol.var_keys[i])
+                 //&& self.matches_str(func_name_key, cur_func_name_key) &&
+                // // var_depth >= cur_depth &&
+                // scope_id == cur_func_scope_id
+             {
                 return self.v_symbol.var_types[i];
             }
         }
-
-        // let func_source = &self.f_symbol.src_infos[self.cur_fn_id as usize];
-        // match func_source.kind{
-        //     LocateKind::Global => {
-        //         self.error_variable_not_in_this_scope(var_key);
-        //         TypeState::Phi(var_key)
-        //     },
-        //     // LocateKind::Struct => {
-        //     //     let struct_name_key = self.f_symbol.src_name_keys[self.cur_fn_id as usize];
-        //     //     for key in &self.s_symbol.name_keys{
-        //     //         if self.matches_str(struct_name_key, key.clone()){
-        //     //             let (start, end) = self.get_range(struct_name_key).get();
-        //     //             for (j, p_key) in self.s_symbol.m_names[start..=end].iter().enumerate(){
-        //     //                 if self.matches_str(var_key, *p_key){
-        //     //                     return self.s_symbol.m_types[start..=end][j].as_type_state();
-        //     //                 }
-        //     //             }
-        //     //         }
-        //     //     }
-        //     //     self.error_variable_not_in_this_scope(var_key);
-        //     //     TypeState::Phi(var_key)
-        //     // },
-        //     _ => unreachable!()
-        // }
-
         unreachable!()
 
     }
@@ -74,16 +55,17 @@ impl Semantic{
         &mut self,
         var_key: Key,
         var_ty: TypeState,
-        source_kind : LocateKind,
-        scope_name_key: Key,
+        fn_name_key : Key,
+        scope_id    : u32,
         cur_depth: u8,
     ) {
         self.v_symbol.var_keys.push(var_key);
         self.v_symbol.var_types.push(var_ty);
         self.v_symbol
-            .source_infos
-            .push(LocateInfo::new(source_kind, cur_depth));
-        self.v_symbol.name_keys.push(scope_name_key);
+            .locate
+            .push(LocateInfo::new(fn_name_key, scope_id));
+        self.v_symbol.depths.push(cur_depth);
+        //self.v_symbol.name_keys.push(scope_name_key);
 
         
     }

@@ -1,7 +1,7 @@
 pub mod lexer;
 pub mod parser;
 pub mod semantic;
-pub mod llvm;
+// pub mod llvm;
 
 use crate::lexer::center::lex::Lexer;
 use crate::parser::center::par::Parser;
@@ -11,7 +11,7 @@ use std::env;
 use std::fs::File;
 use std::io::Read;
 use inkwell::context::Context;
-use crate::llvm::codegen::Codegen;
+// use crate::llvm::codegen::Codegen;
 
 fn main() {
     let args: Vec<String> = env::args().collect();
@@ -50,16 +50,14 @@ fn main() {
 fn diag_test() {
     let input = "
     struct A{
-       a : i32,
-       b : i32,
+        x : i32,
+        y : i32,
     }
-
-    fn add(x : A) = i32{
-       return x.a + 1;
+    fn add(x : i32) = i32{
+        return x + 1;
     }
     fn main() = void{
-        var y = add(x);
-        print(i32, y);
+        var x = A{6, 7};
     }
     "
     .to_string();
@@ -73,18 +71,18 @@ fn diag_test() {
     semantic.analyze_tree();
     semantic.print_variable_symbol();
 
-     let context = Context::create();
-     let mut llvm = Codegen::init(&context, semantic);
-     llvm.compile();
-    //llvm.module.print_to_stderr();
-
-    let engine = llvm.module.create_jit_execution_engine(OptimizationLevel::None).unwrap();
-
-       unsafe {
-           let main_fn: inkwell::execution_engine::JitFunction<unsafe extern "C" fn()> =
-               engine.get_function("main").unwrap();
-
-           main_fn.call();
-       }
+    //  let context = Context::create();
+    //  let mut llvm = Codegen::init(&context, semantic);
+    //  llvm.compile();
+    // //llvm.module.print_to_stderr();
+    //
+    // let engine = llvm.module.create_jit_execution_engine(OptimizationLevel::None).unwrap();
+    //
+    //    unsafe {
+    //        let main_fn: inkwell::execution_engine::JitFunction<unsafe extern "C" fn()> =
+    //            engine.get_function("main").unwrap();
+    //
+    //        main_fn.call();
+    //    }
 
 }

@@ -1,5 +1,7 @@
+use crate::lexer::tokenizer::source::interval::Interval;
+use crate::parser::tree::data::ast::NONE;
+use crate::parser::tree::data::node::Key;
 use crate::semantic::center::sema::Semantic;
-use crate::semantic::symbol::data::kind_src::source_kind::LocateKind;
 use crate::semantic::symbol::data::typ::Type;
 use crate::semantic::symbol::StType::StType;
 use crate::semantic::type_check::data::type_state::TypeState;
@@ -15,13 +17,16 @@ impl Semantic {
         let len = edges.len();
 
         let name_idx = edges[0] as usize;
-        let name_key = self.nodes[name_idx].key;
-        self.cur_fn = name_key;
+        let fn_name_key = self.nodes[name_idx].key;
+        self.cur_fn = fn_name_key;
         
         let ret_type_idx = edges[len - 2] as usize;
         let ret_type_key = self.nodes[ret_type_idx].key;
         let ret_type = self.trans_to_st_type(ret_type_key);
-        self.symbol_insert_function(name_key, ret_type);
+        self.symbol_insert_function(fn_name_key, ret_type);
+
+        let t_start = self.f_symbol.args_type.len();
+
         if has_param {
             let param_count = (len - 3) / 2;
             for i in 0..param_count {
@@ -30,20 +35,26 @@ impl Semantic {
 
                 let param_key = self.nodes[param_idx].key;
                 let type_key = self.nodes[type_idx].key;
-                let param_type = self
-                    .trans_to_st_type(type_key)
-                    .as_type_state();
+                let param_type = self.trans_to_st_type(type_key);
+                self.f_symbol.args_type.push(param_type);
 
                 self.symbol_insert_variable(
                     param_key,
-                    param_type,
-                    LocateKind::Fn,
-                    name_key,
+                    param_type.as_type_state(),
+                    fn_name_key,
+                    self.scope_id,
                     1
                 )
             }
         }
 
+        let t_end = self.f_symbol.args_type.len();
+        if t_start == t_end{
+            self.f_symbol.range.push(Interval::new(NONE, NONE));
+        }else{
+            self.f_symbol.range.push(Interval::new(t_start as u32, t_end  as u32))
+        }
+        self.fn_key = fn_name_key;
         let scope_idx = self.edges[start..=end][len - 1];
         self.analyze_scope(scope_idx, 1);
         
@@ -72,7 +83,7 @@ impl Semantic {
         
 
         let range = [start, end];
-        self.check_function_call_type(name_key, range, depth);
+        self.check_function_call_type(range, name_key,  depth);
 
         let ret_type = *self.look_up_ret_type(name_key);
         if matches!(ret_type, StType::BType(Type::phi)){
@@ -82,7 +93,7 @@ impl Semantic {
 
     }
 
-    pub fn analyze_print(&mut self, print_idx : usize, depth : u8){
+    pub fn analyze_print(&mut self, print_idx : usize,  depth : u8){
         let node = &self.nodes[print_idx];
         let(start, end) = node.usize_get();
         let edge = &self.edges[start..=end];
@@ -91,7 +102,7 @@ impl Semantic {
         let ty = &self.trans_to_st_type(type_key);
 
         let expr_idx = edge[1];
-        self.type_check(ty, expr_idx, depth);
+        self.type_check(ty, expr_idx,  depth);
 
     }
 

@@ -14,7 +14,7 @@ impl<'ctx> Codegen<'ctx>{
         let len = self.semantic.v_symbol.var_keys.len();
         for i in (0..len).rev(){
             let curr_key = self.semantic.v_symbol.var_keys[i];
-            let curr_depth = self.semantic.v_symbol.source_infos[i].depth;
+            let curr_depth = self.semantic.v_symbol.depths[i];
             if self.semantic.matches_str(key, curr_key)
                 && depth == curr_depth{
                     return self.semantic.v_symbol.var_types[i].as_st_type();
@@ -36,20 +36,16 @@ impl<'ctx> Codegen<'ctx>{
     pub fn get_param_type_start(&self, name_key : Key) -> usize{
         let len = self.semantic.v_symbol.var_types.len();
 
-        for i in 0..len {
-            let scope_kind = &self.semantic.v_symbol.source_infos[i].kind;
-            if !matches!(scope_kind, LocateKind::Fn)
-                || matches!(scope_kind, LocateKind::Local | LocateKind::Global)
-            {
-                continue;
-            }
-
-            let src_name_key = self.semantic.v_symbol.name_keys[i];
-            if self.semantic.matches_str(name_key ,src_name_key){
-                return i;
-            }
-        }
-
+        // for i in 0..len {
+        //     let scope_kind = &self.semantic.v_symbol.locate[i].fn_name;
+        //
+        //
+        //     let src_name_key = self.semantic.v_symbol.name_keys[i];
+        //     if self.semantic.matches_str(name_key, src_name_key) {
+        //         return i;
+        //     }
+        // }
+        //
         usize::MAX
     }
 

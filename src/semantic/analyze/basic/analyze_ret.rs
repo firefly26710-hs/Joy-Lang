@@ -1,5 +1,6 @@
 use crate::lexer::tokenizer::source::token::Token;
 use crate::parser::tree::data::ast::{NodeIdx, NONE};
+use crate::parser::tree::data::node::Key;
 use crate::semantic::center::sema::Semantic;
 use crate::semantic::symbol::data::typ::Type;
 use crate::semantic::symbol::StType::StType;
@@ -20,7 +21,7 @@ impl Semantic{
             },
             (StType::BType(Type::void), expr_idx) if expr_idx == NONE => {
                 let expr_type = self
-                    .type_check(&StType::BType(Type::void), expr_idx, depth)
+                    .type_check(&StType::BType(Type::void), expr_idx,  depth)
                     .as_st_type();
                 self.error_void_but_expr(expr_idx, &expr_type);
             },
@@ -29,7 +30,7 @@ impl Semantic{
                 self.error_no_void_no_expr(ret_key, &any.clone());
             },
             (any, expr_idx) => {
-                self.type_check(&any.clone(), expr_idx, depth);
+                self.type_check(&any.clone(), expr_idx,  depth);
             }
         }
 

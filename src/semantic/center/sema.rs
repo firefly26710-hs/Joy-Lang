@@ -16,7 +16,8 @@ pub struct Semantic{
     pub v_symbol  : VariableSymbol,
     pub f_symbol  : FunctionSymbol,
     pub s_symbol  : StructSymbol,
-    pub stc       : SpecialTypeCollector,
+    pub fn_key    : Key,
+    pub scope_id  : u32,
     pub error     : Error,
     
     
@@ -37,7 +38,8 @@ impl Semantic{
             v_symbol  : VariableSymbol::init(),
             f_symbol  : FunctionSymbol::init(),
             s_symbol  : StructSymbol::init(),
-            stc       : SpecialTypeCollector::init(),
+            fn_key    : NONE,
+            scope_id  : 0,
             error     : parser.error,
             loop_count: 0,
             cur_fn    : NONE,

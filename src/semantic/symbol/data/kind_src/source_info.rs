@@ -1,17 +1,17 @@
-use crate::semantic::symbol::data::kind_src::source_kind::LocateKind;
+use crate::parser::tree::data::node::Key;
 #[derive(Debug, Clone, PartialEq)]
 
 pub struct LocateInfo {
-    pub kind   : LocateKind,
-    pub depth  : u8
+    pub fn_name : Key,
+    pub scope_id: Key
 }
 
 impl LocateInfo {
-    pub fn new(kind: LocateKind, depth : u8) -> Self{
+    pub fn new(fn_name : Key, scope_id : u32) -> Self{
 
         Self{
-            kind,
-            depth
+            fn_name,
+            scope_id
         }
     }
 

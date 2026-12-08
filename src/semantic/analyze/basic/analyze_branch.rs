@@ -1,4 +1,5 @@
 use crate::{semantic::center::sema::Semantic, semantic::symbol::data::typ::Type};
+use crate::parser::tree::data::node::Key;
 use crate::semantic::symbol::StType::StType;
 
 impl Semantic {

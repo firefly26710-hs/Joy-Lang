@@ -6,8 +6,9 @@ const VAR_PART_ALLOC_SIZE: usize = 128;
 pub struct VariableSymbol {
     pub var_keys                 : Vec<Key>,
     pub var_types                : Vec<TypeState>,
-    pub source_infos             : Vec<LocateInfo>,
-    pub name_keys                : Vec<Key>,
+    pub locate                   : Vec<LocateInfo>,
+    pub depths                   : Vec<u8>,
+    //pub name_keys                : Vec<Key>,
 }
 
 impl VariableSymbol {
@@ -15,8 +16,9 @@ impl VariableSymbol {
         Self{
             var_keys                 : Vec::with_capacity(VAR_PART_ALLOC_SIZE),
             var_types                : Vec::with_capacity(VAR_PART_ALLOC_SIZE),
-            source_infos             : Vec::with_capacity(VAR_PART_ALLOC_SIZE),
-            name_keys                : Vec::with_capacity(VAR_PART_ALLOC_SIZE),
+            locate                   : Vec::with_capacity(VAR_PART_ALLOC_SIZE),
+            depths                   : Vec::with_capacity(VAR_PART_ALLOC_SIZE),
+            //name_keys                : Vec::with_capacity(VAR_PART_ALLOC_SIZE),
         }
     }
 }
