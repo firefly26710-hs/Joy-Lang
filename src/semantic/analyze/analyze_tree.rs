@@ -1,7 +1,7 @@
 use crate::lexer::tokenizer::source::token::Token;
 use crate::parser::tree::data::ast::NONE;
 use crate::semantic::center::sema::Semantic;
-use crate::semantic::symbol::data::kind_src::source_kind::SourceKind;
+use crate::semantic::symbol::data::kind_src::source_kind::LocateKind;
 
 impl Semantic {
     pub fn analyze_tree(&mut self) {
@@ -14,7 +14,7 @@ impl Semantic {
             let tok = &self.nodes[idx as usize].token;
             match tok{
                 Token::StructKw => self.assign_struct(idx),
-                Token::FuncKw   => self.assign_function(idx, SourceKind::Global,NONE, 0),
+                Token::FuncKw   => self.assign_function(idx, NONE),
                 _ => unreachable!()
             }
         }
@@ -23,9 +23,8 @@ impl Semantic {
             if idx == NONE{continue;}
             let tok = &self.nodes[idx as usize].token;
             match tok {
-                Token::StructKw=> self.analyze_struct(idx as usize),
                 Token::FuncKw =>self.analyze_function(idx as usize),
-                _ => unreachable!()
+                _ => continue
             }
         }
         if self.error.has_error{ self.output_semantic_error(); }

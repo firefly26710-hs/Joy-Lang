@@ -1,8 +1,8 @@
-use crate::semantic::symbol::data::kind_src::source_kind::SourceKind;
+use crate::semantic::symbol::data::kind_src::source_kind::LocateKind;
 
 pub struct SpecialTypeCollector{
     pub types : Vec<u32>,
-    pub kind  : Vec<SourceKind>
+    pub kind  : Vec<LocateKind>
 }
 
 

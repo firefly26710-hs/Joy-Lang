@@ -32,10 +32,8 @@ impl<'ctx> Codegen<'ctx>{
                     self.member_param_types.push(type_context);
                 },
                 Token::FuncKw=> {
-                    self.in_struct = true;
                     self.struct_name_range = Some([b_start, b_end]);
                     self.build_function(edges[1 + i]);
-                    self.in_struct = false;
                 },
 
                 _ => continue
@@ -57,9 +55,7 @@ impl<'ctx> Codegen<'ctx>{
             let tok = &self.semantic.nodes[self.semantic.edges[start..=end][i] as usize].token;
             if tok != &Token::FuncKw{continue}
             self.struct_key = self.semantic.nodes[self.semantic.edges[start..=end][0] as usize].key;
-            self.in_struct = true;
             self.compile_function(self.semantic.edges[start..=end][i]);
-            self.in_struct = false;
         }
 
     }
@@ -197,7 +193,7 @@ impl<'ctx> Codegen<'ctx>{
             Token::Ident => {
                 let key = self.semantic.nodes[lhs_idx].key;
                 let var_type = self.semantic
-                    .look_up_var_type(key, &StType::BType(Type::void), depth).as_st_type();
+                    .look_up_var_type(key,  depth).as_st_type();
 
                 let name_key = match var_type {
                     StType::SType(key) => key,

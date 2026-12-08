@@ -150,7 +150,7 @@ impl Semantic {
                 },
                 Token::Float                => TypeState::UndefFlt(key),
                 Token::True | Token::False  => TypeState::Bool(key),
-                Token::Ident                => self.look_up_var_type(key, declared_type, var_depth),
+                Token::Ident                => self.look_up_var_type(key, var_depth),
                 _ => unreachable!()
             },
             (l_span, r_span) => {

@@ -3,7 +3,7 @@ use crate::lexer::tokenizer::source::token::Token;
 use crate::parser::tree::data::ast::{NodeIdx, NONE};
 use crate::parser::tree::data::node::Key;
 use crate::semantic::center::sema::Semantic;
-use crate::semantic::symbol::data::kind_src::source_kind::SourceKind;
+use crate::semantic::symbol::data::kind_src::source_kind::LocateKind;
 use crate::semantic::type_check::data::type_state::TypeState;
 
 impl Semantic{
@@ -19,7 +19,7 @@ impl Semantic{
     pub fn assign_struct(&mut self, idx : NodeIdx){
         let (start, end) = self.nodes[idx as usize].usize_get();
         let struct_name_idx = self.edges[start..=end][0] as usize;
-        let struct_name_key = self.nodes[struct_name_idx].key;
+        //let struct_name_key = self.nodes[struct_name_idx].key;
 
         let len= self.edges[start..=end].len() - 1;
         let b_start = self.s_symbol.m_names.len();
@@ -34,10 +34,10 @@ impl Semantic{
                         let p_type_key = self.nodes[type_idx].key;
                         self.insert_struct_symbol(p_name_key, p_type_key);
                     },
-                    Token::FuncKw =>{
-                        let func_idx = edges[1 + i];
-                        self.assign_function(func_idx, SourceKind::Struct, struct_name_key, 1);
-                    },
+                    // Token::FuncKw =>{
+                    //     let func_idx = edges[1 + i];
+                    //     self.assign_function(func_idx, SourceKind::Struct, struct_name_key, 1);
+                    // },
                 _ => continue
             }
         }

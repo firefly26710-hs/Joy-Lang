@@ -32,7 +32,7 @@ pub struct Codegen<'ctx> {
     pub struct_key          : Key,
     pub struct_types        : Vec<StructType<'ctx>>,
     pub cur_struct_type     : Option<StructType<'ctx>>,
-    pub in_struct           : bool,
+    //pub in_struct           : bool,
     pub struct_name_range   : Option<[usize ; 2]>,
 
 
@@ -69,7 +69,7 @@ impl<'ctx> Codegen<'ctx>{
             struct_types       : Vec::with_capacity(16),
             cur_struct_type    : None,
             member_param_types : Vec::with_capacity(16),
-            in_struct          : false,
+            //in_struct          : false,
             struct_name_range  : None,
 
             current_fn : None,

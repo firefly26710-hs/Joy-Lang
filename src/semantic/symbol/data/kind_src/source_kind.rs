@@ -1,17 +1,17 @@
 #[derive(Debug, Clone, PartialEq)]
-pub enum SourceKind {
+pub enum LocateKind {
     Fn,
-    Local,
     Global,
-    Struct
+    //Struct,
+    Local,
     //todo ? enum
 }
 
-pub fn from_scope_kind_to_string(kind : &SourceKind) -> String{
+pub fn from_scope_kind_to_string(kind : &LocateKind) -> String{
     match kind {
-        SourceKind::Fn => "Fn",
-        SourceKind::Local => "Local",
-        SourceKind::Global => "Global",
-        SourceKind::Struct => "Struct",
+        LocateKind::Fn => "Fn",
+        LocateKind::Global => "Global",
+        //LocateKind::Struct => "Struct",
+        LocateKind::Local  => "Local"
     }.to_string()
 }

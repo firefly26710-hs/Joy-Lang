@@ -1,13 +1,13 @@
 use crate::parser::tree::data::ast::{NONE, NodeIdx};
 use crate::parser::tree::data::node::Key;
 use crate::semantic::center::sema::Semantic;
-use crate::semantic::symbol::data::kind_src::source_info::SourceInfo;
-use crate::semantic::symbol::data::kind_src::source_kind::SourceKind;
+use crate::semantic::symbol::data::kind_src::source_info::LocateInfo;
+use crate::semantic::symbol::data::kind_src::source_kind::LocateKind;
 use crate::semantic::symbol::data::typ::Type;
 use crate::semantic::symbol::StType::StType;
 
 impl Semantic{
-    pub fn assign_function(&mut self, func_idx: NodeIdx, kind : SourceKind, src_name_key : Key, depth : u8) {
+    pub fn assign_function(&mut self, func_idx: NodeIdx, src_name_key : Key){
         if func_idx == NONE{return;}
         let node = &self.nodes[func_idx as usize];
         let (start, end) = (node.start as usize, (node.start + node.len as u32) as usize);
@@ -30,7 +30,6 @@ impl Semantic{
         }
 
         self.f_symbol.func_keys.push(name_key);
-        self.f_symbol.src_infos.push(SourceInfo::new(kind, depth));
         self.f_symbol.src_name_keys.push(src_name_key);
 
     }
@@ -51,7 +50,7 @@ impl Semantic{
         let mut param_start = 0;
         for i in 0..len {
             let scope_kind = &self.v_symbol.source_infos[i].kind;
-            if !matches!(scope_kind, SourceKind::Fn) {
+            if !matches!(scope_kind, LocateKind::Fn) {
                 continue;
             }
 
@@ -68,7 +67,7 @@ impl Semantic{
         let mut count = 0;
         for i in param_start..len {
             let src_kind = &self.v_symbol.source_infos[i].kind;
-            if !matches!(src_kind, SourceKind::Fn){
+            if !matches!(src_kind, LocateKind::Fn){
                 break;
             }
             count += 1;

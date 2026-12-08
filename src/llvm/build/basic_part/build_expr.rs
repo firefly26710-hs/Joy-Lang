@@ -62,63 +62,21 @@ impl<'ctx>Codegen<'ctx>{
                 Token::Ident => {
                     let (a_start, a_end) = self.semantic.intervals[key as usize].get();
                     let var_type = &self.get_var_type(key, depth);
-                    match var_type{
-                        Some(ty) => {
-                            let alloc = self.get_var_ptr(key);
-                            let basic_ty: BasicTypeEnum<'ctx> = self.identifier_type_mapping(ty);
-                            let name_str = &self.semantic.input[a_start ..a_end];
-                            (self.builder.build_load(basic_ty, alloc, name_str).unwrap(), None)
-                        }
-                        None => {
-                            if self.in_struct{
-                                for (i, n_key) in self.semantic.s_symbol.name_keys.iter().enumerate(){
-                                    if self.semantic.matches_str(self.struct_key, *n_key){
-                                        let (start, end) = self.semantic.s_symbol.range[i].get();
-                                        for (j ,m_key) in self.semantic.s_symbol.m_names[start..=end].iter().enumerate(){
-                                            if self.semantic.matches_str(key, *m_key){
-                                                let struct_type = self.cur_struct_type.unwrap();
-                                                let self_ptr = self
-                                                    .current_fn.unwrap()
-                                                    .get_nth_param(0)
-                                                    .unwrap()
-                                                    .into_pointer_value();
-                                                let ty = self.semantic.s_symbol.m_types[start..=end][j];
-                                                let context_ty = self.get_type_context(&ty);
-                                                let m_ptr = self
-                                                    .builder
-                                                    .build_struct_gep(struct_type, self_ptr, j as u32, "field.ptr")
-                                                    .unwrap();
-
-                                                let m_val = self
-                                                    .builder
-                                                    .build_load(context_ty, m_ptr, "field.val")
-                                                    .unwrap();
-
-                                                return (m_val, None);
-                                            }
-                                        }
-                                    }
-                                }
-                            }
-                            panic!("cannot find this value in expr")
-                        }
-
-                    }
-
-
-
-
-
+                    let alloc = self.get_var_ptr(key);
+                    let basic_ty: BasicTypeEnum<'ctx> = self.identifier_type_mapping(var_type);
+                    let name_str = &self.semantic.input[a_start ..a_end];
+                    (self.builder.build_load(basic_ty, alloc, name_str).unwrap(), None)
+                    
                 },
 
-                    Token::True => {
-                        let bool_ty = self.context.bool_type();
-                        (bool_ty.const_int(1, true).into(), None)
-                    },
-                    Token::False => {
-                        let bool_ty = self.context.bool_type();
-                        (bool_ty.const_int(0, false).into(), None)
-                    }
+                Token::True => {
+                    let bool_ty = self.context.bool_type();
+                    (bool_ty.const_int(1, true).into(), None)
+                },
+                Token::False => {
+                    let bool_ty = self.context.bool_type();
+                    (bool_ty.const_int(0, false).into(), None)
+                }
                 
                     _ => unreachable!()
                 },

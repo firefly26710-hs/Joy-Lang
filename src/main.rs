@@ -50,23 +50,16 @@ fn main() {
 fn diag_test() {
     let input = "
     struct A{
-       b : B,
-       y : i32,
+       a : i32,
+       b : i32,
     }
 
-    struct B{
-        k : f64,
-        y : i32,
-
-        fn add() = f64{
-            return k + 1.0;
-        }
+    fn add(x : A) = i32{
+       return x.a + 1;
     }
-
     fn main() = void{
-        var x = A{B{1.0, 2}, 4}; //expected 3
-        var y = x.b.add();
-        print(f64, y);
+        var y = add(x);
+        print(i32, y);
     }
     "
     .to_string();
@@ -83,7 +76,7 @@ fn diag_test() {
      let context = Context::create();
      let mut llvm = Codegen::init(&context, semantic);
      llvm.compile();
-    llvm.module.print_to_stderr();
+    //llvm.module.print_to_stderr();
 
     let engine = llvm.module.create_jit_execution_engine(OptimizationLevel::None).unwrap();
 

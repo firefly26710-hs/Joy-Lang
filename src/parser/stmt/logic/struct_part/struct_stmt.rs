@@ -22,17 +22,17 @@ impl Parser{
             self.stmt.special_recorder.push(ident_idx);
             self.stmt.special_recorder.push(type_idx);
         }
-        while !matches!(self.peek(), Token::Rbrace){
-            if matches!(self.peek(), Token::EOF){break}
-            let func_idx = self.parse_function();
-            self.stmt.special_recorder.push(func_idx);
-            
-            if func_idx == NONE{
-                while !matches!(self.peek(), Token::EOF | Token::Fn){
-                    self.eat();
-                }
-            }
-        }
+        // while !matches!(self.peek(), Token::Rbrace){
+        //     if matches!(self.peek(), Token::EOF){break}
+        //     let func_idx = self.parse_function();
+        //     self.stmt.special_recorder.push(func_idx);
+        //     
+        //     if func_idx == NONE{
+        //         while !matches!(self.peek(), Token::EOF | Token::Fn){
+        //             self.eat();
+        //         }
+        //     }
+        // }
         
         if self.unclosed_delimiter(){return NONE;}
         let edge_start = self.ast.edge_start();

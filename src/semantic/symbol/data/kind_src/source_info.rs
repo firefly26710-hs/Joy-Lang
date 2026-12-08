@@ -1,13 +1,13 @@
-use crate::semantic::symbol::data::kind_src::source_kind::SourceKind;
+use crate::semantic::symbol::data::kind_src::source_kind::LocateKind;
 #[derive(Debug, Clone, PartialEq)]
 
-pub struct SourceInfo {
-    pub kind   : SourceKind,
+pub struct LocateInfo {
+    pub kind   : LocateKind,
     pub depth  : u8
 }
 
-impl SourceInfo {
-    pub fn new(kind: SourceKind, depth : u8) -> Self{
+impl LocateInfo {
+    pub fn new(kind: LocateKind, depth : u8) -> Self{
 
         Self{
             kind,

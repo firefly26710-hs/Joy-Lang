@@ -1,9 +1,9 @@
 use crate::parser::tree::data::node::Key;
 use crate::semantic::center::sema::Semantic;
-use crate::semantic::symbol::data::kind_src::source_kind::SourceKind;
+use crate::semantic::symbol::data::kind_src::source_kind::LocateKind;
 
 impl Semantic{
-    pub fn stc_collect(&mut self, name_key : Key, kind : SourceKind ){
+    pub fn stc_collect(&mut self, name_key : Key, kind : LocateKind){
         self.stc.types.push(name_key);
         self.stc.kind.push(kind);
 

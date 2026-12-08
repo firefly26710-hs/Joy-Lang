@@ -20,11 +20,7 @@ impl<'ctx>Codegen<'ctx>{
 
         //creat function
 
-        if self.in_struct{
-            let ptr_t = self.context.ptr_type(inkwell::AddressSpace::default());
-            self.param_types.push(ptr_t.into());
 
-        }
 
         let has_param = edges.len() > 3;
         if has_param{
@@ -62,20 +58,9 @@ impl<'ctx>Codegen<'ctx>{
 
         };
 
-        let func = if self.in_struct{
-            let range = self.struct_name_range.unwrap();
-            let struct_name = &self.semantic.input[range[0]..range[1]];
-            let name = format!("{struct_name}_{name_str}");
-            self.module.add_function(name.as_str(), fn_entry, None)
-        }else{
-            self.module.add_function(name_str, fn_entry, None)
-        };
 
-        let mut offset = 0;
-        if self.in_struct {
-            func.get_nth_param(0).unwrap().set_name("self");
-            offset = 1;
-        }
+        let func = self.module.add_function(name_str, fn_entry, None);
+
 
         if has_param{
             let param_count = (edges.len() - 3) / 2;
@@ -83,7 +68,7 @@ impl<'ctx>Codegen<'ctx>{
                 let param_key = self.semantic.nodes[edges[1 + 2 * i] as usize].key;
                 let (start, end) = self.semantic.intervals[param_key as usize].get();
                 let param_name_str = &self.semantic.input[start..end];
-                func.get_nth_param((offset + i) as u32).unwrap().set_name(param_name_str);
+                func.get_nth_param(i as u32).unwrap().set_name(param_name_str);
             }
         }
 
@@ -107,15 +92,6 @@ impl<'ctx>Codegen<'ctx>{
         self.builder.position_at_end(entry);
         //build param
         let mut offset  = 0;
-        if self.in_struct {
-            let self_value = func.get_nth_param(0).unwrap();
-            let ptr_type = self.context.ptr_type(AddressSpace::default());
-            let self_slot = self.builder.build_alloca(ptr_type, "self").unwrap();
-            self.builder.build_store(self_slot, self_value).unwrap();
-            offset = 1;
-        }
-
-
         let has_param = edges.len() > 3;
 
         if has_param {
@@ -141,8 +117,7 @@ impl<'ctx>Codegen<'ctx>{
         self.current_fn = Some(func);
 
         let scope_idx = *edges.last().unwrap();
-        let depth = if self.in_struct{2}else{1};
-        self.build_scope(scope_idx, depth);
+        self.build_scope(scope_idx, 1);
 
         if self.builder.get_insert_block().unwrap().get_terminator().is_none() {
             self.builder.build_return(None).unwrap();

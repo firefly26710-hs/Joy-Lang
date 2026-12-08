@@ -1,6 +1,6 @@
 use crate::parser::tree::data::ast::NONE;
 use crate::semantic::center::sema::Semantic;
-use crate::semantic::symbol::data::kind_src::source_kind::SourceKind;
+use crate::semantic::symbol::data::kind_src::source_kind::LocateKind;
 use crate::semantic::symbol::data::typ::Type;
 use crate::semantic::symbol::StType::StType;
 use crate::semantic::type_check::data::type_state::TypeState;
@@ -14,7 +14,7 @@ impl Semantic {
 
         let name_node_idx = self.edges[start..=end][0] as usize;
         let var_key = self.nodes[name_node_idx].key;
-        self.symbol_insert_variable(var_key, TypeState::DefType(Type::i128), SourceKind::Local, NONE, depth + 1);
+        self.symbol_insert_variable(var_key, TypeState::DefType(Type::i128), LocateKind::Local, NONE, depth + 1);
         let i128_type = &StType::BType(Type::i128);
 
         let start_expr_idx = self.edges[start..=end][1];

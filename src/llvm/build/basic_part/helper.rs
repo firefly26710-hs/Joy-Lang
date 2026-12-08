@@ -1,7 +1,7 @@
 use crate::lexer::tokenizer::source::token::Token;
 use crate::llvm::codegen::Codegen;
 use crate::parser::tree::data::node::Key;
-use crate::semantic::symbol::data::kind_src::source_kind::SourceKind;
+use crate::semantic::symbol::data::kind_src::source_kind::LocateKind;
 use crate::semantic::symbol::data::typ::Type;
 use crate::semantic::type_check::helper::mem_size;
 use inkwell::types::BasicTypeEnum;
@@ -10,18 +10,18 @@ use crate::semantic::symbol::StType::StType;
 use crate::semantic::type_check::data::type_state::TypeState;
 
 impl<'ctx> Codegen<'ctx>{
-    pub fn get_var_type(&mut self, key : Key, depth : u8) -> Option<StType> {
+    pub fn get_var_type(&mut self, key : Key, depth : u8) -> StType {
         let len = self.semantic.v_symbol.var_keys.len();
         for i in (0..len).rev(){
             let curr_key = self.semantic.v_symbol.var_keys[i];
             let curr_depth = self.semantic.v_symbol.source_infos[i].depth;
             if self.semantic.matches_str(key, curr_key)
                 && depth == curr_depth{
-                    return Some(self.semantic.v_symbol.var_types[i].as_st_type());
+                    return self.semantic.v_symbol.var_types[i].as_st_type();
             }
         }
 
-        None
+        unreachable!()
     }
 
     pub fn get_struct_index(&self, name_key : Key) -> usize{
@@ -38,8 +38,8 @@ impl<'ctx> Codegen<'ctx>{
 
         for i in 0..len {
             let scope_kind = &self.semantic.v_symbol.source_infos[i].kind;
-            if !matches!(scope_kind, SourceKind::Fn)
-                || matches!(scope_kind, SourceKind::Local | SourceKind::Global)
+            if !matches!(scope_kind, LocateKind::Fn)
+                || matches!(scope_kind, LocateKind::Local | LocateKind::Global)
             {
                 continue;
             }
@@ -54,8 +54,9 @@ impl<'ctx> Codegen<'ctx>{
     }
 
     pub fn get_var_ptr(&self, input_key : Key) -> PointerValue<'ctx>{
-        for (i, key) in self.semantic.v_symbol.var_keys.iter().enumerate().rev(){
-            if self.semantic.matches_str(input_key, *key){
+        for (i, key) in self.variables.iter().enumerate().rev(){
+            let cur_key = self.semantic.v_symbol.var_keys[i];
+            if self.semantic.matches_str(input_key, cur_key){
                 return self.variables[i];
             }
         }

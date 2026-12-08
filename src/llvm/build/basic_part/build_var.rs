@@ -10,7 +10,7 @@ impl<'ctx> Codegen<'ctx>{
         let expr_idx = edges[2] as usize;
 
         let name_key = self.semantic.nodes[name_idx].key;
-        let declared_type =& self.get_var_type(name_key, depth).unwrap();
+        let declared_type =& self.get_var_type(name_key, depth);
 
         //build expression
         let expr = self.build_expr(expr_idx, declared_type, depth);
@@ -40,7 +40,7 @@ impl<'ctx> Codegen<'ctx>{
         let (s_start, s_end) = self.get_str_interval(key);
 
         let var_ptr = self.get_var_ptr(key);
-        let ty = &self.get_var_type(key, depth).unwrap();
+        let ty = &self.get_var_type(key, depth);
 
         let ty_context = self.get_type_context(ty);
 

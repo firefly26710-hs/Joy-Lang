@@ -1,6 +1,6 @@
 use crate::parser::tree::data::ast::NONE;
 use crate::semantic::center::sema::Semantic;
-use crate::semantic::symbol::data::kind_src::source_kind::SourceKind;
+use crate::semantic::symbol::data::kind_src::source_kind::LocateKind;
 use crate::semantic::symbol::data::typ::Type;
 use crate::semantic::symbol::StType::StType;
 use crate::semantic::type_check::data::type_state::TypeState;
@@ -25,7 +25,7 @@ impl Semantic {
         //type_check
         if edges[2] != NONE {
             let actual_ty = self.type_check(declared_ty, edges[2], depth);
-            self.symbol_insert_variable(var_name_key, actual_ty, SourceKind::Local, NONE, depth);
+            self.symbol_insert_variable(var_name_key, actual_ty, LocateKind::Local, NONE, depth);
         }
     }
 
@@ -41,7 +41,7 @@ impl Semantic {
         }
 
         let expr_idx = self.edges[start..=end][2];
-        let declared_type = match self.look_up_var_type(name_key, &StType::BType(Type::void), depth){
+        let declared_type = match self.look_up_var_type(name_key, depth){
             TypeState::UndefInt(_, _)   => StType::BType(Type::i32),
             TypeState::UndefFlt(_)      => StType::BType(Type::f64),
             TypeState::Bool(_)          => StType::BType(Type::bool),

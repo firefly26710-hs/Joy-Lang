@@ -25,7 +25,7 @@ impl Semantic {
 
     pub fn print_variable_symbol(&self) {
         println!("=========================Variable Symbol=========================");
-        println!("Variable Name   | Scope Name   |   Type    | Depth   | ScopeKind ");
+        println!("Variable Name   | Scope Name   |   Type    |  Depth  |  Kind  | In Where" );
         for (i, _) in self.v_symbol.var_keys.iter().enumerate() {
             let source_name_key = self.v_symbol.name_keys[i];
             let source_name = if source_name_key == NONE{
@@ -46,7 +46,7 @@ impl Semantic {
             let depth = scope_data.depth;
             let scope_kind = from_scope_kind_to_string(&scope_data.kind);
             println!(
-                "{:>8}{:>19}{:>12}{:>8}{:>15}",
+                "{:>8}{:>19}{:>12}{:>8}{:>13}",
                 var_name, source_name, var_type, depth, scope_kind
             );
         }

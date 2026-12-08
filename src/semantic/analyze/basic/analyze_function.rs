@@ -1,5 +1,5 @@
 use crate::semantic::center::sema::Semantic;
-use crate::semantic::symbol::data::kind_src::source_kind::SourceKind;
+use crate::semantic::symbol::data::kind_src::source_kind::LocateKind;
 use crate::semantic::symbol::data::typ::Type;
 use crate::semantic::symbol::StType::StType;
 use crate::semantic::type_check::data::type_state::TypeState;
@@ -37,7 +37,7 @@ impl Semantic {
                 self.symbol_insert_variable(
                     param_key,
                     param_type,
-                    SourceKind::Fn,
+                    LocateKind::Fn,
                     name_key,
                     1
                 )
