@@ -26,7 +26,7 @@ impl Semantic {
         //type_check
         if edges[2] != NONE {
             let actual_ty = self.type_check(declared_ty, edges[2], depth);
-            self.symbol_insert_variable(var_name_key, actual_ty, self.fn_key, self.scope_id,depth);
+            self.symbol_insert_variable(var_name_key, actual_ty, self.fn_name_key, self.scope_id, depth);
         }
     }
 

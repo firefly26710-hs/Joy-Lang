@@ -1,11 +1,9 @@
 use crate::parser::tree::data::node::Key;
 use crate::semantic::center::sema::Semantic;
 use crate::semantic::symbol::data::kind_src::source_info::LocateInfo;
-use crate::semantic::symbol::data::kind_src::source_kind::LocateKind;
-use crate::semantic::symbol::data::typ::Type;
 use crate::semantic::symbol::StType::StType;
 use crate::semantic::type_check::data::type_state::TypeState;
-use crate::semantic::type_check::helper::{is_in_same_set, mem_size};
+
 
 impl Semantic{
     pub fn symbol_insert_function(&mut self, func_key: Key, ret_type: StType) {
@@ -39,10 +37,11 @@ impl Semantic{
             let cur_depth = self.v_symbol.depths[i];
             let cur_func_name_key = self.v_symbol.locate[i].fn_name;
             let cur_func_scope_id = self.v_symbol.locate[i].scope_id;
+            dbg!(self.scope_id, cur_func_scope_id);
              if self.matches_str(var_key, self.v_symbol.var_keys[i])
-                 //&& self.matches_str(func_name_key, cur_func_name_key) &&
-                // // var_depth >= cur_depth &&
-                // scope_id == cur_func_scope_id
+                 && self.matches_str(self.fn_name_key, cur_func_name_key) &&
+                depth >= cur_depth &&
+                self.scope_id >= cur_func_scope_id
              {
                 return self.v_symbol.var_types[i];
             }

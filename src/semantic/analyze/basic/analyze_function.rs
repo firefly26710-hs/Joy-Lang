@@ -54,7 +54,7 @@ impl Semantic {
         }else{
             self.f_symbol.range.push(Interval::new(t_start as u32, t_end  as u32))
         }
-        self.fn_key = fn_name_key;
+        self.fn_name_key = fn_name_key;
         let scope_idx = self.edges[start..=end][len - 1];
         self.analyze_scope(scope_idx, 1);
         

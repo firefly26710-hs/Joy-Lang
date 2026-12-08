@@ -108,12 +108,12 @@ impl Semantic{
         for (i, key) in self.s_symbol.name_keys.iter().enumerate(){
             if self.matches_str(name_key, *key){
                 let (start, end) = self.s_symbol.range[i].get();
-                let m_names = &self.s_symbol.m_names[start..=end];
+                let m_names = &self.s_symbol.m_names[start..end];
                 let len = m_names.len();
                 for j in 0..len{
                     let m_name = m_names[j];
                     if self.matches_str(member_key, m_name){
-                        let m_type = self.s_symbol.m_types[start..=end][j];
+                        let m_type = self.s_symbol.m_types[start..end][j];
                         return m_type.as_type_state();
                     }
                 }

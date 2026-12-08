@@ -81,13 +81,13 @@ impl<'ctx> Codegen<'ctx>{
             let member_count = self
                 .semantic
                 .s_symbol
-                .m_names[m_start..=m_end]
+                .m_names[m_start..m_end]
                 .len();
 
 
             for i in 0..member_count{
                 let edges = &self.semantic.edges[start as usize..=end as usize];
-                let ty = self.semantic.s_symbol.m_types[m_start..=m_end][i];
+                let ty = self.semantic.s_symbol.m_types[m_start..m_end][i];
                 let expr = self.build_expr(edges[1 + i] as usize, &ty, depth);
 
                 let member_ptr = self
@@ -123,15 +123,15 @@ impl<'ctx> Codegen<'ctx>{
         let member_key = self.semantic.nodes[rhs_idx].key;
         let (m_start, m_end) = self
             .semantic.s_symbol.range[struct_idx].get();
-        let len = self.semantic.s_symbol.m_names[m_start..=m_end].len();
+        let len = self.semantic.s_symbol.m_names[m_start..m_end].len();
         for i in 0..len {
-            let cur_m_key = self.semantic.s_symbol.m_names[m_start..=m_end][i];
+            let cur_m_key = self.semantic.s_symbol.m_names[m_start..m_end][i];
             if self.semantic.matches_str(member_key, cur_m_key) {
                 let member_ptr = self
                     .builder
                     .build_struct_gep(struct_type, inst_ptr, i as u32, "member_ptr")
                     .unwrap();
-                let st_type = self.semantic.s_symbol.m_types[m_start..=m_end][i];
+                let st_type = self.semantic.s_symbol.m_types[m_start..m_end][i];
                 let type_context = self.get_type_context(&st_type);
                 return match st_type{
                     StType::BType(_) =>(self.builder.build_load(type_context, member_ptr, "member_val").unwrap(), Some(struct_key)),
