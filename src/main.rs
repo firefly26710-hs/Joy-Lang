@@ -31,41 +31,39 @@ fn main() {
     parser.build_tree();
     let mut semantic = Semantic::init(parser);
     semantic.analyze_tree();
-        // let context = Context::create();
-        // let mut llvm = Codegen::init(&context, semantic);
-        // llvm.compile();
-    //
-    //
-    // let engine = llvm.module.create_jit_execution_engine(OptimizationLevel::None).unwrap();
-    //
-    // unsafe {
-    //     let main_fn: inkwell::execution_engine::JitFunction<unsafe extern "C" fn()> =
-    //         engine.get_function("main").unwrap();
-    //
-    //     main_fn.call();
-    // }
+    let context = Context::create();
+    let mut llvm = Codegen::init(&context, semantic);
+    llvm.compile();
+
+
+    let engine = llvm.module.create_jit_execution_engine(OptimizationLevel::None).unwrap();
+
+    unsafe {
+        let main_fn: inkwell::execution_engine::JitFunction<unsafe extern "C" fn()> =
+            engine.get_function("main").unwrap();
+
+        main_fn.call();
+    }
 }
 
 #[test]
 fn diag_test() {
     let input = "
     struct A{
-        x : B,
-        y : i32,
-    }
-
-    struct B{
         x : i32,
         y : i32,
     }
 
-    fn add(x : A) = B{
-        return x.x;
+
+
+    fn add(x : A, y : i32) = i32{
+        return x.x + y;
     }
 
     fn main() = void{
-       var x = 1 + 1;
-       print(i32, x);
+       var x = A{1,2};
+       var y = add(x, 1);
+       print(i32, y);
     }
     "
     .to_string();

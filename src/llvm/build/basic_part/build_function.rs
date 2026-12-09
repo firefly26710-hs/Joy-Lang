@@ -127,7 +127,6 @@ impl<'ctx>Codegen<'ctx>{
 
         let expr_idx = edges[1];
 
-        dbg!(self.cur_fn_key);
         let ret_type = self.semantic.look_up_ret_type(self.cur_fn_key);
 
         if matches!(ret_type, StType::BType(Type::void)){
@@ -157,7 +156,7 @@ impl<'ctx>Codegen<'ctx>{
                 }
                 let len = self.semantic.f_symbol.args_type[m_start..m_end].len();
                 for j in 0..len{
-                    let expr_idx = self.semantic.edges[start..=end][1 + i] as usize;
+                    let expr_idx = self.semantic.edges[start..=end][1 + j] as usize;
                     let ty= &self.semantic.f_symbol.args_type[m_start..m_end][j].clone();
                     let val = &self.build_expr(expr_idx, ty, depth);
                     self.call_param_types.push(val.clone().into());
@@ -188,7 +187,7 @@ impl<'ctx>Codegen<'ctx>{
                 }
                 let len = self.semantic.f_symbol.args_type[m_start..m_end].len();
                 for j in 0..len{
-                    let expr_idx = self.semantic.edges[start as usize..=end as usize][1 + i] as usize;
+                    let expr_idx = self.semantic.edges[start as usize..=end as usize][1 + j] as usize;
                     let ty= &self.semantic.f_symbol.args_type[m_start..m_end][j].clone();
                     let val = self.build_expr(expr_idx, ty, depth);
                     self.call_param_types.push(val.into());

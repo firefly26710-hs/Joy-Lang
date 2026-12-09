@@ -5,7 +5,6 @@ use crate::parser::tree::data::ast::{NodeIdx, NONE};
 
 impl<'ctx> Codegen<'ctx>{
     pub fn build_scope(&mut self, stmts_idx : NodeIdx, depth : u8){
-        dbg!(self.scope_id);
         self.scope_id += 1;
         if stmts_idx == NONE{return;}
         let (a_start, a_end) = self.semantic.nodes[stmts_idx as usize].usize_get();

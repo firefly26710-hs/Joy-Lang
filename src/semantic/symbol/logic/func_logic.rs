@@ -57,7 +57,7 @@ impl Semantic{
                     if j == expr_number{
                         panic!("mismatch args number");
                     }
-                    let expr_idx = self.edges[range[0]..=range[1]][1 + i];
+                    let expr_idx = self.edges[range[0]..=range[1]][1 + j];
                     let arg_type = self.f_symbol.args_type[t_start..t_end][j];
                     self.type_check(&arg_type, expr_idx, depth);
                 }
