@@ -54,10 +54,14 @@ fn diag_test() {
         y : i32,
     }
 
+    fn add(x : A) = i32{
+        return x.x;
+    }
 
     fn main() = void{
-        var x = A{6, 7};
-        print(i32, x.x);
+       var x = A{3, 5};
+       var y = add(x);
+       print(i32, x.x);
     }
     "
     .to_string();

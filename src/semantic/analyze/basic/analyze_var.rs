@@ -42,7 +42,7 @@ impl Semantic {
         }
 
         let expr_idx = self.edges[start..=end][2];
-        let declared_type = match self.look_up_var_type(name_key, depth){
+        let declared_type = match self.look_up_var_type_state(name_key, depth){
             TypeState::UndefInt(_, _)   => StType::BType(Type::i32),
             TypeState::UndefFlt(_)      => StType::BType(Type::f64),
             TypeState::Bool(_)          => StType::BType(Type::bool),

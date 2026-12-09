@@ -31,10 +31,10 @@ impl<'ctx> Codegen<'ctx>{
                     let type_context  = self.get_type_context(m_type);
                     self.member_param_types.push(type_context);
                 },
-                Token::FuncKw=> {
-                    self.struct_name_range = Some([b_start, b_end]);
-                    self.build_function(edges[1 + i]);
-                },
+                // Token::FuncKw=> {
+                //     self.struct_name_range = Some([b_start, b_end]);
+                //     self.build_function(edges[1 + i]);
+                // },
 
                 _ => continue
             }
@@ -144,32 +144,32 @@ impl<'ctx> Codegen<'ctx>{
         unreachable!()
     }
 
-    pub fn build_struct_fn_call(&mut self, lhs : BasicValueEnum<'ctx>, struct_key : Option<Key>, rhs_idx : usize, depth : u8) -> (BasicValueEnum<'ctx>, Option<Key>){
-        let self_ptr = lhs.into_pointer_value();
-        self.call_param_types.push(self_ptr.into());
-        let(e_start, e_end) = self.semantic.nodes[rhs_idx].usize_get();
-
-        let edges = &self.semantic.edges[e_start..=e_end];
-        let func_name_key = self.semantic.nodes[edges[0] as usize].key;
-        let has_param = edges.len() > 1;
-        if has_param{
-            let param_count = edges.len() - 1;
-            let b_start = self.get_param_type_start(func_name_key);
-            for i in 0..param_count{
-                let expr_idx = self.semantic.edges[e_start..=e_end][1 + i] as usize;
-                let ty = &self.semantic.v_symbol.var_types[b_start + i].as_st_type();
-                let val = self.build_expr(expr_idx, &ty.clone(), depth);
-                self.call_param_types.push(val.into());
-            }
-        }
-        let func = self.get_func_ptr(func_name_key);
-        let (a_start, a_end) = self.semantic.intervals[func_name_key as usize].get();
-        let name_str = &self.semantic.input[a_start..a_end];
-        let func_call_val = self.builder.build_call(func, &self.call_param_types, format!("function.{name_str}").as_str()).unwrap();
-        self.call_param_types.clear();
-        (func_call_val.try_as_basic_value().unwrap_basic(), struct_key)
-
-    }
+    // pub fn build_struct_fn_call(&mut self, lhs : BasicValueEnum<'ctx>, struct_key : Option<Key>, rhs_idx : usize, depth : u8) -> (BasicValueEnum<'ctx>, Option<Key>){
+    //     let self_ptr = lhs.into_pointer_value();
+    //     self.call_param_types.push(self_ptr.into());
+    //     let(e_start, e_end) = self.semantic.nodes[rhs_idx].usize_get();
+    //
+    //     let edges = &self.semantic.edges[e_start..=e_end];
+    //     let func_name_key = self.semantic.nodes[edges[0] as usize].key;
+    //     let has_param = edges.len() > 1;
+    //     if has_param{
+    //         let param_count = edges.len() - 1;
+    //         let b_start = self.get_param_type_start(func_name_key);
+    //         for i in 0..param_count{
+    //             let expr_idx = self.semantic.edges[e_start..=e_end][1 + i] as usize;
+    //             let ty = &self.semantic.v_symbol.var_types[b_start + i].as_st_type();
+    //             let val = self.build_expr(expr_idx, &ty.clone(), depth);
+    //             self.call_param_types.push(val.into());
+    //         }
+    //     }
+    //     let func = self.get_func_ptr(func_name_key);
+    //     let (a_start, a_end) = self.semantic.intervals[func_name_key as usize].get();
+    //     let name_str = &self.semantic.input[a_start..a_end];
+    //     let func_call_val = self.builder.build_call(func, &self.call_param_types, format!("function.{name_str}").as_str()).unwrap();
+    //     self.call_param_types.clear();
+    //     (func_call_val.try_as_basic_value().unwrap_basic(), struct_key)
+    //
+    // }
 
     pub fn get_var_key(&self, idx : usize) -> Key{
         let tok = &self.semantic.nodes[idx].token;
@@ -193,7 +193,7 @@ impl<'ctx> Codegen<'ctx>{
             Token::Ident => {
                 let key = self.semantic.nodes[lhs_idx].key;
                 let var_type = self.semantic
-                    .look_up_var_type(key,  depth).as_st_type();
+                    .look_up_var_type_state(key, depth).as_st_type();
 
                 let name_key = match var_type {
                     StType::SType(key) => key,

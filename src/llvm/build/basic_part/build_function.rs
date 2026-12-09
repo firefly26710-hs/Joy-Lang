@@ -2,6 +2,7 @@ use inkwell::AddressSpace;
 use inkwell::types::{BasicType, BasicTypeEnum};
 use crate::llvm::codegen::Codegen;
 use inkwell::values::{BasicValueEnum, FunctionValue};
+use crate::parser::tree::data::ast::NONE;
 use crate::parser::tree::data::node::Key;
 use crate::semantic::symbol::data::typ::Type;
 use crate::semantic::symbol::StType::StType;
@@ -15,13 +16,11 @@ impl<'ctx>Codegen<'ctx>{
         let name_node = &self.semantic.nodes[edges[0] as usize];
 
         let name_key = name_node.key;
+        self.cur_fn_key = name_key;
         let (b_start, b_end) = self.semantic.intervals[name_key as usize].get();
         let name_str = &self.semantic.input[b_start..b_end];
 
         //creat function
-
-
-
         let has_param = edges.len() > 3;
         if has_param{
             let param_count = (edges.len() - 3) / 2;
@@ -51,7 +50,7 @@ impl<'ctx>Codegen<'ctx>{
                 Type::void => self.context.void_type().fn_type(&self.param_types, false),
                 _ => unreachable!()
             },
-            StType::SType(key) => self
+            StType::SType(_) => self
                 .context
                 .ptr_type(AddressSpace::default())
                 .fn_type(&self.param_types, false)
@@ -84,29 +83,28 @@ impl<'ctx>Codegen<'ctx>{
 
         let name_node = &self.semantic.nodes[edges[0] as usize];
         let name_key = name_node.key;
-        self.cur_fn_key = name_key;
+        self.semantic.fn_name_key = name_key;
         let func = self.get_func_ptr(name_key);
 
         //create entry
         let entry = self.context.append_basic_block(func, "entry");
         self.builder.position_at_end(entry);
         //build param
-        let mut offset  = 0;
         let has_param = edges.len() > 3;
 
         if has_param {
             let param_count = (edges.len() - 3) / 2;
 
             for i in 0..param_count {
-                let param_name_key = self.semantic.nodes[edges[1 + 2 * i] as usize].key;
-                let (start, end) = self.semantic.intervals[param_name_key as usize].get();
+                let arg_name_key = self.semantic.nodes[edges[1 + 2 * i] as usize].key;
+                let (start, end) = self.semantic.intervals[arg_name_key as usize].get();
                 let name_str = &self.semantic.input[start..end];
 
                 let param_type_key = self.semantic.nodes[edges[2 + 2 * i] as usize].key;
                 let param_type = &self.semantic.trans_to_st_type(param_type_key);
 
 
-                let param_value: BasicValueEnum<'ctx> = func.get_nth_param((offset + i) as u32).unwrap().into();
+                let param_value: BasicValueEnum<'ctx> = func.get_nth_param(i as u32).unwrap().into();
                 let param_type = self.get_type_context(param_type);
                 let alloc = self.builder.build_alloca(param_type, name_str).unwrap();
                 self.variables.push(alloc);
@@ -148,20 +146,24 @@ impl<'ctx>Codegen<'ctx>{
         let edges = &self.semantic.edges[start..=end];
         let name_node = &self.semantic.nodes[edges[0] as usize];
         let name_key = name_node.key;
-        let has_param = edges.len() > 1;
-        if has_param{
-            let param_count = edges.len() - 1;
-            let b_start = self.get_param_type_start(name_key);
-            for i in 0..param_count{
-                let expr_idx = self.semantic.edges[start..=end][1 + i] as usize;
-                let ty = &self.semantic.v_symbol.var_types[b_start + i].as_st_type();
-                let val = self.build_expr(expr_idx, &ty.clone(), depth);
-                self.call_param_types.push(val.into());
+
+        let len = self.semantic.f_symbol.func_keys.len();
+        for i in 0..len{
+            let cur_key = self.semantic.f_symbol.func_keys[i];
+            if self.semantic.matches_str(name_key, cur_key){
+                let (m_start, m_end) = self.semantic.f_symbol.range[i].get();
+                if m_start == m_end{
+                    break;
+                }
+                let len = self.semantic.f_symbol.args_type[m_start..m_end].len();
+                for j in 0..len{
+                    let expr_idx = self.semantic.edges[start..=end][1 + i] as usize;
+                    let ty= &self.semantic.f_symbol.args_type[m_start..m_end][j].clone();
+                    let val = &self.build_expr(expr_idx, ty, depth);
+                    self.call_param_types.push(val.clone().into());
+                }
             }
-
-
         }
-
         let func = self.get_func_ptr(name_key);
         let (a_start, a_end) = self.semantic.intervals[name_key as usize].get();
 
@@ -175,20 +177,24 @@ impl<'ctx>Codegen<'ctx>{
         let edges = &self.semantic.edges[start as usize..=end as usize];
         let name_node = &self.semantic.nodes[edges[0] as usize];
         let name_key = name_node.key;
-        let has_param = edges.len() > 1;
-        if has_param{
-            let param_count = edges.len() - 1;
-            let b_start = self.get_param_type_start(name_key);
-            for i in 0..param_count{
-                let expr_idx = self.semantic.edges[start as usize..=end as usize][1 + i] as usize;
-                let ty = &self.semantic.v_symbol.var_types[b_start + i].as_st_type();
-                let val = self.build_expr(expr_idx, &ty.clone(), depth);
-                self.call_param_types.push(val.into());
+
+        let len = self.semantic.f_symbol.func_keys.len();
+        for i in 0..len{
+            let cur_key = self.semantic.f_symbol.func_keys[i];
+            if self.semantic.matches_str(name_key, cur_key){
+                let (m_start, m_end) = self.semantic.f_symbol.range[i].get();
+                if m_start == m_end{
+                    break;
+                }
+                let len = self.semantic.f_symbol.args_type[m_start..m_end].len();
+                for j in 0..len{
+                    let expr_idx = self.semantic.edges[start as usize..=end as usize][1 + i] as usize;
+                    let ty= &self.semantic.f_symbol.args_type[m_start..m_end][j].clone();
+                    let val = self.build_expr(expr_idx, ty, depth);
+                    self.call_param_types.push(val.into());
+                }
             }
-
-
         }
-
         let func = self.get_func_ptr(name_key);
         let (a_start, a_end) = self.semantic.intervals[name_key as usize].get();
 

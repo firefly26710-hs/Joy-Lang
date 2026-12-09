@@ -15,9 +15,13 @@ impl<'ctx> Codegen<'ctx>{
         for i in (0..len).rev(){
             let curr_key = self.semantic.v_symbol.var_keys[i];
             let curr_depth = self.semantic.v_symbol.depths[i];
-            if self.semantic.matches_str(key, curr_key)
-                && depth == curr_depth{
-                    return self.semantic.v_symbol.var_types[i].as_st_type();
+            let fn_name = self.semantic.v_symbol.locate[i].fn_name;
+            let scope_id = self.semantic.v_symbol.locate[i].scope_id;
+            if self.semantic.matches_str(key, curr_key) &&
+                self.semantic.matches_str(fn_name, self.cur_fn_key) &&
+                depth == curr_depth &&
+                self.scope_id == scope_id{
+                return self.semantic.v_symbol.var_types[i];
             }
         }
 
@@ -33,26 +37,18 @@ impl<'ctx> Codegen<'ctx>{
         usize::MAX
     }
 
-    pub fn get_param_type_start(&self, name_key : Key) -> usize{
-        let len = self.semantic.v_symbol.var_types.len();
 
-        // for i in 0..len {
-        //     let scope_kind = &self.semantic.v_symbol.locate[i].fn_name;
-        //
-        //
-        //     let src_name_key = self.semantic.v_symbol.name_keys[i];
-        //     if self.semantic.matches_str(name_key, src_name_key) {
-        //         return i;
-        //     }
-        // }
-        //
-        usize::MAX
-    }
 
-    pub fn get_var_ptr(&self, input_key : Key) -> PointerValue<'ctx>{
-        for (i, key) in self.variables.iter().enumerate().rev(){
-            let cur_key = self.semantic.v_symbol.var_keys[i];
-            if self.semantic.matches_str(input_key, cur_key){
+    pub fn get_var_ptr(&self, input_key : Key, depth : u8) -> PointerValue<'ctx>{
+        for (i, _) in self.variables.iter().enumerate().rev(){
+            let curr_key = self.semantic.v_symbol.var_keys[i];
+            let curr_depth = self.semantic.v_symbol.depths[i];
+            let fn_name = self.semantic.v_symbol.locate[i].fn_name;
+            let scope_id = self.semantic.v_symbol.locate[i].scope_id;
+            if self.semantic.matches_str(input_key, curr_key) &&
+                self.semantic.matches_str(fn_name, self.cur_fn_key) &&
+                depth == curr_depth &&
+                self.scope_id == scope_id{
                 return self.variables[i];
             }
         }

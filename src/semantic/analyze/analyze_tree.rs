@@ -29,6 +29,6 @@ impl Semantic {
         }
         if self.error.has_error{ self.output_semantic_error(); }
 
-
+        self.v_symbol_put_st_type();
     }
 }

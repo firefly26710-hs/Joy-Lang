@@ -39,7 +39,7 @@ impl<'ctx> Codegen<'ctx>{
         let key = name_node.key;
         let (s_start, s_end) = self.get_str_interval(key);
 
-        let var_ptr = self.get_var_ptr(key);
+        let var_ptr = self.get_var_ptr(key, depth);
         let ty = &self.get_var_type(key, depth);
 
         let ty_context = self.get_type_context(ty);

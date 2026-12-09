@@ -16,7 +16,7 @@ impl Semantic {
             let name_start = var_name_interval.start as usize;
             let name_end = var_name_interval.end as usize;
             let var_name = &self.input[name_start..name_end];
-            let ty = &self.v_symbol.var_types[i];
+            let ty = &self.v_symbol.var_type_states[i];
             let var_type = &self.get_string(ty);
             let locate_data = &self.v_symbol.locate[i];
             let depth = self.v_symbol.depths[i];

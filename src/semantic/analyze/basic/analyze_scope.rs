@@ -6,7 +6,6 @@ use crate::semantic::center::sema::Semantic;
 impl Semantic{
     pub fn analyze_scope(&mut self, scope_idx : NodeIdx, depth : u8){
         self.scope_id += 1;
-
         let (start, end) = self.nodes[scope_idx as usize].usize_get();
         let len = self.edges[start..=end].len();
         for i in 0..len{

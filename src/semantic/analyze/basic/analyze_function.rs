@@ -29,6 +29,7 @@ impl Semantic {
 
         if has_param {
             let param_count = (len - 3) / 2;
+            self.scope_id += 1;
             for i in 0..param_count {
                 let param_idx = self.edges[start..=end][1 + 2 * i] as usize;
                 let type_idx = self.edges[start..=end][2 + 2 * i] as usize;
@@ -46,6 +47,7 @@ impl Semantic {
                     1
                 )
             }
+            self.scope_id -= 1;
         }
 
         let t_end = self.f_symbol.args_type.len();

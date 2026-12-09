@@ -62,7 +62,7 @@ impl<'ctx>Codegen<'ctx>{
                 Token::Ident => {
                     let (a_start, a_end) = self.semantic.intervals[key as usize].get();
                     let var_type = &self.get_var_type(key, depth);
-                    let alloc = self.get_var_ptr(key);
+                    let alloc = self.get_var_ptr(key, depth);
                     let basic_ty: BasicTypeEnum<'ctx> = self.identifier_type_mapping(var_type);
                     let name_str = &self.semantic.input[a_start ..a_end];
                     (self.builder.build_load(basic_ty, alloc, name_str).unwrap(), None)
@@ -114,9 +114,6 @@ impl<'ctx>Codegen<'ctx>{
                                 match rhs_tok{
                                     Token::Ident => {
                                        return  self.build_struct_member_take(lhs, lhs_idx, rhs_idx,struct_key, depth)
-                                    },
-                                    Token::FnCallKw=> {
-                                        return self.build_struct_fn_call(lhs, struct_key,rhs_idx, depth);
                                     },
                                     _ => unreachable!()
                                 }

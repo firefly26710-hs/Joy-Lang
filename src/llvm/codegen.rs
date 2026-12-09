@@ -32,13 +32,13 @@ pub struct Codegen<'ctx> {
     pub struct_key          : Key,
     pub struct_types        : Vec<StructType<'ctx>>,
     pub cur_struct_type     : Option<StructType<'ctx>>,
-    //pub in_struct           : bool,
     pub struct_name_range   : Option<[usize ; 2]>,
 
 
     pub current_fn          : Option<FunctionValue<'ctx>>,
     pub cur_fn_key          : Key,
-    pub ret_type            : Type
+    pub scope_id            : u32
+    //pub ret_type            : Type
 }
 
 impl<'ctx> Codegen<'ctx>{
@@ -69,12 +69,13 @@ impl<'ctx> Codegen<'ctx>{
             struct_types       : Vec::with_capacity(16),
             cur_struct_type    : None,
             member_param_types : Vec::with_capacity(16),
+
             //in_struct          : false,
             struct_name_range  : None,
 
             current_fn : None,
             cur_fn_key : NONE,
-            ret_type   : Type::void
+            scope_id   : 0
         }
     }
 
@@ -93,6 +94,8 @@ impl<'ctx> Codegen<'ctx>{
             }
         }
         let mut struct_count = 0;
+        self.semantic.scope_id = 0;
+        self.semantic.cur_fn = NONE;
         for i in 0..len {
             let edges = &self.semantic.edges[start..=end];
             let tok = &self.semantic.nodes[edges[i] as usize].token;

@@ -31,19 +31,17 @@ impl Semantic{
         false
     }
 
-    pub fn look_up_var_type(&mut self, var_key: Key, depth : u8) -> TypeState {
+    pub fn look_up_var_type_state(&mut self, var_key: Key, depth : u8) -> TypeState {
         let len = self.v_symbol.var_keys.len();
         for i in (0..len).rev() {
             let cur_depth = self.v_symbol.depths[i];
             let cur_func_name_key = self.v_symbol.locate[i].fn_name;
             let cur_func_scope_id = self.v_symbol.locate[i].scope_id;
-            dbg!(self.scope_id, cur_func_scope_id);
              if self.matches_str(var_key, self.v_symbol.var_keys[i])
                  && self.matches_str(self.fn_name_key, cur_func_name_key) &&
-                depth >= cur_depth &&
-                self.scope_id >= cur_func_scope_id
+                 (depth >= cur_depth || self.scope_id == cur_func_scope_id)
              {
-                return self.v_symbol.var_types[i];
+                return self.v_symbol.var_type_states[i];
             }
         }
         unreachable!()
@@ -59,14 +57,19 @@ impl Semantic{
         cur_depth: u8,
     ) {
         self.v_symbol.var_keys.push(var_key);
-        self.v_symbol.var_types.push(var_ty);
+        self.v_symbol.var_type_states.push(var_ty);
         self.v_symbol
             .locate
             .push(LocateInfo::new(fn_name_key, scope_id));
         self.v_symbol.depths.push(cur_depth);
-        //self.v_symbol.name_keys.push(scope_name_key);
 
         
+    }
+
+    pub fn v_symbol_put_st_type(&mut self){
+        for ts in &self.v_symbol.var_type_states{
+            self.v_symbol.var_types.push(ts.as_st_type());
+        }
     }
 
 }
