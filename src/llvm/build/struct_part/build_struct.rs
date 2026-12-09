@@ -192,9 +192,7 @@ impl<'ctx> Codegen<'ctx>{
         match tok{
             Token::Ident => {
                 let key = self.semantic.nodes[lhs_idx].key;
-                let var_type = self.semantic
-                    .look_up_var_type_state(key, depth).as_st_type();
-
+                let var_type = self.get_var_type(key, depth);
                 let name_key = match var_type {
                     StType::SType(key) => key,
                     _ => unreachable!()

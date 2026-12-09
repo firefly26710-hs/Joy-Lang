@@ -50,18 +50,22 @@ fn main() {
 fn diag_test() {
     let input = "
     struct A{
+        x : B,
+        y : i32,
+    }
+
+    struct B{
         x : i32,
         y : i32,
     }
 
-    fn add(x : A) = i32{
+    fn add(x : A) = B{
         return x.x;
     }
 
     fn main() = void{
-       var x = A{3, 5};
-       var y = add(x);
-       print(i32, x.x);
+       var x = 1 + 1;
+       print(i32, x);
     }
     "
     .to_string();

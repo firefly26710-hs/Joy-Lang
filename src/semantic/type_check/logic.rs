@@ -130,6 +130,7 @@ impl Semantic {
         is_reg_op : bool,
         var_depth : u8
     ) -> TypeState{
+        if expr_idx == NONE{return TypeState::Phi(NONE);}
         let node = &self.nodes[expr_idx as usize];
         let tok = &node.token;
         let key = node.key;
@@ -258,6 +259,7 @@ impl Semantic {
                                 let l_state = self.get_expr_type_state(l_idx, declared_type, false,  var_depth);
                                 let spc_key = match l_state{
                                     TypeState::SpcType(key) => key,
+                                    TypeState::Phi(key) => return TypeState::Phi(key),
                                     _ => unreachable!()
                                 };
                                 let r_tok = &self.nodes[r_idx as usize].token;

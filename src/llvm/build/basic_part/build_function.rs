@@ -83,7 +83,7 @@ impl<'ctx>Codegen<'ctx>{
 
         let name_node = &self.semantic.nodes[edges[0] as usize];
         let name_key = name_node.key;
-        self.semantic.fn_name_key = name_key;
+        self.cur_fn_key = name_key;
         let func = self.get_func_ptr(name_key);
 
         //create entry
@@ -127,8 +127,8 @@ impl<'ctx>Codegen<'ctx>{
 
         let expr_idx = edges[1];
 
+        dbg!(self.cur_fn_key);
         let ret_type = self.semantic.look_up_ret_type(self.cur_fn_key);
-
 
         if matches!(ret_type, StType::BType(Type::void)){
             self.builder.build_return(None).unwrap();
