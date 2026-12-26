@@ -187,7 +187,7 @@ impl IssueInfo for ScopeIssue{
 impl IssueInfo for TypeIssue{
     fn get_issue_info(&self) -> String {
         match self{
-            TypeIssue::MismatchBetweenOpLiteral {
+            TypeIssue::WrongLiteralCombine {
                 op_string,
                 correct_literal_type,
                 error_literal_type,
@@ -202,23 +202,21 @@ impl IssueInfo for TypeIssue{
                     format!("cannot multiply {correct_literal_type} to {error_literal_type}")
                 }
                 "/" => {
-                    format!("cannot add {correct_literal_type} to {error_literal_type}")
+                    format!("cannot divide {correct_literal_type} by {error_literal_type}")
                 }
                 ">" | ">=" | "<" | "<=" | "==" => {
                     format!("cannot compare {correct_literal_type} with {error_literal_type}")
+                },
+                "and" => {
+                    format!("cannot logic and {correct_literal_type} with {error_literal_type}")
+                },
+                "or"  => {
+                    format!("cannot logic or {correct_literal_type} with {error_literal_type}")
                 }
                 _ => {
                     unreachable!()
                 },
-            }
-                .to_string(),
-            TypeIssue::MismatchBetweenLiteralOpLiteral {
-                op_string,
-                left_literal_type,
-                right_literal_type,
-            } => {
-                format!("cannot '{op_string}' with {left_literal_type} and {right_literal_type}")
-            }
+            }.to_string(),
             TypeIssue::LiteralOutOfRange {
                 expected_type_string,
             } => {

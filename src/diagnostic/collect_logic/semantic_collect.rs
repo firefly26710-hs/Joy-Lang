@@ -115,32 +115,7 @@ impl Semantic{
 
 //TypeIssue
 impl Semantic {
-    pub fn error_between_literal_op_literal(
-        &mut self,
-        op_key: usize,
-        l_node_type: StType,
-        r_node_type: StType,
-    )
-    {
-        self.error.has_error = true;
-        let mut strings = Vec::new();
-
-        let interval = self.intervals[op_key].clone();
-        let op_string = self.as_string(op_key);
-        let l_type = self.from_type_to_string(l_node_type);
-        let r_type = self.from_type_to_string(r_node_type);
-        strings.push(l_type);
-        strings.push(r_type);
-        strings.push(op_string);
-
-        assert_eq!(strings.len(), 3);
-        self.error.push_token_msg_data(
-            op_key, interval, strings, 3, 0
-        );
-
-    }
-
-    pub fn error_mismatch_type_between_op_literal(
+    pub fn error_literal_combine(
         &mut self,
         op_key: usize,
         corr_type  : StType,
@@ -153,25 +128,26 @@ impl Semantic {
 
         let interval = self.intervals[op_key].clone();
         let op_string = self.as_string(op_key);
-        let l_type = self.from_type_to_string(corr_type);
-        let r_type = self.from_type_to_string(error_type);
+        let l_type = self.from_type_to_typestate_string(&corr_type);
+        let r_type = self.from_type_to_typestate_string(&error_type);
         strings.push(l_type);
         strings.push(r_type);
         strings.push(op_string);
 
         assert_eq!(strings.len(), 3);
         self.error.push_token_msg_data(
-            op_key, interval, strings, 3, 1
+            op_key, interval, strings, 3, 0
         );
 
     }
 
-    pub fn error_literal_out_of_range(&mut self, wrong_literal_key: usize, expected_type: &StType)
+    pub fn error_literal_out_of_range(&mut self, wrong_expr: usize, expected_type: &StType)
     {
         self.error.has_error = true;
 
         let mut strings = Vec::new();
-        let interval = self.intervals[wrong_literal_key].clone();
+        let (token_start, token_end) = self.get_min_and_max_key(wrong_expr);
+        let (start, end) = (self.intervals[token_start].start, self.intervals[token_end].end);
         let expected_type_string = self.from_type_to_string(*expected_type);
         strings.push(IGNORE.to_string());
         strings.push(expected_type_string);
@@ -179,7 +155,7 @@ impl Semantic {
 
         assert_eq!(strings.len(), 2);
         self.error.push_token_msg_data(
-            wrong_literal_key, interval , strings, 3, 2
+            wrong_expr, Interval::new(start, end), strings, 3, 1
         );
     }
 
@@ -192,35 +168,13 @@ impl Semantic {
         let expected_type_string = self.from_type_to_string(*expected_type);
         strings.push(IGNORE.to_string());
         strings.push(expected_type_string);
-        assert_eq!(strings.len(), 2);
-        self.error.push_token_msg_data(
-            wrong_var_key, interval, strings, 3, 2
-        )
-    }
-
-    pub fn error_mismatch_between_literal_literal(
-            &mut self,
-            op_key: usize,
-            correct_literal_type: StType,
-            error_literal_type: StType,
-    )
-    {
-        self.error.has_error = true;
-
-        let mut strings = Vec::new();
-        let interval = self.intervals[op_key].clone();
-        let expected_type = self.from_type_to_string(correct_literal_type);
-        let actual_type = self.from_type_to_string(error_literal_type);
-        strings.push(expected_type);
-        strings.push(actual_type);
 
         assert_eq!(strings.len(), 2);
         self.error.push_token_msg_data(
-            op_key, interval, strings, 3, 3
+            wrong_var_key, interval, strings, 3, 1
         )
-
     }
-
+    
 
     pub fn error_variable_mismatch_type(
             &mut self,
@@ -240,17 +194,17 @@ impl Semantic {
 
         assert_eq!(strings.len(), 2);
         self.error.push_token_msg_data(
-            wrong_key, interval, strings, 3, 3
+            wrong_key, interval, strings, 3, 2
         )
     }
 
 
 
     pub fn error_mismatch_expression_type(
-            &mut self,
-            expr_idx: usize,
-            declared_type: &StType,
-            expr_type: &StType,
+        &mut self,
+        expr_idx: usize,
+        expected_type : &StType,
+        expr_type     : &StType,
     )
     {
         self.error.has_error = true;
@@ -260,14 +214,14 @@ impl Semantic {
         let start = self.intervals[start_key].start;
         let end = self.intervals[end_key].end;
 
-        let expected_type = self.from_type_to_string(*declared_type).to_string();
+        let expected_type = self.from_type_to_string(*expected_type).to_string();
         let actual_type = self.from_type_to_string(*expr_type).to_string();
         strings.push(expected_type);
         strings.push(actual_type);
 
         assert_eq!(strings.len(), 2);
         self.error.push_token_msg_data(
-            start_key, Interval::new(start, end), strings, 3, 3
+            start_key, Interval::new(start, end), strings, 3, 2
         );
     }
 
@@ -286,7 +240,7 @@ impl Semantic {
         assert_eq!(strings.len(), 2);
 
         self.error.push_token_msg_data(
-            start_key, Interval::new(start, end), strings, 3, 4
+            start_key, Interval::new(start, end), strings, 3, 3
         );
     }
     
@@ -313,7 +267,7 @@ impl Semantic {
         strings.push(op_string);
 
         self.error.push_token_msg_data(
-            start_key, Interval::new(start, end), strings, 3, 5
+            start_key, Interval::new(start, end), strings, 3, 4
         );
         
     }

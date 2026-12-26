@@ -43,15 +43,10 @@ pub enum ScopeIssue {
 
 #[derive(Debug, Clone, PartialEq)]
 pub enum TypeIssue {
-    MismatchBetweenOpLiteral {
+    WrongLiteralCombine {
         op_string: String,
         correct_literal_type: String,
         error_literal_type: String,
-    },
-    MismatchBetweenLiteralOpLiteral {
-        op_string: String,
-        left_literal_type: String,
-        right_literal_type: String,
     },
     LiteralOutOfRange {
         expected_type_string: String,

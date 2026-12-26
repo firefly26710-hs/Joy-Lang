@@ -11,6 +11,8 @@ impl Semantic {
         state_a: &TypeState,
         state_b: &TypeState,
         op_key: Key,
+        lhs   : usize,
+        rhs   : usize
     ) -> TypeState {
         match (state_a, state_b) {
             (TypeState::UndefInt(l_key, l_is_neg), r_typestate) => {
@@ -26,14 +28,14 @@ impl Semantic {
                     },
                     TypeState::UndefFlt(r_key) => {
                         let r_ty = self.parse_flt_type(*r_key);
-                        self.error_mismatch_type_between_op_literal(
+                        self.error_literal_combine(
                             op_key as usize, l_ty.as_st_type(), r_ty.as_st_type()
                         );
                         TypeState::Phi(op_key)
                     },
                     TypeState::Bool(_) => {
                         let r_ty = Type::bool;
-                        self.error_mismatch_type_between_op_literal(
+                        self.error_literal_combine(
                             op_key as usize, l_ty.as_st_type(), r_ty.as_st_type()
                         );
                         TypeState::Phi(op_key)
@@ -41,15 +43,15 @@ impl Semantic {
                     TypeState::DefType(ty) => {
                         let r_ty = ty;
                         if !is_in_same_set(l_ty, r_ty) {
-                            self.error_mismatch_between_literal_literal(
-                                *l_key as usize, l_ty.as_st_type(), r_ty.as_st_type()
+                            self.error_mismatch_expression_type(
+                                lhs, &l_ty.as_st_type(), &r_ty.as_st_type()
                             );
-                            return TypeState::Phi(op_key);
+                            return TypeState::DefType(ty.clone());
                         }
 
                         if mem_size(l_ty) > mem_size(r_ty) {
                             self.error_literal_out_of_range(
-                                op_key as usize, &StType::BType(*r_ty)
+                                lhs, &StType::BType(*r_ty)
                             )
                         }
 
@@ -57,7 +59,7 @@ impl Semantic {
                     },
                     TypeState::SpcType(key) => {
                         let r_ty = TypeState::SpcType(*key);
-                        self.error_mismatch_type_between_op_literal(
+                        self.error_literal_combine(
                             op_key as usize, l_ty.as_st_type(), r_ty.as_st_type()
                         );
 
@@ -72,7 +74,7 @@ impl Semantic {
                 match r_typestate {
                     TypeState::UndefInt(r_key, r_is_neg) => {
                         let r_ty = self.parse_int_type(*r_key, *r_is_neg);
-                        self.error_mismatch_type_between_op_literal(
+                        self.error_literal_combine(
                             op_key as usize, l_ty.as_st_type(), r_ty.as_st_type()
                         );
                         TypeState::Phi(op_key)
@@ -87,7 +89,7 @@ impl Semantic {
                     },
                     TypeState::Bool(_) => {
                         let r_ty = Type::bool;
-                        self.error_mismatch_type_between_op_literal(
+                        self.error_literal_combine(
                             op_key as usize, l_ty.as_st_type(), r_ty.as_st_type()
                         );
                         TypeState::Phi(op_key)
@@ -95,15 +97,15 @@ impl Semantic {
                     TypeState::DefType(ty) => {
                         let r_ty = ty;
                         if !is_in_same_set(l_ty, r_ty) {
-                            self.error_mismatch_between_literal_literal(
-                                *l_key as usize, l_ty.as_st_type(), r_ty.as_st_type()
+                            self.error_mismatch_expression_type(
+                                lhs, &l_ty.as_st_type(), &r_ty.as_st_type()
                             );
-                            return TypeState::Phi(op_key);
+                            return TypeState::DefType(ty.clone());
                         }
 
                         if mem_size(&l_ty) > mem_size(r_ty) {
                             self.error_literal_out_of_range(
-                                op_key as usize, &StType::BType(*r_ty)
+                                lhs, &StType::BType(*r_ty)
                             )
                         }
 
@@ -111,7 +113,7 @@ impl Semantic {
                     },
                     TypeState::SpcType(key) => {
                         let r_ty = TypeState::SpcType(*key);
-                        self.error_mismatch_type_between_op_literal(
+                        self.error_literal_combine(
                             op_key as usize, l_ty.as_st_type(), r_ty.as_st_type()
                         );
 
@@ -126,21 +128,20 @@ impl Semantic {
                 match r_typestate {
                     TypeState::UndefInt(r_key, r_is_neg) => {
                         let r_ty = self.parse_int_type(*r_key, *r_is_neg);
-                        self.error_mismatch_type_between_op_literal(
+                        self.error_literal_combine(
                             op_key as usize, r_ty.as_st_type(), l_ty.as_st_type()
                         );
                         TypeState::Phi(op_key)
                     },
                     TypeState::UndefFlt(r_key) => {
                         let r_ty = self.parse_flt_type(*r_key);
-                        self.error_mismatch_type_between_op_literal(
+                        self.error_literal_combine(
                             op_key as usize, l_ty.as_st_type(), r_ty.as_st_type()
                         );
                         TypeState::Phi(op_key)
                     },
                     TypeState::Bool(_) => {
-                        let r_ty = Type::bool;
-                        self.error_between_literal_op_literal(
+                        self.error_literal_combine(
                             op_key as usize, Type::bool.as_st_type(), Type::bool.as_st_type()
                         );
                         TypeState::Phi(op_key)
@@ -148,20 +149,19 @@ impl Semantic {
                     TypeState::DefType(ty) => {
                         let r_ty = ty;
                         if is_in_same_set(&l_ty, r_ty) {
-                            self.error_between_literal_op_literal(
-                                op_key as usize, l_ty.as_st_type(), r_ty.as_st_type()
+                            self.error_literal_combine(
+                                op_key as usize, r_ty.as_st_type(), l_ty.as_st_type()
                             );
-                            return TypeState::Phi(op_key);
+                            return TypeState::DefType(ty.clone());
                         }
-
-                        self.error_mismatch_type_between_op_literal(
-                            op_key as usize, r_ty.as_st_type(), l_ty.as_st_type()
+                       self.error_mismatch_expression_type(
+                            lhs, &r_ty.as_st_type(), &l_ty.as_st_type()
                         );
-                        TypeState::Phi(op_key)
+                        TypeState::DefType(ty.clone())
                     },
                     TypeState::SpcType(key) => {
                         let r_ty = TypeState::SpcType(*key);
-                        self.error_mismatch_type_between_op_literal(
+                        self.error_literal_combine(
                             op_key as usize, l_ty.as_st_type(), r_ty.as_st_type()
                         );
 
@@ -176,68 +176,70 @@ impl Semantic {
                     TypeState::UndefInt(r_key, r_is_neg) => {
                         let r_ty = &self.parse_int_type(*r_key, *r_is_neg);
                         if !is_in_same_set(l_ty, r_ty) {
-                            self.error_mismatch_between_literal_literal(
-                                op_key as usize, l_ty.as_st_type(), r_ty.as_st_type()
+                            self.error_literal_combine(
+                                op_key as usize, r_ty.as_st_type(), l_ty.as_st_type()
                             );
-                            return TypeState::Phi(op_key);
+                            return TypeState::DefType(l_ty.clone());
                         }
 
-                        if mem_size(l_ty) > mem_size(r_ty) {
+                        if mem_size(l_ty) < mem_size(r_ty) {
                             self.error_literal_out_of_range(
-                                op_key as usize, &StType::BType(*r_ty)
+                                rhs, &StType::BType(*r_ty)
                             )
                         }
 
-                        TypeState::DefType(ty.clone())
+                         TypeState::DefType(l_ty.clone())
                     },
                     TypeState::UndefFlt(r_key) => {
                         let r_ty = &self.parse_flt_type(*r_key);
                         if !is_in_same_set(l_ty, r_ty) {
-                            self.error_mismatch_between_literal_literal(
-                                op_key as usize, l_ty.as_st_type(), r_ty.as_st_type()
+                            self.error_mismatch_expression_type(
+                                rhs, &l_ty.as_st_type(), &r_ty.as_st_type()
                             );
-                            return TypeState::Phi(op_key);
+                            return TypeState::DefType(l_ty.clone());
                         }
 
-                        if mem_size(l_ty) > mem_size(r_ty) {
+                        if mem_size(l_ty) < mem_size(r_ty) {
                             self.error_literal_out_of_range(
-                                op_key as usize, &StType::BType(*r_ty)
+                                rhs, &StType::BType(*r_ty)
                             )
                         }
 
-                        TypeState::DefType(ty.clone())
+                        TypeState::DefType(l_ty.clone())
                     },
                     TypeState::Bool(_) => {
                         let r_ty = &Type::bool;
                         if is_in_same_set(l_ty, r_ty) {
-                            self.error_between_literal_op_literal(
+                            self.error_literal_combine(
                                 op_key as usize, l_ty.as_st_type(), r_ty.as_st_type()
                             );
-                            return TypeState::Phi(op_key);
+                            return TypeState::DefType(l_ty.clone());
                         }
 
-                        self.error_mismatch_type_between_op_literal(
-                            op_key as usize, l_ty.as_st_type(), r_ty.as_st_type()
+                        self.error_mismatch_expression_type(
+                            rhs, &l_ty.as_st_type(), &r_ty.as_st_type()
                         );
-                        TypeState::Phi(op_key)
+                        TypeState::DefType(l_ty.clone())
                     },
                     TypeState::DefType(r_ty) => {
                         if !is_in_same_set(l_ty, r_ty) {
-                            self.error_mismatch_between_literal_literal(
+                            self.error_literal_combine(
                                 op_key as usize, l_ty.as_st_type(), r_ty.as_st_type()
                             );
-                            return TypeState::Phi(op_key);
+                            return TypeState::DefType(l_ty.clone());
                         }
 
                         if mem_size(l_ty) < mem_size(r_ty) {
-                            panic!("Mismatch Type {:?} ", l_ty)
+                            self.error_literal_out_of_range(
+                                rhs, &l_ty.as_st_type()
+                            );
                         }
 
                         TypeState::DefType(l_ty.clone())
                     },
                     TypeState::SpcType(key) => {
                         let r_ty = TypeState::SpcType(*key);
-                        self.error_mismatch_type_between_op_literal(
+                        self.error_literal_combine(
                             op_key as usize, l_ty.as_st_type(), r_ty.as_st_type()
                         );
 
@@ -251,7 +253,7 @@ impl Semantic {
                 match r_typestate{
                     TypeState::UndefInt(r_key, r_is_neg) => {
                         let r_ty = &self.parse_int_type(*r_key, *r_is_neg);
-                        self.error_mismatch_type_between_op_literal(
+                        self.error_literal_combine(
                             op_key as usize, r_ty.as_st_type(), l_ty.as_st_type()
                         );
 
@@ -259,7 +261,7 @@ impl Semantic {
                     },
                     TypeState::UndefFlt(r_key) => {
                         let r_ty = &self.parse_flt_type(*r_key);
-                        self.error_mismatch_type_between_op_literal(
+                        self.error_literal_combine(
                             op_key as usize, r_ty.as_st_type(), l_ty.as_st_type()
                         );
 
@@ -267,32 +269,25 @@ impl Semantic {
                     },
                     TypeState::Bool(_) => {
                         let r_ty = &Type::bool;
-                        self.error_mismatch_type_between_op_literal(
+                        self.error_literal_combine(
                             op_key as usize, r_ty.as_st_type(), l_ty.as_st_type()
                         );
 
                         TypeState::Phi(op_key)
                     },
                     TypeState::DefType(r_ty) => {
-                        self.error_mismatch_type_between_op_literal(
+                        self.error_literal_combine(
                             op_key as usize, r_ty.as_st_type(), l_ty.as_st_type()
                         );
 
-                        TypeState::Phi(op_key)
+                        TypeState::DefType(*r_ty)
                     },
                     TypeState::SpcType(r_key) => {
-                        let l_key = *l_key;
-                        let r_key = *r_key;
-                        if self.matches_str(l_key, r_key){
-                            TypeState::SpcType(l_key)
-                        }else{
-                            let r_ty = TypeState::SpcType(r_key);
-                            self.error_mismatch_type_between_op_literal(
-                                op_key as usize, l_ty.as_st_type(), r_ty.as_st_type()
-                            );
-                            TypeState::Phi(op_key)
-                        }
-
+                        let r_ty = TypeState::SpcType(*r_key);
+                        self.error_literal_combine(
+                            op_key as usize, l_ty.as_st_type(), r_ty.as_st_type()
+                        );
+                        TypeState::Phi(op_key)
                     },
                     TypeState::Phi(_) => TypeState::Phi(op_key)
                 }

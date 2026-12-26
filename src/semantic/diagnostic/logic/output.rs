@@ -76,7 +76,7 @@ impl Semantic {
         let yellow_notices = no_color_notices.yellow();
 
         let info = match issue {
-            TypeIssue::MismatchBetweenOpLiteral {
+            TypeIssue::WrongLiteralCombine {
                 op_string,
                 correct_literal_type,
                 error_literal_type,
@@ -99,13 +99,6 @@ impl Semantic {
                 _ => unreachable!(),
             }
             .to_string(),
-            TypeIssue::MismatchBetweenLiteralOpLiteral {
-                op_string,
-                left_literal_type,
-                right_literal_type,
-            } => {
-                format!("cannot '{op_string}' with {left_literal_type} and {right_literal_type}")
-            }
             TypeIssue::LiteralOutOfRange {
                 expected_type_string,
             } => {

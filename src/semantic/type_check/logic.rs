@@ -1,3 +1,4 @@
+use inkwell::llvm_sys::lto::lto_module_has_ctor_dtor;
 use crate::lexer::tokenizer::source::token::Token;
 use crate::parser::tree::data::ast::{NONE, NodeIdx};
 use crate::semantic::center::sema::Semantic;
@@ -268,7 +269,9 @@ impl Semantic {
                                 self.get_expr_type_state(l_idx, declared_type, true, var_depth);
                             let r_state =
                                 self.get_expr_type_state(r_idx, declared_type, true, var_depth);
-                            self.check_regular_op_matches(&l_state, &r_state, key)
+                            self.check_regular_op_matches(
+                                &l_state, &r_state, key, l_idx as usize, r_idx as usize
+                            )
                         }
                         Token::Grt
                         | Token::GrtEq
@@ -280,14 +283,17 @@ impl Semantic {
                                 self.get_expr_type_state(l_idx, declared_type, false, var_depth);
                             let r_state =
                                 self.get_expr_type_state(r_idx, declared_type, false, var_depth);
-                            self.check_comparison_op_matches(&l_state, &r_state, key)
+                            self.check_comparison_op_matches(
+                                &l_state, &r_state, key, l_idx as usize, r_idx as usize
+                            )
                         }
                         Token::LogicAnd | Token::LogicOr => {
                             let l_state =
                                 self.get_expr_type_state(l_idx, declared_type, false, var_depth);
                             let r_state =
                                 self.get_expr_type_state(r_idx, declared_type, false, var_depth);
-                            self.check_binary_op_matches(&l_state, &r_state, key)
+                            
+                            self.check_binary_op_matches(&l_state, &r_state, key, )
                         }
                         Token::Dot => {
                             let l_state =

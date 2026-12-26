@@ -148,40 +148,32 @@ impl BuildIssue for TypeIssue{
         match id {
             0 => {
                 assert_eq!(strings.len(), 3);
-                TypeIssue::MismatchBetweenLiteralOpLiteral {
-                    op_string : strings[2].to_string(),
-                    left_literal_type : strings[0].to_string(),
-                    right_literal_type: strings[1].to_string(),
-                }
-            },
-            1 => {
-                assert_eq!(strings.len(), 3);
-                TypeIssue::MismatchBetweenOpLiteral {
+                TypeIssue::WrongLiteralCombine {
                     op_string : strings[2].to_string(),
                     correct_literal_type : strings[0].to_string(),
                     error_literal_type   : strings[1].to_string(),
                 }
             },
-            2 => {
+            1 => {
                 assert_eq!(strings.len(), 2);
                 TypeIssue::LiteralOutOfRange {
                     expected_type_string : strings[1].to_string()
                 }
             },
-            3 => {
+            2 => {
                 assert_eq!(strings.len(), 2);
                 TypeIssue::MismatchType {
                     expected_type : strings[0].to_string(),
                     actual_type   : strings[1].to_string()
                 }
             },
-            4 => {
+            3 => {
                 assert_eq!(strings.len(), 2);
                 TypeIssue::ExpressionOutOfRange {
                     expected_type_string : strings[1].to_string()
                 }
             },
-            5 => {
+            4 => {
                 assert_eq!(strings.len(), 3);
                 TypeIssue::UnaryMismatchType {
                     unary_op : strings[3].to_string(),

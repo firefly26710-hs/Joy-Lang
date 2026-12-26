@@ -26,12 +26,16 @@ fn main() {
     file.read_to_string(&mut input)
         .expect("Failed Read to String");
     input.push_str("\n\0\0\0");
+
     let mut lexer = Lexer::init(input, args[1].to_string());
     lexer.tokenize();
+
     let mut parser = Parser::init(lexer);
     parser.build_tree();
+
     let mut semantic = Semantic::init(parser);
     semantic.analyze_tree();
+
     let context = Context::create();
     let mut llvm = Codegen::init(&context, semantic);
     llvm.compile();
@@ -56,35 +60,35 @@ fn diag_test() {
         x : i32,
     }
     fn main() = void{
-       var x = A{67};
-       var y = 1 > x;
+       var x = 1 + 1 / 3.5;
     }
     "
     .to_string();
     let input = input + "\n\0\0\0";
     let mut lexer = Lexer::init(input, "main.joy".to_string());
     lexer.tokenize();
+
     let mut parser = Parser::init(lexer);
     parser.build_tree();
-    parser.print_node();
+
     let mut semantic = Semantic::init(parser);
     semantic.analyze_tree();
     semantic.print_variable_symbol();
 
-    // let context = Context::create();
-    // let mut llvm = Codegen::init(&context, semantic);
-    // llvm.compile();
-    // llvm.module.print_to_stderr();
-    //
-    // let engine = llvm
-    //     .module
-    //     .create_jit_execution_engine(OptimizationLevel::None)
-    //     .unwrap();
-    //
-    // unsafe {
-    //     let main_fn: inkwell::execution_engine::JitFunction<unsafe extern "C" fn()> =
-    //         engine.get_function("main").unwrap();
-    //
-    //     main_fn.call();
-    // }
+    let context = Context::create();
+    let mut llvm = Codegen::init(&context, semantic);
+    llvm.compile();
+    llvm.module.print_to_stderr();
+
+    let engine = llvm
+        .module
+        .create_jit_execution_engine(OptimizationLevel::None)
+        .unwrap();
+
+    unsafe {
+        let main_fn: inkwell::execution_engine::JitFunction<unsafe extern "C" fn()> =
+            engine.get_function("main").unwrap();
+
+        main_fn.call();
+    }
 }

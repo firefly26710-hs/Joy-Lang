@@ -13,11 +13,25 @@
   <component name="ChangeListManager">
     <list default="true" id="de8d06d8-26bf-44f7-8fa3-8534debefe3c" name="Changes" comment="">
       <change beforePath="$PROJECT_DIR$/.idea/workspace.xml" beforeDir="false" afterPath="$PROJECT_DIR$/.idea/workspace.xml" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/src/diagnostic/collect_logic/define.rs" beforeDir="false" afterPath="$PROJECT_DIR$/src/diagnostic/collect_logic/define.rs" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/src/diagnostic/collect_logic/helper.rs" beforeDir="false" afterPath="$PROJECT_DIR$/src/diagnostic/collect_logic/helper.rs" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/src/diagnostic/collect_logic/semantic_collect.rs" beforeDir="false" afterPath="$PROJECT_DIR$/src/diagnostic/collect_logic/semantic_collect.rs" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/src/diagnostic/diag_logic/func_issue_handling.rs" beforeDir="false" />
+      <change beforePath="$PROJECT_DIR$/src/diagnostic/diag_logic/helper.rs" beforeDir="false" />
+      <change beforePath="$PROJECT_DIR$/src/diagnostic/diag_logic/mod.rs" beforeDir="false" />
+      <change beforePath="$PROJECT_DIR$/src/diagnostic/diag_logic/parser_diag.rs" beforeDir="false" />
+      <change beforePath="$PROJECT_DIR$/src/diagnostic/diag_logic/scope_issue_handling.rs" beforeDir="false" />
+      <change beforePath="$PROJECT_DIR$/src/diagnostic/diag_logic/type_issue_handling.rs" beforeDir="false" />
+      <change beforePath="$PROJECT_DIR$/src/diagnostic/mod.rs" beforeDir="false" afterPath="$PROJECT_DIR$/src/diagnostic/mod.rs" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/src/diagnostic/output_logic/define.rs" beforeDir="false" afterPath="$PROJECT_DIR$/src/diagnostic/output_logic/define.rs" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/src/diagnostic/source/issue.rs" beforeDir="false" afterPath="$PROJECT_DIR$/src/diagnostic/source/issue.rs" afterDir="false" />
       <change beforePath="$PROJECT_DIR$/src/main.rs" beforeDir="false" afterPath="$PROJECT_DIR$/src/main.rs" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/src/semantic/analyze/analyze_tree.rs" beforeDir="false" afterPath="$PROJECT_DIR$/src/semantic/analyze/analyze_tree.rs" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/src/semantic/diagnostic/logic/output.rs" beforeDir="false" afterPath="$PROJECT_DIR$/src/semantic/diagnostic/logic/output.rs" afterDir="false" />
       <change beforePath="$PROJECT_DIR$/src/semantic/type_check/binary_op.rs" beforeDir="false" afterPath="$PROJECT_DIR$/src/semantic/type_check/binary_op.rs" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/src/semantic/type_check/helper.rs" beforeDir="false" afterPath="$PROJECT_DIR$/src/semantic/type_check/helper.rs" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/target/.rustc_info.json" beforeDir="false" afterPath="$PROJECT_DIR$/target/.rustc_info.json" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/src/semantic/type_check/comparison_op.rs" beforeDir="false" afterPath="$PROJECT_DIR$/src/semantic/type_check/comparison_op.rs" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/src/semantic/type_check/data/type_state.rs" beforeDir="false" afterPath="$PROJECT_DIR$/src/semantic/type_check/data/type_state.rs" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/src/semantic/type_check/logic.rs" beforeDir="false" afterPath="$PROJECT_DIR$/src/semantic/type_check/logic.rs" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/src/semantic/type_check/regular_op_part.rs" beforeDir="false" afterPath="$PROJECT_DIR$/src/semantic/type_check/regular_op_part.rs" afterDir="false" />
     </list>
     <option name="SHOW_DIALOG" value="false" />
     <option name="HIGHLIGHT_CONFLICTS" value="true" />
