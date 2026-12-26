@@ -76,7 +76,7 @@ pub fn in_range(ty: &Type, min: i32, max: i32) -> bool {
 
 pub fn mem_size(ty: &Type) -> i32 {
     match ty {
-        Type::bool => 0,
+        Type::bool => 0, // only 1 bit in memory, so we define -
         Type::i8 => 1,
         Type::i16 => 2,
         Type::i32 => 3,

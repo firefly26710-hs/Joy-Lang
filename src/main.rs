@@ -57,7 +57,7 @@ fn diag_test() {
     }
     fn main() = void{
        var x = A{67};
-       var y = 1 + x;
+       var y = 1 > x;
     }
     "
     .to_string();
