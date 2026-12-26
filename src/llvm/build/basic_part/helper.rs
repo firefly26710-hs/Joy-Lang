@@ -51,7 +51,7 @@ impl<'ctx> Codegen<'ctx> {
             }
         }
 
-        panic!("Can't find variable")
+        panic!("Can't find variable {:?}", input_key)
     }
 
     pub fn get_type_context(&self, ty: &StType) -> BasicTypeEnum<'ctx> {

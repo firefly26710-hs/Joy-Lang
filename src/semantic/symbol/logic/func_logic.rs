@@ -38,28 +38,41 @@ impl Semantic {
     }
 
     pub fn check_function_call_type(&mut self, range: [usize; 2], fn_name_key: Key, depth: u8) {
-        let expr_idxs = &self.edges[range[0]..=range[1]][1..];
-        let expr_number = expr_idxs.len();
+        let expr_idxes = &self.edges[range[0]..=range[1]][1..];
+        let expr_number = expr_idxes.len();
 
+        let mut actual_number = 0;
         for i in 0..self.f_symbol.func_keys.len() {
             let key = self.f_symbol.func_keys[i];
             if self.matches_str(fn_name_key, key) {
                 let (t_start, t_end) = self.f_symbol.range[i].get();
                 if t_start == t_end {
                     if expr_number > 0 {
-                        panic!("mismatch args number");
+                        self.error_argc_number(
+                            fn_name_key as usize, 0, expr_number
+                        )
                     }
                     break;
                 }
                 for j in 0..self.f_symbol.args_type[t_start..t_end].len() {
                     if j == expr_number {
-                        panic!("mismatch args number");
+                        self.error_argc_number(
+                            fn_name_key as usize, j, expr_number + 1
+                        );
+                        break;
                     }
                     let expr_idx = self.edges[range[0]..=range[1]][1 + j];
                     let arg_type = self.f_symbol.args_type[t_start..t_end][j];
                     self.type_check(&arg_type, expr_idx, depth);
                 }
+                actual_number = self.f_symbol.args_type[t_start..t_end].len()
             }
+        }
+
+        if actual_number < expr_number{
+            self.error_argc_number(
+                fn_name_key as usize, actual_number, expr_number
+            )
         }
     }
 

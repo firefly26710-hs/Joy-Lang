@@ -55,6 +55,31 @@ impl Semantic{
         );
     }
 
+    pub fn error_argc_number(
+        &mut self,
+        fn_name_key: usize,
+        corr_argc_num : usize,
+        actual_argc_num : usize
+    )
+    {
+        self.error.has_error = true;
+
+        let mut strings = Vec::new();
+        let interval = &self.intervals[fn_name_key];
+        let corr_argc_num = corr_argc_num.to_string();
+        let actual_argc_num = actual_argc_num.to_string();
+        strings.push(corr_argc_num);
+        strings.push(actual_argc_num);
+
+        assert_eq!(strings.len(), 2);
+        self.error.push_token_msg_data(
+            fn_name_key, interval.clone(), strings, 1, 3
+        )
+
+    }
+
+
+
 }
 
 // ScopeIssue
@@ -144,11 +169,11 @@ impl Semantic {
         self.error.has_error = true;
 
         let mut strings = Vec::new();
-
         let interval = self.intervals[op_key].clone();
         let op_string = self.as_string(op_key);
-        let l_type = self.from_type_to_typestate_string(&corr_type);
-        let r_type = self.from_type_to_typestate_string(&error_type);
+        let l_type = self.from_type_to_string(corr_type);
+        let r_type = self.from_type_to_string(error_type);
+
         strings.push(l_type);
         strings.push(r_type);
         strings.push(op_string);
@@ -158,6 +183,15 @@ impl Semantic {
             op_key, interval, strings, 3, 0
         );
 
+    }
+
+    pub fn error_deftype_combine(
+        &mut self,
+
+    )
+    {
+        self.error.has_error = true;
+        todo!()
     }
 
     pub fn error_literal_out_of_range(&mut self, wrong_expr: usize, expected_type: &StType)
@@ -178,7 +212,7 @@ impl Semantic {
         );
     }
 
-    pub fn error_variable_out_of_range(&mut self, wrong_var_key: usize, expected_type: &StType)
+    pub fn error_deftype_out_of_range(&mut self, wrong_var_key: usize, expected_type: &StType)
     {
         self.error.has_error = true;
 
@@ -329,4 +363,41 @@ impl Semantic {
             field_name_key, interval.clone(), strings, 4, 0
         );
     }
+
+    pub fn error_field_duplicate_specified(&mut self, field_name_key : usize)
+    {
+        self.error.has_error = true;
+
+        let mut strings = Vec::new();
+        let interval = &self.intervals[field_name_key];
+        let field_name = self.as_string(field_name_key);
+
+        strings.push(IGNORE.to_string());
+        strings.push(field_name);
+        assert_eq!(strings.len(), 2);
+        self.error.push_token_msg_data(
+            field_name_key, interval.clone(), strings, 4, 1
+        );
+    }
+
+    pub fn error_missing_field(&mut self, struct_name_key : usize, field_name_key : usize)
+    {
+        self.error.has_error = true;
+
+        let mut strings = Vec::new();
+        let interval = &self.intervals[struct_name_key];
+        let struct_name = self.as_string(struct_name_key);
+        let field_name = self.as_string(field_name_key);
+
+        strings.push(IGNORE.to_string());
+        strings.push(struct_name);
+        strings.push(field_name);
+
+        assert_eq!(strings.len(), 3);
+        self.error.push_token_msg_data(
+            struct_name_key, interval.clone(), strings, 4, 2
+        );
+    }
+
+
 }

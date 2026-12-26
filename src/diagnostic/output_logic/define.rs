@@ -164,12 +164,15 @@ impl IssueInfo for FunctionIssue {
         match self{
             FunctionIssue::DuplicateFunctionName { fn_name: fn_string } => {
                 format!("the name {fn_string} is defined multiple times")
-            }
+            },
             FunctionIssue::RetVoidButFindExpr { expr_type } => {
                 format!("expected return type void, found type {expr_type}")
-            }
+            },
             FunctionIssue::RetNotVoidButNoExpr { ret_type } => {
                 format!("expected return type {ret_type}, found type void")
+            },
+            FunctionIssue::WrongArgcNumber {corr_number, found_number} => {
+                format!("this function takes {corr_number} arguments but {found_number} argument was supplied")
             }
         }
     }
@@ -263,6 +266,12 @@ impl IssueInfo for StructIssue{
         match self{
             StructIssue::FieldNotFound {struct_name, field_name} => {
                 format!("struct '{struct_name}' has no field named `{field_name}`")
+            },
+            StructIssue::FieldDuplicateSpecified {field_name} => {
+                format!("field '{field_name}' specified more than once")
+            },
+            StructIssue::MissingField {struct_name, field_name} => {
+                format!("missing field '{field_name}' in initializer of '{struct_name}'")
             }
         }
     }

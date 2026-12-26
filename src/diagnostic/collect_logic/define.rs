@@ -52,7 +52,7 @@ impl Error{
 //str[1] wrong   part
 //str[n] other   part
 pub(crate) trait BuildIssue {
-    
+
     fn new_issue(strings: Vec<String>, id : u8) -> Self;
 }
 
@@ -112,6 +112,13 @@ impl BuildIssue for FunctionIssue{
                     ret_type : strings[1].to_string()
                 }
             },
+            3 => {
+                assert_eq!(strings.len(), 2);
+                FunctionIssue::WrongArgcNumber {
+                    corr_number : strings[0].to_string(),
+                    found_number: strings[1].to_string()
+                }
+            }
             _ => unreachable!()
         }
     }
@@ -194,7 +201,7 @@ impl BuildIssue for TypeIssue{
 }
 
 impl BuildIssue for StructIssue{
-    fn new_issue(strings: Vec<String>, id: u8) -> Self 
+    fn new_issue(strings: Vec<String>, id: u8) -> Self
     {
         match id {
             0 => {
@@ -204,6 +211,19 @@ impl BuildIssue for StructIssue{
                     field_name  : strings[1].to_string()
                 }
             },
+            1 => {
+                assert_eq!(strings.len(), 2);
+                StructIssue::FieldDuplicateSpecified {
+                    field_name : strings[1].to_string()
+                }
+            },
+            2 => {
+                assert_eq!(strings.len(), 3);
+                StructIssue::MissingField {
+                    struct_name : strings[1].to_string(),
+                    field_name  : strings[2].to_string()
+                }
+            }
             _ => unreachable!()
         }
     }

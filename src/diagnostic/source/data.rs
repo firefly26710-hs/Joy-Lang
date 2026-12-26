@@ -1,8 +1,4 @@
 use crate::diagnostic::source::msg_data::{StringMsgData, TokenMsgData};
-use crate::semantic::diagnostic::data::func_msg_data::FuncMsgData;
-use crate::semantic::diagnostic::data::scope_msg_data::ScopeMsgData;
-use crate::semantic::diagnostic::data::type_msg_data::TypeMsgData;
-
 pub type SpanStart = usize;
 pub type SpanLength = usize;
 pub type ColStart = u32;

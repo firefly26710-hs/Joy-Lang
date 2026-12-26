@@ -1,7 +1,7 @@
 use crate::lexer::tokenizer::source::token::Token;
 use crate::parser::center::par::Parser;
 impl Parser {
-    pub fn mismatch_tok(&mut self, expected_tok: &Token) -> bool {
+    pub fn unexpected(&mut self, expected_tok: &Token) -> bool {
         let curr_tok = self.peek();
         let cur_key = self.current as usize;
 

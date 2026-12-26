@@ -32,6 +32,7 @@ pub enum FunctionIssue {
     RetVoidButFindExpr { expr_type: String },
     RetNotVoidButNoExpr { ret_type: String },
     DuplicateFunctionName { fn_name: String },
+    WrongArgcNumber{corr_number : String, found_number : String},
 }
 
 #[derive(Debug, Clone, PartialEq)]
@@ -67,5 +68,7 @@ pub enum TypeIssue {
 
 #[derive(Debug, Clone, PartialEq)]
 pub enum StructIssue{
-    FieldNotFound {struct_name : String, field_name : String}
+    FieldNotFound {struct_name : String, field_name : String},
+    FieldDuplicateSpecified{field_name : String},
+    MissingField{struct_name : String, field_name : String}
 }

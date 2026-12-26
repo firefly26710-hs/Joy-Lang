@@ -14,11 +14,10 @@ impl Semantic {
             self.error_special_type_not_found(name_key as usize);
             return TypeState::Phi(name_key);
         }
-
         let has_member = len > 1;
         if has_member {
-            let range = [start, end];
-            self.check_struct_member_type(name_key, range, depth);
+            let range = [start + 1, end];
+            self.check_struct_member_call(name_key, range, depth);
         }
 
         TypeState::SpcType(name_key)

@@ -5,12 +5,12 @@ use crate::parser::tree::data::ast::{NONE, NodeIdx};
 impl Parser {
     pub fn parse_struct(&mut self) -> NodeIdx {
         self.eat();
-        if self.mismatch_tok(&Token::Ident) {
+        if self.unexpected(&Token::Ident) {
             return NONE;
         }
         let struct_name_idx = self.push_leaf(Token::Ident, self.current - 1);
         self.stmt.special_recorder.push(struct_name_idx);
-        if self.mismatch_tok(&Token::Lbrace) && self.peek_next() != &Token::Ident {
+        if self.unexpected(&Token::Lbrace) && self.peek_next() != &Token::Ident {
             self.eat();
         }
 
@@ -19,34 +19,24 @@ impl Parser {
                 break;
             }
 
-            if self.mismatch_tok(&Token::Ident) {
+            if self.unexpected(&Token::Ident) {
                 return NONE;
             }
             let ident_idx = self.push_leaf(Token::Ident, self.current - 1);
-            if self.mismatch_tok(&Token::Colon) {
+            if self.unexpected(&Token::Colon) {
                 return NONE;
             }
             if self.mismatch_one_of_toks([&Token::Type, &Token::Ident]) {
                 return NONE;
             }
             let type_idx = self.push_leaf(Token::Type, self.current - 1);
-            if self.mismatch_tok(&Token::Comma) {
+            if self.unexpected(&Token::Comma) {
                 return NONE;
             }
             self.stmt.special_recorder.push(ident_idx);
             self.stmt.special_recorder.push(type_idx);
         }
-        // while !matches!(self.peek(), Token::Rbrace){
-        //     if matches!(self.peek(), Token::EOF){break}
-        //     let func_idx = self.parse_function();
-        //     self.stmt.special_recorder.push(func_idx);
-        //
-        //     if func_idx == NONE{
-        //         while !matches!(self.peek(), Token::EOF | Token::Fn){
-        //             self.eat();
-        //         }
-        //     }
-        // }
+
 
         if self.unclosed_delimiter() {
             return NONE;
@@ -63,11 +53,20 @@ impl Parser {
         self.eat();
         let struct_name_idx = self.push_leaf(Token::Ident, self.current - 1);
         self.stmt.struct_call_recorder.push(struct_name_idx);
-        if self.mismatch_tok(&Token::Lbrace) {
+        if self.unexpected(&Token::Lbrace) {
             return NONE;
         };
         while !matches!(self.peek(), Token::Rbrace) {
+            if self.unexpected(&Token::Ident) {
+                return NONE;
+            }
+            let field_name_idx = self.push_leaf(Token::Ident, self.current - 1);
+            if self.unexpected(&Token::Colon) {
+                return NONE;
+            }
+
             let expr_idx = self.parse_expression();
+            self.stmt.struct_call_recorder.push(field_name_idx);
             self.stmt.struct_call_recorder.push(expr_idx);
             match self.peek() {
                 Token::Comma => self.eat(),

@@ -5,23 +5,23 @@ use crate::parser::tree::data::ast::{NONE, NodeIdx};
 impl Parser {
     pub fn parse_for(&mut self) -> NodeIdx {
         self.eat();
-        if self.mismatch_tok(&Token::Ident) {
+        if self.unexpected(&Token::Ident) {
             return NONE;
         }
         let loop_ident_idx = self.push_leaf(Token::Ident, self.current - 1);
-        if self.mismatch_tok(&Token::In) {
+        if self.unexpected(&Token::In) {
             return NONE;
         }
 
         let start_number_idx = self.parse_expression();
 
-        if self.mismatch_tok(&Token::Range) {
+        if self.unexpected(&Token::Range) {
             return NONE;
         }
 
         let end_number_idx = self.parse_expression();
 
-        if self.mismatch_tok(&Token::Vertical) {
+        if self.unexpected(&Token::Vertical) {
             return NONE;
         }
 
@@ -56,7 +56,7 @@ impl Parser {
         let brk_key = self.current as u32;
         self.eat();
 
-        if self.mismatch_tok(&Token::Scolon) {
+        if self.unexpected(&Token::Scolon) {
             return NONE;
         }
 
@@ -67,7 +67,7 @@ impl Parser {
         let ctn_key = self.current as u32;
         self.eat();
 
-        if self.mismatch_tok(&Token::Scolon) {
+        if self.unexpected(&Token::Scolon) {
             return NONE;
         }
 

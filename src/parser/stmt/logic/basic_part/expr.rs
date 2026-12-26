@@ -43,7 +43,7 @@ impl Parser {
             Token::Lparen => {
                 self.eat();
                 let expr_idx = self.expr(0.0);
-                if self.mismatch_tok(&Token::Rparen) {
+                if self.unexpected(&Token::Rparen) {
                     return NONE;
                 }
                 self.stmt.comparison_op_counter = 0;
@@ -52,11 +52,11 @@ impl Parser {
             Token::LogicNot => {
                 let key = self.current as Key;
                 self.eat();
-                if self.mismatch_tok(&Token::Lparen) {
+                if self.unexpected(&Token::Lparen) {
                     return NONE;
                 }
                 let expr_idx = self.expr(0.0);
-                if self.mismatch_tok(&Token::Rparen) {
+                if self.unexpected(&Token::Rparen) {
                     return NONE;
                 }
                 self.stmt.comparison_op_counter = 0;

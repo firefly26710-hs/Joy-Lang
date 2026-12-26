@@ -1,3 +1,4 @@
+use std::fmt::format;
 use crate::lexer::tokenizer::source::token::Token;
 use crate::llvm::codegen::Codegen;
 use crate::parser::tree::data::ast::NodeIdx;
@@ -77,12 +78,14 @@ impl<'ctx> Codegen<'ctx> {
         if has_member {
             let struct_idx = self.get_struct_index(name_key);
             let (m_start, m_end) = self.semantic.s_symbol.range[struct_idx].get();
-            let member_count = self.semantic.s_symbol.m_names[m_start..m_end].len();
+            let member_count = self.semantic.s_symbol.m_names[m_start..m_end].len() / 2;
 
             for i in 0..member_count {
                 let edges = &self.semantic.edges[start as usize..=end as usize];
                 let ty = self.semantic.s_symbol.m_types[m_start..m_end][i];
-                let expr = self.build_expr(edges[1 + i] as usize, &ty, depth);
+
+                let field_expr_idx = edges[(1 + 2 * i) + 1];
+                let expr = self.build_expr(field_expr_idx as usize, &ty, depth);
 
                 let member_ptr = self
                     .builder

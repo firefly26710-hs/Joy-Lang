@@ -58,14 +58,12 @@ fn diag_test() {
     let input = "
     struct A{
         x : i32,
-    }
-
-    struct B{
         y : i32,
     }
     fn main() = void{
-       var x = A{1}.x.y;
-       print(i32, x);
+       var x = A{x : 1, y : 3 };
+       var y = x.x;
+       print(i32, y);
     }
     "
     .to_string();
@@ -75,7 +73,7 @@ fn diag_test() {
 
     let mut parser = Parser::init(lexer);
     parser.build_tree();
-
+    parser.print_node();
     let mut semantic = Semantic::init(parser);
     semantic.analyze_tree();
     semantic.print_variable_symbol();

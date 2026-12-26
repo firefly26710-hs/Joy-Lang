@@ -15,6 +15,7 @@ impl<'ctx> Codegen<'ctx> {
         target_ty: &StType,
         depth: u8,
     ) -> BasicValueEnum<'ctx> {
+        dbg!(expr_idx);
         let (expr, _) = self.get_expr(expr_idx, depth);
         match target_ty {
             StType::BType(any) => match any {
@@ -115,9 +116,9 @@ impl<'ctx> Codegen<'ctx> {
                         }
                     }
                     (_, _) => {
-                        let idxs = &self.semantic.edges[start as usize..=end as usize];
-                        let lhs_idx = idxs[0] as usize;
-                        let rhs_idx = idxs[1] as usize;
+                        let idxes = &self.semantic.edges[start as usize..=end as usize];
+                        let lhs_idx = idxes[0] as usize;
+                        let rhs_idx = idxes[1] as usize;
                         if matches!(tok, Token::Dot) {
                             let (lhs, struct_key) = self.get_expr(lhs_idx, depth);
                             let rhs_tok = &self.semantic.nodes[rhs_idx].token;

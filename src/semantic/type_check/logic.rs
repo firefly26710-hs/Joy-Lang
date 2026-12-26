@@ -38,7 +38,7 @@ impl Semantic {
 
                         if mem_size(dec_ty) < mem_size(expr_type) {
                             self.error_expr_out_of_range(
-                                expr_idx as usize, *declared_type 
+                                expr_idx as usize, *declared_type
                             )
                         }
 
@@ -324,7 +324,10 @@ impl Semantic {
                             let spc_key = match l_state {
                                 TypeState::SpcType(key) => key,
                                 TypeState::Phi(key) => return TypeState::Phi(key),
-                                _ => unreachable!(),
+                                _ => {
+                                    dbg!(l_state);
+                                    unreachable!()
+                                },
                             };
                             let r_tok = &self.nodes[r_idx as usize].token;
                             match r_tok {

@@ -8,14 +8,14 @@ impl Parser {
     pub fn parse_var(&mut self) -> NodeIdx {
         self.eat();
         //var name
-        if self.mismatch_tok(&Token::Ident) {
+        if self.unexpected(&Token::Ident) {
             return NONE;
         }
         let var_name_idx = self.push_leaf(Token::Ident, self.current - 1);
 
         //type
         let var_type_idx = if !matches!(self.peek(), Token::Eq) {
-            if self.mismatch_tok(&Token::Colon) {
+            if self.unexpected(&Token::Colon) {
                 return NONE;
             }
             if self.mismatch_one_of_toks([&Token::Type, &Token::Ident]) {
@@ -26,13 +26,13 @@ impl Parser {
             self.push_leaf(Token::Type, NONE)
         };
 
-        if self.mismatch_tok(&Token::Eq) {
+        if self.unexpected(&Token::Eq) {
             return NONE;
         }
 
         let expr_idx = self.parse_expression();
 
-        if self.mismatch_tok(&Token::Scolon) {
+        if self.unexpected(&Token::Scolon) {
             return NONE;
         }
 
@@ -68,7 +68,7 @@ impl Parser {
     }
 
     fn parse_var_update(&mut self) -> NodeIdx {
-        if self.mismatch_tok(&Token::Ident) {
+        if self.unexpected(&Token::Ident) {
             return NONE;
         }
         let ident_name_idx = self.push_leaf(Token::Ident, self.current - 1);
@@ -78,7 +78,7 @@ impl Parser {
 
         let expr_idx = self.parse_expression();
 
-        if self.mismatch_tok(&Token::Scolon) {
+        if self.unexpected(&Token::Scolon) {
             return NONE;
         }
 

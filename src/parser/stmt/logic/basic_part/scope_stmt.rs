@@ -5,7 +5,7 @@ use crate::parser::tree::data::ast::{NONE, NodeIdx};
 impl Parser {
     pub fn parse_scope(&mut self) -> NodeIdx {
         let scope_new_start = self.stmt.scope_recorder.len();
-        if self.mismatch_tok(&Token::Lbrace) && !is_stmt(self.peek()) {
+        if self.unexpected(&Token::Lbrace) && !is_stmt(self.peek()) {
             self.eat();
         }
 

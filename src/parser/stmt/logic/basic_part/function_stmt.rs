@@ -8,16 +8,16 @@ use crate::parser::stmt::logic::basic_part::expr::is_expr_val;
 
 impl Parser {
     pub fn parse_function(&mut self) -> NodeIdx {
-        if self.mismatch_tok(&Token::Fn) {
+        if self.unexpected(&Token::Fn) {
             return NONE;
         }
-        if self.mismatch_tok(&Token::Ident) {
+        if self.unexpected(&Token::Ident) {
             return NONE;
         }
         let func_name_node_idx = self.push_leaf(Token::Ident, self.current - 1);
         self.stmt.func_recorder.push(func_name_node_idx);
 
-        if self.mismatch_tok(&Token::Lparen) {
+        if self.unexpected(&Token::Lparen) {
             return NONE;
         }
 
@@ -25,12 +25,12 @@ impl Parser {
 
         if has_declared_arg {
             loop {
-                if self.mismatch_tok(&Token::Ident) {
+                if self.unexpected(&Token::Ident) {
                     return NONE;
                 }
                 let arg_idx = self.push_leaf(Token::Ident, self.current - 1);
 
-                if self.mismatch_tok(&Token::Colon) {
+                if self.unexpected(&Token::Colon) {
                     return NONE;
                 }
                 if self.mismatch_one_of_toks([&Token::Type, &Token::Ident]) {
@@ -50,10 +50,10 @@ impl Parser {
             }
         }
 
-        if self.mismatch_tok(&Token::Rparen) {
+        if self.unexpected(&Token::Rparen) {
             return NONE;
         }
-        if self.mismatch_tok(&Token::Eq) {
+        if self.unexpected(&Token::Eq) {
             return NONE;
         }
 
@@ -80,7 +80,7 @@ impl Parser {
         } else {
             None
         };
-        if self.mismatch_tok(&Token::Scolon) {
+        if self.unexpected(&Token::Scolon) {
             return NONE;
         }
 
@@ -99,7 +99,7 @@ impl Parser {
 
     pub fn parse_func_call(&mut self) -> NodeIdx {
         let expr_func_idx = self.expr_func_call();
-        if self.mismatch_tok(&Token::Scolon) {
+        if self.unexpected(&Token::Scolon) {
             return NONE;
         }
         expr_func_idx
@@ -116,7 +116,7 @@ impl Parser {
         };
 
         self.stmt.func_call_recorder.push(func_name_idx);
-        if self.mismatch_tok(&Token::Lparen) {
+        if self.unexpected(&Token::Lparen) {
             return NONE;
         }
 
@@ -133,7 +133,7 @@ impl Parser {
                 };
             }
         }
-        if self.mismatch_tok(&Token::Rparen) {
+        if self.unexpected(&Token::Rparen) {
             return NONE;
         }
 
@@ -149,24 +149,24 @@ impl Parser {
     pub fn parse_print(&mut self) -> NodeIdx {
         self.eat();
 
-        if self.mismatch_tok(&Token::Lparen) {
+        if self.unexpected(&Token::Lparen) {
             return NONE;
         }
 
-        if self.mismatch_tok(&Token::Type) {
+        if self.unexpected(&Token::Type) {
             return NONE;
         }
         let type_idx = self.push_leaf(Token::Type, self.current - 1);
 
-        if self.mismatch_tok(&Token::Comma) {
+        if self.unexpected(&Token::Comma) {
             return NONE;
         }
         let expr_idx = self.parse_expression();
 
-        if self.mismatch_tok(&Token::Rparen) {
+        if self.unexpected(&Token::Rparen) {
             return NONE;
         }
-        if self.mismatch_tok(&Token::Scolon) {
+        if self.unexpected(&Token::Scolon) {
             return NONE;
         }
 
