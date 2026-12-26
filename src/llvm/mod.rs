@@ -1,2 +1,2 @@
-pub mod codegen;
 pub mod build;
+pub mod codegen;

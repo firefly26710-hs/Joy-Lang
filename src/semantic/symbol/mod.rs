@@ -1,3 +1,3 @@
 pub mod data;
 pub mod logic;
-pub mod StType;
+pub mod st_type;

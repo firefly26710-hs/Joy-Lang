@@ -1,14 +1,13 @@
 use crate::parser::tree::data::ast::{NONE, NodeIdx};
 use crate::parser::tree::data::node::Key;
 use crate::semantic::center::sema::Semantic;
-use crate::semantic::symbol::data::kind_src::source_info::LocateInfo;
-use crate::semantic::symbol::data::kind_src::source_kind::LocateKind;
-use crate::semantic::symbol::data::typ::Type;
-use crate::semantic::symbol::StType::StType;
+use crate::semantic::symbol::st_type::StType;
 
-impl Semantic{
-    pub fn assign_function(&mut self, func_idx: NodeIdx){
-        if func_idx == NONE{return;}
+impl Semantic {
+    pub fn assign_function(&mut self, func_idx: NodeIdx) {
+        if func_idx == NONE {
+            return;
+        }
         let node = &self.nodes[func_idx as usize];
         let (start, end) = (node.start as usize, (node.start + node.len as u32) as usize);
         let name_node = self.edges[start..=end][0];
@@ -18,56 +17,51 @@ impl Semantic{
             for i in 0..len {
                 let cur_func_key = self.f_symbol.func_keys[i];
                 if self.matches_str(name_key, cur_func_key) {
-                    self.error_duplicate_function_name(name_key);
+                    self.error_duplicate_function_name(name_key as usize);
                     return;
                 }
             }
         }
 
         self.f_symbol.func_keys.push(name_key);
-
     }
 
-    pub fn look_up_ret_type(&self, func_key : Key) -> &StType {
+    pub fn look_up_ret_type(&self, func_key: Key) -> &StType {
         let len = self.f_symbol.func_keys.len();
-        for i in 0..len{
+        for i in 0..len {
             let curr_key = self.f_symbol.func_keys[i];
-            if self.matches_str(func_key, curr_key){
+            if self.matches_str(func_key, curr_key) {
                 return &self.f_symbol.ret_types[i];
             }
         }
         unreachable!()
     }
 
-    pub fn check_function_call_type(&mut self, range: [usize; 2], fn_name_key : Key,depth: u8) {
+    pub fn check_function_call_type(&mut self, range: [usize; 2], fn_name_key: Key, depth: u8) {
         let expr_idxs = &self.edges[range[0]..=range[1]][1..];
         let expr_number = expr_idxs.len();
 
-        for i in 0..self.f_symbol.func_keys.len(){
+        for i in 0..self.f_symbol.func_keys.len() {
             let key = self.f_symbol.func_keys[i];
-            if self.matches_str(fn_name_key, key){
+            if self.matches_str(fn_name_key, key) {
                 let (t_start, t_end) = self.f_symbol.range[i].get();
-                if t_start == t_end{
-                    if expr_number > 0{
+                if t_start == t_end {
+                    if expr_number > 0 {
                         panic!("mismatch args number");
                     }
                     break;
                 }
-                for j in 0..self.f_symbol.args_type[t_start..t_end].len(){
-                    if j == expr_number{
+                for j in 0..self.f_symbol.args_type[t_start..t_end].len() {
+                    if j == expr_number {
                         panic!("mismatch args number");
                     }
                     let expr_idx = self.edges[range[0]..=range[1]][1 + j];
                     let arg_type = self.f_symbol.args_type[t_start..t_end][j];
                     self.type_check(&arg_type, expr_idx, depth);
                 }
-
             }
         }
-
-
     }
-
 
     pub fn is_function_exist(&self, func_key: Key) -> bool {
         let len = self.f_symbol.func_keys.len();

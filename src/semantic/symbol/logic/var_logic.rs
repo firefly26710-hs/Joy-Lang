@@ -1,13 +1,11 @@
 use crate::parser::tree::data::node::Key;
 use crate::semantic::center::sema::Semantic;
 use crate::semantic::symbol::data::kind_src::source_info::LocateInfo;
-use crate::semantic::symbol::StType::StType;
+use crate::semantic::symbol::st_type::StType;
 use crate::semantic::type_check::data::type_state::TypeState;
 
-
-impl Semantic{
+impl Semantic {
     pub fn symbol_insert_function(&mut self, func_key: Key, ret_type: StType) {
-
         for i in 0..self.f_symbol.func_keys.len() {
             let cur_key = self.f_symbol.func_keys[i];
             if self.matches_str(func_key, cur_key) {
@@ -18,42 +16,41 @@ impl Semantic{
         panic!("No find this function");
     }
 
-    pub fn is_var_exist(&self, var_key : Key, var_depth : u8) -> bool{
+    pub fn is_var_exist(&self, var_key: Key, var_depth: u8) -> bool {
         let len = self.v_symbol.var_keys.len();
-        for i in (0..len).rev(){
+        for i in (0..len).rev() {
             let cur_var_key = self.v_symbol.var_keys[i];
             let cur_var_depth = self.v_symbol.depths[i];
-            if self.matches_str(var_key, cur_var_key) && var_depth >= cur_var_depth{
+            if self.matches_str(var_key, cur_var_key) && var_depth >= cur_var_depth {
                 return true;
             }
-
         }
         false
     }
 
-    pub fn look_up_var_type_state(&mut self, var_key: Key, depth : u8) -> TypeState {
+    pub fn look_up_var_type_state(&mut self, var_key: Key, depth: u8) -> TypeState {
         let len = self.v_symbol.var_keys.len();
         for i in (0..len).rev() {
             let cur_depth = self.v_symbol.depths[i];
             let cur_func_name_key = self.v_symbol.locate[i].fn_name;
             let cur_func_scope_id = self.v_symbol.locate[i].scope_id;
-             if self.matches_str(var_key, self.v_symbol.var_keys[i])
-                 && self.matches_str(self.fn_name_key, cur_func_name_key) &&
-                 (depth >= cur_depth || self.scope_id == cur_func_scope_id)
-             {
+            if self.matches_str(var_key, self.v_symbol.var_keys[i])
+                && self.matches_str(self.fn_name_key, cur_func_name_key)
+                && (depth >= cur_depth || self.scope_id == cur_func_scope_id)
+            {
                 return self.v_symbol.var_type_states[i];
             }
         }
-        unreachable!()
-
+        self.error_variable_not_in_this_scope(var_key as usize);
+        TypeState::Phi(var_key)
     }
 
     pub fn symbol_insert_variable(
         &mut self,
         var_key: Key,
         var_ty: TypeState,
-        fn_name_key : Key,
-        scope_id    : u32,
+        fn_name_key: Key,
+        scope_id: u32,
         cur_depth: u8,
     ) {
         self.v_symbol.var_keys.push(var_key);
@@ -62,16 +59,11 @@ impl Semantic{
             .locate
             .push(LocateInfo::new(fn_name_key, scope_id));
         self.v_symbol.depths.push(cur_depth);
-
-        
     }
 
-    pub fn v_symbol_put_st_type(&mut self){
-        for ts in &self.v_symbol.var_type_states{
+    pub fn v_symbol_put_st_type(&mut self) {
+        for ts in &self.v_symbol.var_type_states {
             self.v_symbol.var_types.push(ts.as_st_type());
         }
     }
-
 }
-
-

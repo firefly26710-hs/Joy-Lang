@@ -7,11 +7,12 @@ pub enum LocateKind {
     //todo ? enum
 }
 
-pub fn from_scope_kind_to_string(kind : &LocateKind) -> String{
+pub fn from_scope_kind_to_string(kind: &LocateKind) -> String {
     match kind {
         LocateKind::Fn => "Fn",
         LocateKind::Global => "Global",
         //LocateKind::Struct => "Struct",
-        LocateKind::Local  => "Local"
-    }.to_string()
+        LocateKind::Local => "Local",
+    }
+    .to_string()
 }

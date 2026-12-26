@@ -1,257 +1,244 @@
-use crate::lexer::tokenizer::source::token::Token;
 use crate::lexer::center::lex::Lexer;
+use crate::lexer::tokenizer::source::token::Token;
 
-impl Lexer{
-
-    pub fn tokenize(&mut self){
-        while !self.is_finish(){
+impl Lexer {
+    pub fn tokenize(&mut self) {
+        while !self.is_finish() {
             self.tokenizer.start = self.tokenizer.current;
             let c = self.eat();
-            match c{
+            match c {
                 "+" => {
-                    if matches!(self.peek(), "="){
+                    if matches!(self.peek(), "=") {
                         self.eat();
                         self.collect_tokenizer_data(Token::AddEq);
-                    }else{
+                    } else {
                         self.collect_tokenizer_data(Token::Add);
                     }
-                },
+                }
 
                 "-" => {
-                    if matches!(self.peek(), ">"){
+                    if matches!(self.peek(), ">") {
                         self.eat();
                         self.collect_tokenizer_data(Token::Arrow);
-                    }else if matches!(self.peek(), "="){
+                    } else if matches!(self.peek(), "=") {
                         self.collect_tokenizer_data(Token::SubEq);
-                    }else{
+                    } else {
                         self.collect_tokenizer_data(Token::Sub);
                     }
-                },
+                }
 
                 "*" => {
-                    if matches!(self.peek(), ">"){
+                    if matches!(self.peek(), ">") {
                         self.eat();
                         self.collect_tokenizer_data(Token::MulEq);
-                    }else{
+                    } else {
                         self.collect_tokenizer_data(Token::Mul);
                     }
-                },
+                }
                 "/" => {
-                    if matches!(self.peek(), "/"){
-                        while !matches!(self.peek(), "\n")&& !self.is_finish(){
-                            if matches!(self.peek(), "\n"){
+                    if matches!(self.peek(), "/") {
+                        while !matches!(self.peek(), "\n") && !self.is_finish() {
+                            if matches!(self.peek(), "\n") {
                                 self.collect_span();
                             }
                             self.eat();
                         }
-                    }else if matches!(self.peek(), "="){
+                    } else if matches!(self.peek(), "=") {
                         self.eat();
                         self.collect_tokenizer_data(Token::DivEq);
-                    }else{
+                    } else {
                         self.collect_tokenizer_data(Token::Div);
                     }
-                },
+                }
                 "%" => {
-                    if matches!(self.peek(), ">"){
+                    if matches!(self.peek(), ">") {
                         self.eat();
                         self.collect_tokenizer_data(Token::ModEq);
-                    }else {
+                    } else {
                         self.collect_tokenizer_data(Token::Mod);
                     }
-                },
+                }
                 "=" => {
-                    if matches!(self.peek(), "="){
+                    if matches!(self.peek(), "=") {
                         self.eat();
                         self.collect_tokenizer_data(Token::EqEq);
-                    } else{
+                    } else {
                         self.collect_tokenizer_data(Token::Eq);
                     }
-
-                },
+                }
                 ">" => {
-                    if matches!(self.peek(), "="){
+                    if matches!(self.peek(), "=") {
                         self.eat();
                         self.collect_tokenizer_data(Token::GrtEq);
-                    } else{
+                    } else {
                         self.collect_tokenizer_data(Token::Grt);
                     }
-                },
+                }
                 "<" => {
-                    if matches!(self.peek(), "="){
+                    if matches!(self.peek(), "=") {
                         self.eat();
                         self.collect_tokenizer_data(Token::LesEq);
-                    } else{
+                    } else {
                         self.collect_tokenizer_data(Token::Les);
                     }
-                },
+                }
                 "!" => {
-                    if matches!(self.peek(), "="){
+                    if matches!(self.peek(), "=") {
                         self.eat();
                         self.collect_tokenizer_data(Token::NotEq);
-                    } else{
+                    } else {
                         self.collection_illegal_issue();
                         self.eat();
                     }
-                },
+                }
                 "(" => {
                     self.collect_tokenizer_data(Token::Lparen);
-                },
+                }
                 ")" => {
                     self.collect_tokenizer_data(Token::Rparen);
-                },
+                }
                 "{" => {
                     self.collect_tokenizer_data(Token::Lbrace);
-                },
+                }
                 "}" => {
                     self.collect_tokenizer_data(Token::Rbrace);
-                },
+                }
                 ":" => {
                     self.collect_tokenizer_data(Token::Colon);
-                },
+                }
                 ";" => {
                     self.collect_tokenizer_data(Token::Scolon);
-                },
+                }
                 "," => {
                     self.collect_tokenizer_data(Token::Comma);
-                },
+                }
                 "." => {
-                    if matches!(self.peek(), "."){
+                    if matches!(self.peek(), ".") {
                         self.eat();
                         self.collect_tokenizer_data(Token::Range);
-                    }else{
+                    } else {
                         self.collect_tokenizer_data(Token::Dot);
                     }
                 }
                 "[" => {
                     self.collect_tokenizer_data(Token::Lbracket);
-                },
+                }
                 "]" => {
                     self.collect_tokenizer_data(Token::Rbracket);
-                },
+                }
                 "|" => {
                     self.collect_tokenizer_data(Token::Vertical);
-                },
+                }
 
                 _ if is_number(c) => self.number(),
 
                 _ if is_alphanumeric(c) => self.ident(),
 
-                " " | "\r" | "\t" => {},
+                " " | "\r" | "\t" => {}
 
                 "\0" | "\n" => self.collect_span(),
 
-                _ => self.collection_illegal_issue()
+                _ => self.collection_illegal_issue(),
             }
         }
         self.tokenizer.tokens.push(Token::EOF);
         self.tokenizer.tokens.push(Token::EOF);
         self.tokenizer.tokens.push(Token::EOF);
 
-        if self.error.has_error{
-            self.output_error();
+        if self.error.has_error {
+            self.string_output_error();
         }
     }
 
-
-
-    fn number(&mut self){
-        while is_number(self.peek()){self.eat();}
-
-        if matches!(self.peek(), ".") && is_number(self.peek_next()){
+    fn number(&mut self) {
+        while is_number(self.peek()) {
             self.eat();
-            while is_number(self.peek()){self.eat();}
+        }
+
+        if matches!(self.peek(), ".") && is_number(self.peek_next()) {
+            self.eat();
+            while is_number(self.peek()) {
+                self.eat();
+            }
             self.collect_tokenizer_data(Token::Float);
-        }else{
+        } else {
             self.collect_tokenizer_data(Token::Int);
         }
     }
 
-
-    fn ident(&mut self){
-        while is_alphanumeric(self.peek()) {self.eat();}
-        let slice = &self.tokenizer.input[self.tokenizer.start as usize..self.tokenizer.current as usize];
-        match slice{
-            "var"      => {
+    fn ident(&mut self) {
+        while is_alphanumeric(self.peek()) {
+            self.eat();
+        }
+        let slice =
+            &self.tokenizer.input[self.tokenizer.start as usize..self.tokenizer.current as usize];
+        match slice {
+            "var" => {
                 self.collect_tokenizer_data(Token::Var);
-            },
-            "for"      => {
+            }
+            "for" => {
                 self.collect_tokenizer_data(Token::For);
             }
-            "in"       => {
+            "in" => {
                 self.collect_tokenizer_data(Token::In);
             }
-            "while"    => {
+            "while" => {
                 self.collect_tokenizer_data(Token::While);
             }
-            "continue" =>{
+            "continue" => {
                 self.collect_tokenizer_data(Token::Ctn);
             }
-            "break"    => {
+            "break" => {
                 self.collect_tokenizer_data(Token::Brk);
             }
-            "if"       => {
+            "if" => {
                 self.collect_tokenizer_data(Token::If);
             }
-            "elif"     => {
+            "elif" => {
                 self.collect_tokenizer_data(Token::Elif);
             }
-            "else"     => {
+            "else" => {
                 self.collect_tokenizer_data(Token::Else);
             }
-            "not"      => {
+            "not" => {
                 self.collect_tokenizer_data(Token::LogicNot);
             }
-            "and"      => {
+            "and" => {
                 self.collect_tokenizer_data(Token::LogicAnd);
             }
-            "or"       => {
+            "or" => {
                 self.collect_tokenizer_data(Token::LogicOr);
             }
-            "fn"       => {
+            "fn" => {
                 self.collect_tokenizer_data(Token::Fn);
             }
-            "return"   => {
+            "return" => {
                 self.collect_tokenizer_data(Token::Ret);
             }
-            "true"     => {
+            "true" => {
                 self.collect_tokenizer_data(Token::True);
             }
-            "false"     => {
+            "false" => {
                 self.collect_tokenizer_data(Token::False);
-            },
-            "print"    => {
+            }
+            "print" => {
                 self.collect_tokenizer_data(Token::Print);
-            },
-            "struct"   => {
+            }
+            "struct" => {
                 self.collect_tokenizer_data(Token::Struct);
             }
-            "void"|"i8" | "i16" | "i32" | "i64" | "i128"|
-            "f32" | "f64" | "bool" | "String" => {
+            "void" | "i8" | "i16" | "i32" | "i64" | "i128" | "f32" | "f64" | "bool" | "String" => {
                 self.collect_tokenizer_data(Token::Type);
-            },
-            _          => {
-                self.collect_tokenizer_data(Token::Ident)
-            },
-
+            }
+            _ => self.collect_tokenizer_data(Token::Ident),
         }
     }
-
-
-    
-    
-    
-    
-    
-    
-    
-    
 }
 
-pub fn is_number(c : &str) -> bool{
+pub fn is_number(c: &str) -> bool {
     c >= "0" && c <= "9"
 }
 
-pub fn is_alphanumeric (c : &str) -> bool{
+pub fn is_alphanumeric(c: &str) -> bool {
     (c >= "a" && c <= "z") || (c >= "A" && c <= "Z") || (c >= "0" && c <= "9") || c == "_"
 }
-

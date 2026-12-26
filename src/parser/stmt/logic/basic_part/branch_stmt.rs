@@ -14,8 +14,8 @@ impl Parser {
         self.push_node(Token::IfKw, NONE, start, end)
     }
 
-    fn record_branch_idx(&mut self, b_recorder_start : usize){
-        match self.peek(){
+    fn record_branch_idx(&mut self, b_recorder_start: usize) {
+        match self.peek() {
             Token::If => {
                 self.eat();
                 let expr_idx = self.parse_expression();
@@ -23,50 +23,38 @@ impl Parser {
 
                 self.stmt.branch_recorder.push(expr_idx);
                 self.stmt.branch_recorder.push(stmts_idx);
-            },
+            }
             Token::Elif => {
-                if self.stmt.branch_recorder[b_recorder_start..].len() < 2{
-                    panic!("[Line {:?}] Expected 'elif' token, but found 'if'", self.current_line())
+                if self.stmt.branch_recorder[b_recorder_start..].len() < 2 {
+                    panic!(
+                        "[Line {:?}] Expected 'elif' token, but found 'if'",
+                        self.current_line()
+                    )
                 }
                 self.eat();
                 let expr_idx = self.parse_expression();
                 let stmts_idx = self.parse_scope();
 
-
                 self.stmt.branch_recorder.push(expr_idx);
                 self.stmt.branch_recorder.push(stmts_idx);
-            },
-            Token::Else =>{
-                if self.stmt.branch_recorder[b_recorder_start..].len() < 2{
-                panic!("[Line {:?}] Expected 'else' token", self.current_line())
+            }
+            Token::Else => {
+                if self.stmt.branch_recorder[b_recorder_start..].len() < 2 {
+                    panic!("[Line {:?}] Expected 'else' token", self.current_line())
                 }
 
                 self.eat();
                 let stmts_idx = self.parse_scope();
 
-
                 self.stmt.branch_recorder.push(NONE);
                 self.stmt.branch_recorder.push(stmts_idx);
             }
-            _ => unreachable!()
+            _ => unreachable!(),
         };
 
-        match self.peek(){
+        match self.peek() {
             Token::Elif | Token::Else => self.record_branch_idx(b_recorder_start),
-            _ => return
+            _ => return,
         }
     }
-
-    
-
-
-
-
-
-
-    
-
-
-
-   
 }
