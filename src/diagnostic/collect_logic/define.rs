@@ -1,5 +1,5 @@
 use crate::diagnostic::source::data::Error;
-use crate::diagnostic::source::issue::{FunctionIssue, Issue, LexerIssue, ParserIssue, ScopeIssue, TypeIssue};
+use crate::diagnostic::source::issue::{FunctionIssue, Issue, LexerIssue, ParserIssue, ScopeIssue, StructIssue, TypeIssue};
 use crate::diagnostic::source::msg_data::{TokenMsgData};
 use crate::lexer::tokenizer::source::interval::Interval;
 
@@ -31,6 +31,9 @@ impl Error{
             3 => {    //Type Issue
                 Issue::Ty(TypeIssue::new_issue(strings, cond_id))
             },
+            4 => {
+                Issue::St(StructIssue::new_issue(strings, cond_id))
+            }
             _ => unreachable!()
         };
 
@@ -45,12 +48,11 @@ impl Error{
 }
 
 
-
-
+//str[0] correct part
+//str[1] wrong   part
+//str[n] other   part
 pub(crate) trait BuildIssue {
-    //str[0] correct part
-    //str[1] wrong   part
-    //str[n] other   part
+    
     fn new_issue(strings: Vec<String>, id : u8) -> Self;
 }
 
@@ -82,7 +84,7 @@ impl BuildIssue for ParserIssue{
             3 => {
                 assert_eq!(strings.len(), 0);
                 ParserIssue::ComparisonOpChained
-            }
+            },
             _ => unreachable!()
         }
     }
@@ -95,7 +97,7 @@ impl BuildIssue for FunctionIssue{
             0 => {
                 assert_eq!(strings.len(), 2);
                 FunctionIssue::DuplicateFunctionName {
-                    fn_string : strings[1].to_string()
+                    fn_name: strings[1].to_string()
                 }
             },
             1 => {
@@ -122,19 +124,25 @@ impl BuildIssue for ScopeIssue{
             0 => {
                 assert_eq!(strings.len(), 2);
                 ScopeIssue::VariableNotInScope {
-                    var_string : strings[1].to_string()
+                    var_name: strings[1].to_string()
                 }
             },
             1 => {
                 assert_eq!(strings.len(), 2);
                 ScopeIssue::FunctionNotFound {
-                    unknown_fn_string : strings[1].to_string()
+                    fn_name: strings[1].to_string()
                 }
             },
             2 => {
                 assert_eq!(strings.len(), 2);
                 ScopeIssue::OutOfLoop {
                     kw : strings[1].to_string()
+                }
+            },
+            3 => {
+                assert_eq!(strings.len(), 2);
+                ScopeIssue::SpecialTypeNotFound {
+                    name : strings[1].to_string()
                 }
             }
             _ => unreachable!()
@@ -178,6 +186,22 @@ impl BuildIssue for TypeIssue{
                 TypeIssue::UnaryMismatchType {
                     unary_op : strings[3].to_string(),
                     right_type : strings[2].to_string()
+                }
+            },
+            _ => unreachable!()
+        }
+    }
+}
+
+impl BuildIssue for StructIssue{
+    fn new_issue(strings: Vec<String>, id: u8) -> Self 
+    {
+        match id {
+            0 => {
+                assert_eq!(strings.len(), 3);
+                StructIssue::FieldNotFound {
+                    struct_name : strings[2].to_string(),
+                    field_name  : strings[1].to_string()
                 }
             },
             _ => unreachable!()

@@ -4,7 +4,8 @@ pub enum Issue{
     Par(ParserIssue),
     Fn(FunctionIssue),
     Sc(ScopeIssue),
-    Ty(TypeIssue)
+    Ty(TypeIssue),
+    St(StructIssue)
 }
 
 
@@ -28,17 +29,17 @@ pub enum ParserIssue {
 }
 #[derive(Debug, Clone, PartialEq)]
 pub enum FunctionIssue {
-    //MismatchRetType { ret_type: String, expr_type: String },
     RetVoidButFindExpr { expr_type: String },
     RetNotVoidButNoExpr { ret_type: String },
-    DuplicateFunctionName { fn_string: String },
+    DuplicateFunctionName { fn_name: String },
 }
 
 #[derive(Debug, Clone, PartialEq)]
 pub enum ScopeIssue {
-    VariableNotInScope { var_string: String },
-    FunctionNotFound { unknown_fn_string: String },
+    VariableNotInScope { var_name: String },
+    FunctionNotFound { fn_name: String },
     OutOfLoop { kw: String },
+    SpecialTypeNotFound{name : String}
 }
 
 #[derive(Debug, Clone, PartialEq)]
@@ -62,4 +63,9 @@ pub enum TypeIssue {
     ExpressionOutOfRange {
         expected_type_string: String,
     },
+}
+
+#[derive(Debug, Clone, PartialEq)]
+pub enum StructIssue{
+    FieldNotFound {struct_name : String, field_name : String}
 }

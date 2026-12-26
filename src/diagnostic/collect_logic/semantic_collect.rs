@@ -110,6 +110,25 @@ impl Semantic{
             key, interval.clone(), strings, 2, 2
         )
     }
+
+    pub fn error_special_type_not_found(&mut self, name_key : usize)
+    {
+        self.error.has_error = true;
+
+
+        let mut strings = Vec::new();
+        let interval = &self.intervals[name_key];
+        let(start, end) = interval.get();
+        let name = self.input[start..end].to_string();
+
+        strings.push(IGNORE.to_string());
+        strings.push(name);
+
+        assert_eq!(strings.len(), 2);
+        self.error.push_token_msg_data(
+            name_key, interval.clone(), strings, 2, 3
+        )
+    }
 }
 
 
@@ -155,7 +174,7 @@ impl Semantic {
 
         assert_eq!(strings.len(), 2);
         self.error.push_token_msg_data(
-            wrong_expr, Interval::new(start, end), strings, 3, 1
+            token_start, Interval::new(start, end), strings, 3, 1
         );
     }
 
@@ -172,6 +191,22 @@ impl Semantic {
         assert_eq!(strings.len(), 2);
         self.error.push_token_msg_data(
             wrong_var_key, interval, strings, 3, 1
+        )
+    }
+
+    pub fn error_expr_out_of_range(&mut self, expr : usize,expected_type : StType)
+    {
+        self.error.has_error = true;
+
+        let (token_start, token_end) = self.get_min_and_max_key(expr);
+        let (start, end) = (self.intervals[token_start].start, self.intervals[token_end].end);
+        let mut strings = Vec::new();
+        let expected_type_string = self.from_type_to_string(expected_type);
+        strings.push(expected_type_string);
+
+        assert_eq!(strings.len(), 2);
+        self.error.push_token_msg_data(
+            token_start, Interval::new(start, end), strings, 3, 1
         )
     }
     
@@ -261,14 +296,37 @@ impl Semantic {
         let op_string = self.input[o_start..o_end].to_string();
         let right_type = self.from_type_to_string(error_expr_type);
 
-        assert_eq!(strings.len(), 3);
+
         strings.push(IGNORE.to_string());
         strings.push(right_type);
         strings.push(op_string);
 
+        assert_eq!(strings.len(), 3);
         self.error.push_token_msg_data(
             start_key, Interval::new(start, end), strings, 3, 4
         );
         
+    }
+}
+
+//Struct Issue
+impl Semantic {
+    pub fn error_field_not_found(&mut self, struct_name_key : usize, field_name_key : usize)
+    {
+        self.error.has_error = true;
+
+        let mut strings = Vec::new();
+        let interval = &self.intervals[field_name_key];
+        let struct_name = self.as_string(struct_name_key);
+        let field_name = self.as_string(field_name_key);
+
+        strings.push(IGNORE.to_string());
+        strings.push(field_name);
+        strings.push(struct_name);
+
+        assert_eq!(strings.len(), 3);
+        self.error.push_token_msg_data(
+            field_name_key, interval.clone(), strings, 4, 0
+        );
     }
 }

@@ -6,8 +6,8 @@ use crate::semantic::center::sema::Semantic;
 use crate::semantic::symbol::data::typ::Type;
 
 impl Semantic{
-    pub fn as_string(&self, op_key: usize) -> String {
-        let interval = &self.intervals[op_key];
+    pub fn as_string(&self, key: usize) -> String {
+        let interval = &self.intervals[key];
         let start = interval.start as usize;
         let end = interval.end as usize;
         let str = &self.input[start..end];

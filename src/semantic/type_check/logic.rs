@@ -36,13 +36,20 @@ impl Semantic {
                             return TypeState::DefType(*dec_ty);
                         }
 
-                        // if memory_size(dec_ty) < memory_size(expr_type) {
-                        //     self.error_literal_out_of_range()
-                        // }
+                        if mem_size(dec_ty) < mem_size(expr_type) {
+                            self.error_expr_out_of_range(
+                                expr_idx as usize, *declared_type 
+                            )
+                        }
 
                         TypeState::DefType(*dec_ty)
                     }
-                    StType::SType(key) => todo!(),
+                    StType::SType(_) => {
+                        self.error_mismatch_expression_type(
+                            expr_idx as usize, declared_type, &expr_type_state.as_st_type()
+                        );
+                        declared_type.as_type_state()
+                    }
                 }
             }
             TypeState::UndefFlt(key) => {
@@ -58,13 +65,20 @@ impl Semantic {
                             );
                             return TypeState::DefType(*dec_ty);
                         }
-                        // if memory_size(dec_ty) < memory_size(expr_type) {
-                        //     self.error_literal_out_of_range()
-                        // }
+                        if mem_size(dec_ty) < mem_size(expr_type) {
+                            self.error_expr_out_of_range(
+                                expr_idx as usize, *declared_type
+                            )
+                        }
 
                         TypeState::DefType(*dec_ty)
                     }
-                    StType::SType(key) => todo!(),
+                    StType::SType(_) => {
+                        self.error_mismatch_expression_type(
+                            expr_idx as usize, declared_type, &expr_type_state.as_st_type()
+                        );
+                        declared_type.as_type_state()
+                    }
                 }
             }
             TypeState::Bool(_) => {
@@ -80,13 +94,20 @@ impl Semantic {
                             );
                             return TypeState::DefType(*dec_ty);
                         }
-                        // if memory_size(dec_ty) < memory_size(expr_type) {
-                        //     self.error_mismatch_expression_type(expr_idx, dec_ty, expr_type);
-                        // }
+                        if mem_size(dec_ty) < mem_size(expr_type) {
+                            self.error_expr_out_of_range(
+                                expr_idx as usize, *declared_type
+                            )
+                        }
 
                         TypeState::DefType(*dec_ty)
                     }
-                    StType::SType(key) => todo!(),
+                    StType::SType(_) => {
+                        self.error_mismatch_expression_type(
+                            expr_idx as usize, declared_type, &expr_type_state.as_st_type()
+                        );
+                        declared_type.as_type_state()
+                    }
                 }
             }
             TypeState::DefType(expr_type) => {
@@ -106,9 +127,11 @@ impl Semantic {
                             self.error_expression_out_of_range(expr_idx as usize, &dec_ty.as_st_type());
                         }
 
-                        // if memory_size(dec_ty) > memory_size(&expr_type){
-                        //     self.error_mismatch_expression_type(expr_idx, dec_ty, expr_type);
-                        // }
+                        if mem_size(dec_ty) < mem_size(expr_type) {
+                            self.error_expr_out_of_range(
+                                expr_idx as usize, *declared_type
+                            )
+                        }
                         TypeState::DefType(*dec_ty)
                     }
                     StType::SType(key) => {

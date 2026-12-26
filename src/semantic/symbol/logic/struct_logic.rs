@@ -100,7 +100,7 @@ impl Semantic {
         }
     }
 
-    pub fn look_up_member_type(&self, name_key: Key, member_key: Key) -> TypeState {
+    pub fn look_up_member_type(&mut self, name_key: Key, member_key: Key) -> TypeState {
         for (i, key) in self.s_symbol.name_keys.iter().enumerate() {
             if self.matches_str(name_key, *key) {
                 let (start, end) = self.s_symbol.range[i].get();
@@ -116,7 +116,8 @@ impl Semantic {
             }
         }
 
-        unreachable!()
+        self.error_field_not_found(name_key as usize, member_key as usize);
+        TypeState::Phi(member_key)
     }
 
     pub fn look_up_struct_fn_type(

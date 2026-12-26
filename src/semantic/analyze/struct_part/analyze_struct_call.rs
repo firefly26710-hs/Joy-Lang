@@ -11,7 +11,7 @@ impl Semantic {
         let name_key = name_node.key;
 
         if !self.is_struct_exist(name_key) {
-            panic!("This struct not exist");
+            self.error_special_type_not_found(name_key as usize);
             return TypeState::Phi(name_key);
         }
 

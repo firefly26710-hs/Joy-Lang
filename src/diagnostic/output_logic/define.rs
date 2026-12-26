@@ -1,6 +1,6 @@
 use colored::Colorize;
 use crate::diagnostic::source::data::Error;
-use crate::diagnostic::source::issue::{FunctionIssue, Issue, LexerIssue, ParserIssue, ScopeIssue, TypeIssue};
+use crate::diagnostic::source::issue::{FunctionIssue, Issue, LexerIssue, ParserIssue, ScopeIssue, StructIssue, TypeIssue};
 use crate::diagnostic::source::msg_data::{StringMsgData, TokenMsgData};
 
 pub(crate) trait PrintMsg {
@@ -13,7 +13,8 @@ pub(crate) trait IssueInfo{
 }
 
 impl PrintMsg for StringMsgData {
-    fn build_message(&self, e : &Error, input : &str) {
+    fn build_message(&self, e : &Error, input : &str)
+    {
         let issue = &self.issue;
         let span_id = self.span_id;
         let span = e.spans[span_id];
@@ -61,7 +62,8 @@ impl PrintMsg for StringMsgData {
 }
 
 impl PrintMsg for TokenMsgData{
-    fn build_message(&self, e : &Error, input : &str) {
+    fn build_message(&self, e : &Error, input : &str)
+    {
         let issue = &self.issue;
         let line = self.line.to_string().blue().bold();
         let wrong_tok_start = self.token_start;
@@ -110,7 +112,8 @@ impl PrintMsg for TokenMsgData{
 }
 
 impl IssueInfo for LexerIssue{
-    fn get_issue_info(&self) -> String {
+    fn get_issue_info(&self) -> String
+    {
         match self {
             LexerIssue::IllegalToken =>{
                  "illegal token: ".to_string()
@@ -119,18 +122,21 @@ impl IssueInfo for LexerIssue{
     }
 }
 impl IssueInfo for Issue{
-    fn get_issue_info(&self) -> String {
+    fn get_issue_info(&self) -> String
+    {
         match self {
             Issue::Par(p) => p.get_issue_info(),
             Issue::Fn(f)=> f.get_issue_info(),
             Issue::Sc(s)  => s.get_issue_info(),
             Issue::Ty(t)   => t.get_issue_info(),
+            Issue::St(st) => st.get_issue_info()
         }
     }
 }
 
 impl IssueInfo for ParserIssue {
-    fn get_issue_info(&self) -> String {
+    fn get_issue_info(&self) -> String
+    {
         match self{
             ParserIssue::UnExpectedToken {
                 wrong_string,
@@ -153,9 +159,10 @@ impl IssueInfo for ParserIssue {
 
 
 impl IssueInfo for FunctionIssue {
-    fn get_issue_info(&self) -> String {
+    fn get_issue_info(&self) -> String
+    {
         match self{
-            FunctionIssue::DuplicateFunctionName { fn_string } => {
+            FunctionIssue::DuplicateFunctionName { fn_name: fn_string } => {
                 format!("the name {fn_string} is defined multiple times")
             }
             FunctionIssue::RetVoidButFindExpr { expr_type } => {
@@ -169,23 +176,28 @@ impl IssueInfo for FunctionIssue {
 }
 
 impl IssueInfo for ScopeIssue{
-    fn get_issue_info(&self) -> String {
+    fn get_issue_info(&self) -> String
+    {
         match self{
-            ScopeIssue::VariableNotInScope { var_string } => {
+            ScopeIssue::VariableNotInScope { var_name: var_string } => {
                 format!("cannot find value '{var_string}' in this scope")
             }
             ScopeIssue::OutOfLoop { kw } => {
                 format!("'{kw}' outside of a loop")
             }
-            ScopeIssue::FunctionNotFound { unknown_fn_string } => {
+            ScopeIssue::FunctionNotFound { fn_name: unknown_fn_string } => {
                 format!("cannot find function '{unknown_fn_string}'")
+            },
+            ScopeIssue::SpecialTypeNotFound {name} => {
+                format!("cannot find struct type '{name}'")
             }
         }
     }
 }
 
 impl IssueInfo for TypeIssue{
-    fn get_issue_info(&self) -> String {
+    fn get_issue_info(&self) -> String
+    {
         match self{
             TypeIssue::WrongLiteralCombine {
                 op_string,
@@ -240,6 +252,17 @@ impl IssueInfo for TypeIssue{
                 expected_type_string,
             } => {
                 format!("expression out of range for {expected_type_string}")
+            }
+        }
+    }
+}
+
+impl IssueInfo for StructIssue{
+    fn get_issue_info(&self) -> String
+    {
+        match self{
+            StructIssue::FieldNotFound {struct_name, field_name} => {
+                format!("struct '{struct_name}' has no field named `{field_name}`")
             }
         }
     }

@@ -59,8 +59,13 @@ fn diag_test() {
     struct A{
         x : i32,
     }
+
+    struct B{
+        y : i32,
+    }
     fn main() = void{
-       var x = 1 + 1 / 3.5;
+       var x = A{1}.x.y;
+       print(i32, x);
     }
     "
     .to_string();
