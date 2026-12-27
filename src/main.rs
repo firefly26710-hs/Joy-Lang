@@ -1,21 +1,20 @@
+pub mod diagnostic;
 pub mod lexer;
+pub mod llvm;
 pub mod parser;
 pub mod semantic;
-pub mod llvm;
 
 use crate::lexer::center::lex::Lexer;
+use crate::llvm::codegen::Codegen;
 use crate::parser::center::par::Parser;
 use crate::semantic::center::sema::Semantic;
 use inkwell::OptimizationLevel;
+use inkwell::context::Context;
 use std::env;
 use std::fs::File;
 use std::io::Read;
-use inkwell::context::Context;
-use crate::llvm::codegen::Codegen;
 
 fn main() {
-
-
     let args: Vec<String> = env::args().collect();
     if args.len() < 2 {
         panic!("No file in {:?}", args[0]);
@@ -27,18 +26,24 @@ fn main() {
     file.read_to_string(&mut input)
         .expect("Failed Read to String");
     input.push_str("\n\0\0\0");
+
     let mut lexer = Lexer::init(input, args[1].to_string());
     lexer.tokenize();
+
     let mut parser = Parser::init(lexer);
     parser.build_tree();
+
     let mut semantic = Semantic::init(parser);
     semantic.analyze_tree();
+
     let context = Context::create();
     let mut llvm = Codegen::init(&context, semantic);
     llvm.compile();
 
-
-    let engine = llvm.module.create_jit_execution_engine(OptimizationLevel::None).unwrap();
+    let engine = llvm
+        .module
+        .create_jit_execution_engine(OptimizationLevel::None)
+        .unwrap();
 
     unsafe {
         let main_fn: inkwell::execution_engine::JitFunction<unsafe extern "C" fn()> =
@@ -51,37 +56,42 @@ fn main() {
 #[test]
 fn diag_test() {
     let input = "
-    fn add(a : i32, b : i32) = i32{
-        return a + b;
+    struct A{
+        x : i32,
+        y : i32,
     }
-
     fn main() = void{
-       var x = 5 + 3.5;
-       print(i32, 5);
+       var y = 3.5;
+       var x = 1 + y;
+       //print(i32, y);
     }
     "
     .to_string();
     let input = input + "\n\0\0\0";
     let mut lexer = Lexer::init(input, "main.joy".to_string());
     lexer.tokenize();
+
     let mut parser = Parser::init(lexer);
     parser.build_tree();
     parser.print_node();
     let mut semantic = Semantic::init(parser);
     semantic.analyze_tree();
-    //semantic.print_variable_symbol();
+    semantic.print_variable_symbol();
+
     let context = Context::create();
     let mut llvm = Codegen::init(&context, semantic);
     llvm.compile();
     llvm.module.print_to_stderr();
 
-     let engine = llvm.module.create_jit_execution_engine(OptimizationLevel::None).unwrap();
+    let engine = llvm
+        .module
+        .create_jit_execution_engine(OptimizationLevel::None)
+        .unwrap();
 
-      unsafe {
-          let main_fn: inkwell::execution_engine::JitFunction<unsafe extern "C" fn()> =
-              engine.get_function("main").unwrap();
+    unsafe {
+        let main_fn: inkwell::execution_engine::JitFunction<unsafe extern "C" fn()> =
+            engine.get_function("main").unwrap();
 
-          main_fn.call();
-      }
-
+        main_fn.call();
+    }
 }

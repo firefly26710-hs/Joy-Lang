@@ -1,3 +1,4 @@
+use crate::lexer::tokenizer::source::token::Token;
 use crate::parser::tree::data::ast::NONE;
 use crate::semantic::center::sema::Semantic;
 
@@ -6,16 +7,31 @@ impl Semantic {
         let program_node = self.nodes.last().unwrap();
         let (start, end) = program_node.usize_get();
         let len = self.edges[start..=end].len();
-        for i in 0..len{
-            if self.edges[start..=end][i] == NONE{continue;}
-            self.assign_function(self.edges[start..=end][i]);
+        for i in 0..len {
+            let idx = self.edges[start..=end][i];
+            if idx == NONE {
+                continue;
+            }
+            let tok = &self.nodes[idx as usize].token;
+            match tok {
+                Token::StructKw => self.assign_struct(idx),
+                Token::FuncKw => self.assign_function(idx),
+                _ => unreachable!(),
+            }
         }
-        for i in 0..len{
-            if self.edges[start..=end][i] == NONE{continue;}
-            self.analyze_function(self.edges[start..=end][i] as usize);
+        for i in 0..len {
+            let idx = self.edges[start..=end][i];
+            if idx == NONE {
+                continue;
+            }
+            let tok = &self.nodes[idx as usize].token;
+            match tok {
+                Token::FuncKw => self.analyze_function(idx as usize),
+                _ => continue,
+            }
         }
-        if self.error.has_error{ self.output_semantic_error(); }
 
-
+        self.output_token_error();
+        self.v_symbol_put_st_type();
     }
 }

@@ -1,8 +1,3 @@
-pub mod var_stmt;
-pub mod branch_stmt;
-pub mod expr;
-pub mod function_stmt;
-pub mod loop_stmt;
-pub mod scope_stmt;
-pub mod helper;
+pub mod basic_part;
 pub mod parse_tree;
+pub mod struct_part;

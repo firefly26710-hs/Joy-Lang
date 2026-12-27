@@ -1,6 +1,5 @@
 #[derive(Debug, Clone, PartialEq)]
-pub enum Token{
-
+pub enum Token {
     Int,
     Float,
     Ident,
@@ -41,7 +40,6 @@ pub enum Token{
     Dot,
     Range,
     Scolon,
-    
 
     //keyword
     Var,
@@ -57,6 +55,7 @@ pub enum Token{
     Ret,
     Brk,
     Ctn,
+    Struct,
 
     VarKw,
     IfKw,
@@ -66,14 +65,14 @@ pub enum Token{
     CtnKw,
     FuncKw,
     RetKw,
-    CallKw,
+    FnCallKw,
     PrintKw,
     UpdateKw,
     Scope,
-    
+    StructKw,
+    StructCallKw,
+
     Program,
     Print,
-    EOF
-
-
+    EOF,
 }
