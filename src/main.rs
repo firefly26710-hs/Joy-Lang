@@ -61,9 +61,9 @@ fn diag_test() {
         y : i32,
     }
     fn main() = void{
-       var y = 3.5;
-       var x = 1 + y;
-       //print(i32, y);
+       var y = 1;
+       var x = 67;
+       print(i64, x);
     }
     "
     .to_string();

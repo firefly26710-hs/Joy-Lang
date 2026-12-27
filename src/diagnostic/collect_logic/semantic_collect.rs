@@ -197,6 +197,7 @@ impl Semantic {
         );
         let mut strings = Vec::new();
         let expected_type_string = self.from_type_to_string(expected_type);
+        strings.push(IGNORE.to_string());
         strings.push(expected_type_string);
 
         assert_eq!(strings.len(), 2);

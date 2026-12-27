@@ -13,9 +13,10 @@
   <component name="ChangeListManager">
     <list default="true" id="de8d06d8-26bf-44f7-8fa3-8534debefe3c" name="Changes" comment="">
       <change beforePath="$PROJECT_DIR$/.idea/workspace.xml" beforeDir="false" afterPath="$PROJECT_DIR$/.idea/workspace.xml" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/src/diagnostic/collect_logic/helper.rs" beforeDir="false" afterPath="$PROJECT_DIR$/src/diagnostic/collect_logic/helper.rs" afterDir="false" />
       <change beforePath="$PROJECT_DIR$/src/diagnostic/collect_logic/semantic_collect.rs" beforeDir="false" afterPath="$PROJECT_DIR$/src/diagnostic/collect_logic/semantic_collect.rs" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/src/diagnostic/output_logic/define.rs" beforeDir="false" afterPath="$PROJECT_DIR$/src/diagnostic/output_logic/define.rs" afterDir="false" />
       <change beforePath="$PROJECT_DIR$/src/main.rs" beforeDir="false" afterPath="$PROJECT_DIR$/src/main.rs" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/src/semantic/type_check/logic.rs" beforeDir="false" afterPath="$PROJECT_DIR$/src/semantic/type_check/logic.rs" afterDir="false" />
       <change beforePath="$PROJECT_DIR$/target/.rustc_info.json" beforeDir="false" afterPath="$PROJECT_DIR$/target/.rustc_info.json" afterDir="false" />
     </list>
     <option name="SHOW_DIALOG" value="false" />
@@ -178,6 +179,10 @@
         <option name="CARGO.BUILD_TASK_PROVIDER" enabled="true" />
       </method>
     </configuration>
+    <list>
+      <item itemvalue="Cargo.Run comp" />
+      <item itemvalue="Cargo.Test comp" />
+    </list>
   </component>
   <component name="RustProjectSettings">
     <option name="toolchainHomeDirectory" value="/usr/bin" />
