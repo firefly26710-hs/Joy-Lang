@@ -119,7 +119,7 @@ impl Semantic {
                 TypeState::Phi(key) => TypeState::Phi(*key),
             },
             StType::SType(key) => match expr_type_state {
-                TypeState::UndefInt(key, is_neg) => {
+                TypeState::UndefInt(_, _) => {
                     self.error_mismatch_expression_type(
                         expr_idx as usize,
                         declared_type,
@@ -127,7 +127,7 @@ impl Semantic {
                     );
                     declared_type.as_type_state()
                 }
-                TypeState::UndefFlt(key) => {
+                TypeState::UndefFlt(_) => {
                     self.error_mismatch_expression_type(
                         expr_idx as usize,
                         declared_type,
@@ -143,7 +143,7 @@ impl Semantic {
                     );
                     declared_type.as_type_state()
                 }
-                TypeState::DefType(expr_type) => {
+                TypeState::DefType(_) => {
                     self.error_mismatch_expression_type(
                         expr_idx as usize,
                         declared_type,
