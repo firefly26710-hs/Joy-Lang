@@ -54,10 +54,10 @@ impl PrintMsg for StringMsgData {
         info.push_str(wrong_part);
         println!("{file_name}:{line}:{col}: {error}: {info} ");
         println!(
-            "{:>5}|   {left_correct_part}{wrong_part}{right_correct_part}",
+            "{:>5}|{left_correct_part}{wrong_part}{right_correct_part}",
             line
         );
-        println!("{:>5}|   {space}{yellow_notices}", " ");
+        println!("{:>5}|{space}{yellow_notices}", " ");
     }
 }
 
@@ -104,10 +104,10 @@ impl PrintMsg for TokenMsgData {
         let info = issue.get_issue_info();
         println!("{file_name}:{line}:{col}: {error}: {info} ");
         println!(
-            "{:>5}|   {left_correct_part}{wrong_part}{right_correct_part}",
+            "{:>5}|{left_correct_part}{wrong_part}{right_correct_part}",
             line
         );
-        println!("{:>5}|   {space}{yellow_notices}", " ");
+        println!("{:>5}|{space}{yellow_notices}", " ");
     }
 }
 

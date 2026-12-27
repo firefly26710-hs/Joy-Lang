@@ -15,7 +15,6 @@ impl<'ctx> Codegen<'ctx> {
         target_ty: &StType,
         depth: u8,
     ) -> BasicValueEnum<'ctx> {
-        dbg!(expr_idx);
         let (expr, _) = self.get_expr(expr_idx, depth);
         match target_ty {
             StType::BType(any) => match any {

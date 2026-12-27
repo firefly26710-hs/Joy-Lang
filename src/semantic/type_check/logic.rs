@@ -18,11 +18,24 @@ impl Semantic {
         }
         let expr_type_state = &self.get_expr_type_state(expr_idx, declared_type, false, depth);
         if matches!(declared_type, StType::BType(Type::void)) {
-            return *expr_type_state;
+            return match expr_type_state {
+                TypeState::UndefInt(key, is_neg) => {
+                    let expr_type = &self.parse_int_type(*key, *is_neg);
+                    match expr_type {
+                        Type::i8 | Type::i16 | Type::i32 => {}
+                        Type::i64 | Type::i128 => self
+                            .error_expr_out_of_range(expr_idx as usize, StType::BType(Type::f32)),
+                        _ => unreachable!(),
+                    }
+                    TypeState::DefType(Type::i32)
+                }
+                _ => *expr_type_state,
+            };
         }
-        match expr_type_state {
-            TypeState::UndefInt(key, is_neg) => match declared_type {
-                StType::BType(dec_ty) => {
+
+        match declared_type {
+            StType::BType(dec_ty) => match expr_type_state {
+                TypeState::UndefInt(key, is_neg) => {
                     let expr_type = &self.parse_int_type(*key, *is_neg);
                     if !is_in_same_set(dec_ty, expr_type) {
                         let st_expr_type = StType::BType(*expr_type);
@@ -40,17 +53,7 @@ impl Semantic {
 
                     TypeState::DefType(*dec_ty)
                 }
-                StType::SType(_) => {
-                    self.error_mismatch_expression_type(
-                        expr_idx as usize,
-                        declared_type,
-                        &expr_type_state.as_st_type(),
-                    );
-                    declared_type.as_type_state()
-                }
-            },
-            TypeState::UndefFlt(key) => match declared_type {
-                StType::BType(dec_ty) => {
+                TypeState::UndefFlt(key) => {
                     let expr_type = &self.parse_flt_type(*key);
                     if !is_in_same_set(dec_ty, expr_type) {
                         let st_expr_type = StType::BType(*expr_type);
@@ -67,17 +70,7 @@ impl Semantic {
 
                     TypeState::DefType(*dec_ty)
                 }
-                StType::SType(_) => {
-                    self.error_mismatch_expression_type(
-                        expr_idx as usize,
-                        declared_type,
-                        &expr_type_state.as_st_type(),
-                    );
-                    declared_type.as_type_state()
-                }
-            },
-            TypeState::Bool(_) => match declared_type {
-                StType::BType(dec_ty) => {
+                TypeState::Bool(_) => {
                     let expr_type = &Type::bool;
                     if !is_in_same_set(dec_ty, expr_type) {
                         let st_expr_type = StType::BType(*expr_type);
@@ -94,17 +87,7 @@ impl Semantic {
 
                     TypeState::DefType(*dec_ty)
                 }
-                StType::SType(_) => {
-                    self.error_mismatch_expression_type(
-                        expr_idx as usize,
-                        declared_type,
-                        &expr_type_state.as_st_type(),
-                    );
-                    declared_type.as_type_state()
-                }
-            },
-            TypeState::DefType(expr_type) => match declared_type {
-                StType::BType(dec_ty) => {
+                TypeState::DefType(expr_type) => {
                     if !is_in_same_set(dec_ty, &expr_type) {
                         let st_expr_type = StType::BType(*expr_type);
                         self.error_mismatch_expression_type(
@@ -124,18 +107,7 @@ impl Semantic {
                     }
                     TypeState::DefType(*dec_ty)
                 }
-                StType::SType(key) => {
-                    self.error_mismatch_expression_type(
-                        expr_idx as usize,
-                        declared_type,
-                        &expr_type_state.as_st_type(),
-                    );
-                    TypeState::Phi(*key)
-                }
-            },
-
-            TypeState::SpcType(key) => match declared_type {
-                StType::BType(_) => {
+                TypeState::SpcType(key) => {
                     let st_expr_type = StType::SType(*key);
                     self.error_mismatch_expression_type(
                         expr_idx as usize,
@@ -144,8 +116,43 @@ impl Semantic {
                     );
                     TypeState::Phi(*key)
                 }
-                StType::SType(dec_key) => {
-                    if !self.matches_str(*key, *dec_key) {
+                TypeState::Phi(key) => TypeState::Phi(*key),
+            },
+            StType::SType(key) => match expr_type_state {
+                TypeState::UndefInt(key, is_neg) => {
+                    self.error_mismatch_expression_type(
+                        expr_idx as usize,
+                        declared_type,
+                        &expr_type_state.as_st_type(),
+                    );
+                    declared_type.as_type_state()
+                }
+                TypeState::UndefFlt(key) => {
+                    self.error_mismatch_expression_type(
+                        expr_idx as usize,
+                        declared_type,
+                        &expr_type_state.as_st_type(),
+                    );
+                    declared_type.as_type_state()
+                }
+                TypeState::Bool(_) => {
+                    self.error_mismatch_expression_type(
+                        expr_idx as usize,
+                        declared_type,
+                        &expr_type_state.as_st_type(),
+                    );
+                    declared_type.as_type_state()
+                }
+                TypeState::DefType(expr_type) => {
+                    self.error_mismatch_expression_type(
+                        expr_idx as usize,
+                        declared_type,
+                        &expr_type_state.as_st_type(),
+                    );
+                    TypeState::Phi(*key)
+                }
+                TypeState::SpcType(key) => {
+                    if !self.matches_str(*key, *key) {
                         self.error_mismatch_expression_type(
                             expr_idx as usize,
                             declared_type,
@@ -154,10 +161,10 @@ impl Semantic {
                         return TypeState::Phi(*key);
                     }
 
-                    TypeState::SpcType(*dec_key)
+                    TypeState::SpcType(*key)
                 }
+                TypeState::Phi(key) => TypeState::Phi(*key),
             },
-            TypeState::Phi(key) => TypeState::Phi(*key),
         }
     }
     fn get_expr_type_state(
@@ -187,7 +194,7 @@ impl Semantic {
                 Token::Int => {
                     let int_type = self.parse_int_type(key, false);
                     if is_reg_op && mem_size(&int_type) > 3 {
-                        self.error_literal_out_of_range(key as usize, &Type::i32.as_st_type());
+                        self.error_literal_out_of_range(expr_idx as usize, &Type::i32.as_st_type());
                     }
                     TypeState::UndefInt(key, false)
                 }
