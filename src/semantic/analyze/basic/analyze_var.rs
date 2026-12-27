@@ -47,17 +47,16 @@ impl Semantic {
         }
 
         let expr_idx = self.edges[start..=end][2];
-        let declared_type =  self.look_up_var_type_state(name_key, depth);
+        let declared_type = self.look_up_var_type_state(name_key, depth);
         let is_this_var_error = match declared_type {
             TypeState::Phi(_) => true,
-            _ => false
+            _ => false,
         };
 
-        if is_this_var_error{
+        if is_this_var_error {
             return;
         }
         let ty = declared_type.as_st_type();
         self.type_check(&ty, expr_idx, depth);
-
     }
 }

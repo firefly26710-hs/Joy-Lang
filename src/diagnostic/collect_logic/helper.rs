@@ -1,11 +1,11 @@
+use crate::lexer::tokenizer::source::token::Token;
 use crate::parser::tree::data::ast::NONE;
 use crate::parser::tree::data::node::Key;
-use crate::lexer::tokenizer::source::token::Token;
-use crate::semantic::symbol::st_type::StType;
 use crate::semantic::center::sema::Semantic;
 use crate::semantic::symbol::data::typ::Type;
+use crate::semantic::symbol::st_type::StType;
 
-impl Semantic{
+impl Semantic {
     pub fn as_string(&self, key: usize) -> String {
         let interval = &self.intervals[key];
         let start = interval.start as usize;
@@ -27,27 +27,16 @@ impl Semantic{
 
     pub fn from_type_to_typestate_string(&self, ty: &StType) -> String {
         match ty {
-            StType::BType(ty) => {
-                match ty{
-                    Type::i8 | Type::i16 | Type::i32 | Type::i64 | Type::i128
-                    => "integer".to_string(),
-                    Type::f32 | Type::f64
-                    => "float".to_string(),
-                    Type::void
-                    => "void".to_string(),
-                    Type::bool
-                    => "bool".to_string(),
-                    _ => unreachable!()
-                }
-
-            }
-            StType::SType(key) => {
-                self.as_string(*key as usize)
-            }
+            StType::BType(ty) => match ty {
+                Type::i8 | Type::i16 | Type::i32 | Type::i64 | Type::i128 => "integer".to_string(),
+                Type::f32 | Type::f64 => "float".to_string(),
+                Type::void => "void".to_string(),
+                Type::bool => "bool".to_string(),
+                _ => unreachable!(),
+            },
+            StType::SType(key) => self.as_string(*key as usize),
         }
     }
-
-
 }
 
 pub fn from_btype_to_string(ty: Type) -> String {
@@ -62,10 +51,11 @@ pub fn from_btype_to_string(ty: Type) -> String {
         Type::bool => "bool",
         Type::phi => "phi",
         _ => unreachable!(),
-    }.to_string()
+    }
+    .to_string()
 }
 
-impl Semantic{
+impl Semantic {
     pub fn get_min_and_max_key(&self, rhs: usize) -> (usize, usize) {
         let mut max_key = Key::MIN;
         let mut min_key = Key::MAX;
@@ -106,10 +96,4 @@ impl Semantic{
         }
         self.dfs(rhs as usize, max_key, min_key);
     }
-
-
 }
-
-
-
-

@@ -8,7 +8,7 @@ pub type ColEnd = u32;
 
 pub struct Error {
     pub string_msg_data: Vec<StringMsgData>,
-    pub token_msg_data : Vec<TokenMsgData>,
+    pub token_msg_data: Vec<TokenMsgData>,
 
     pub file_name: String,
     pub spans: Vec<(SpanStart, SpanLength)>,
@@ -23,7 +23,7 @@ impl Error {
     pub fn init(file_name: String, alloc_size: usize) -> Self {
         Self {
             string_msg_data: Vec::with_capacity(alloc_size),
-            token_msg_data : Vec::with_capacity(alloc_size),
+            token_msg_data: Vec::with_capacity(alloc_size),
 
             file_name,
             spans: Vec::with_capacity(alloc_size),

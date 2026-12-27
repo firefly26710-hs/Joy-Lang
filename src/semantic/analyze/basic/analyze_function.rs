@@ -66,7 +66,6 @@ impl Semantic {
                 self.error_ret_not_void_but_no_expr(ret_type_key as usize, &ret_type);
             }
         }
-
     }
 
     pub fn analyze_fn_call(&mut self, call_idx: usize, depth: u8) -> TypeState {

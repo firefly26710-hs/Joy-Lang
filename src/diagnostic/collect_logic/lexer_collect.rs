@@ -10,7 +10,7 @@ impl Lexer {
         let rlt_col_end = self.tokenizer.current - self.error.span_start;
 
         let line = self.error.line;
-        
+
         self.error.string_msg_data.push(StringMsgData::new(
             LexerIssue::IllegalToken,
             line as usize,
@@ -19,8 +19,4 @@ impl Lexer {
             self.error.span_id as usize,
         ));
     }
-
-    
 }
-
-

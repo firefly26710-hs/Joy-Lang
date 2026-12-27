@@ -1,4 +1,3 @@
-use std::fmt::format;
 use crate::lexer::tokenizer::source::token::Token;
 use crate::llvm::codegen::Codegen;
 use crate::parser::tree::data::ast::NodeIdx;

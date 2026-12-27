@@ -48,17 +48,13 @@ impl Semantic {
                 let (t_start, t_end) = self.f_symbol.range[i].get();
                 if t_start == t_end {
                     if expr_number > 0 {
-                        self.error_argc_number(
-                            fn_name_key as usize, 0, expr_number
-                        )
+                        self.error_argc_number(fn_name_key as usize, 0, expr_number)
                     }
                     break;
                 }
                 for j in 0..self.f_symbol.args_type[t_start..t_end].len() {
                     if j == expr_number {
-                        self.error_argc_number(
-                            fn_name_key as usize, j, expr_number + 1
-                        );
+                        self.error_argc_number(fn_name_key as usize, j, expr_number + 1);
                         break;
                     }
                     let expr_idx = self.edges[range[0]..=range[1]][1 + j];
@@ -69,10 +65,8 @@ impl Semantic {
             }
         }
 
-        if actual_number < expr_number{
-            self.error_argc_number(
-                fn_name_key as usize, actual_number, expr_number
-            )
+        if actual_number < expr_number {
+            self.error_argc_number(fn_name_key as usize, actual_number, expr_number)
         }
     }
 

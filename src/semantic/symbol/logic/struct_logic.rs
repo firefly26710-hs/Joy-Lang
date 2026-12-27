@@ -57,13 +57,7 @@ impl Semantic {
         false
     }
 
-    pub fn check_struct_member_call(
-        &mut self,
-        struct_name_key: Key,
-        range: [usize; 2],
-        depth: u8
-    )
-    {
+    pub fn check_struct_member_call(&mut self, struct_name_key: Key, range: [usize; 2], depth: u8) {
         self.s_symbol.is_used.fill(false);
         let name_interval = &self.intervals[struct_name_key as usize];
         let name_start = name_interval.start as usize;
@@ -95,48 +89,40 @@ impl Semantic {
             let field_name_key = self.nodes[field_name_idx as usize].key;
             let mut is_field_exist = false;
             for k in 0..actual_number {
-                let actual_name_key =self.s_symbol.m_names[f_start..f_end][k];
+                let actual_name_key = self.s_symbol.m_names[f_start..f_end][k];
                 if self.matches_str(field_name_key, actual_name_key) {
-                     let is_used = self.s_symbol.is_used[f_start..f_end][k];
-                     if !is_used{
-                         is_field_exist = true;
-                         self.s_symbol.is_used[f_start..f_end][k] = true;
-                         break;
-                     }else{
-                         self.error_field_duplicate_specified(
-                             field_name_key as usize
-                         );
-                         break;
-                     }
+                    let is_used = self.s_symbol.is_used[f_start..f_end][k];
+                    if !is_used {
+                        is_field_exist = true;
+                        self.s_symbol.is_used[f_start..f_end][k] = true;
+                        break;
+                    } else {
+                        self.error_field_duplicate_specified(field_name_key as usize);
+                        break;
+                    }
                 }
             }
 
-            if !is_field_exist{
-                self.error_field_not_found(
-                    struct_name_key as usize, field_name_key as usize
-                )
+            if !is_field_exist {
+                self.error_field_not_found(struct_name_key as usize, field_name_key as usize)
             }
 
-             if is_field_exist {
-                 let field_type_idx = self.s_symbol.m_types[r_start..r_end][j];
-                 let field_expr_idx = self.edges[range[0]..=range[1]][1 + j * 2];
-                 self.type_check(&field_type_idx, field_expr_idx, depth);
-             }
-
+            if is_field_exist {
+                let field_type_idx = self.s_symbol.m_types[r_start..r_end][j];
+                let field_expr_idx = self.edges[range[0]..=range[1]][1 + j * 2];
+                self.type_check(&field_type_idx, field_expr_idx, depth);
+            }
         }
 
         if self.s_symbol.is_used[f_start..f_end].contains(&false) {
-            for i in 0..actual_number{
+            for i in 0..actual_number {
                 let is_used = self.s_symbol.is_used[f_start..f_end][i];
-                if !is_used{
+                if !is_used {
                     let field_name_key = self.s_symbol.m_names[f_start..f_end][i];
-                    self.error_missing_field(
-                        struct_name_key as usize, field_name_key as usize
-                    );
+                    self.error_missing_field(struct_name_key as usize, field_name_key as usize);
                 }
             }
         }
-
     }
 
     pub fn look_up_member_type(&mut self, name_key: Key, member_key: Key) -> TypeState {

@@ -1,20 +1,20 @@
-use colored::Colorize;
 use crate::diagnostic::source::data::Error;
-use crate::diagnostic::source::issue::{FunctionIssue, Issue, LexerIssue, ParserIssue, ScopeIssue, StructIssue, TypeIssue};
+use crate::diagnostic::source::issue::{
+    FunctionIssue, Issue, LexerIssue, ParserIssue, ScopeIssue, StructIssue, TypeIssue,
+};
 use crate::diagnostic::source::msg_data::{StringMsgData, TokenMsgData};
+use colored::Colorize;
 
 pub(crate) trait PrintMsg {
-    fn build_message(&self, e : &Error, input : &str);
-
+    fn build_message(&self, e: &Error, input: &str);
 }
 
-pub(crate) trait IssueInfo{
+pub(crate) trait IssueInfo {
     fn get_issue_info(&self) -> String;
 }
 
 impl PrintMsg for StringMsgData {
-    fn build_message(&self, e : &Error, input : &str)
-    {
+    fn build_message(&self, e: &Error, input: &str) {
         let issue = &self.issue;
         let span_id = self.span_id;
         let span = e.spans[span_id];
@@ -50,20 +50,19 @@ impl PrintMsg for StringMsgData {
         }
         let yellow_notices = no_color_notices.yellow();
 
-
         let mut info = issue.get_issue_info();
         info.push_str(wrong_part);
         println!("{file_name}:{line}:{col}: {error}: {info} ");
         println!(
-            "{:>5}|   {left_correct_part}{wrong_part}{right_correct_part}", line
+            "{:>5}|   {left_correct_part}{wrong_part}{right_correct_part}",
+            line
         );
         println!("{:>5}|   {space}{yellow_notices}", " ");
     }
 }
 
-impl PrintMsg for TokenMsgData{
-    fn build_message(&self, e : &Error, input : &str)
-    {
+impl PrintMsg for TokenMsgData {
+    fn build_message(&self, e: &Error, input: &str) {
         let issue = &self.issue;
         let line = self.line.to_string().blue().bold();
         let wrong_tok_start = self.token_start;
@@ -105,51 +104,45 @@ impl PrintMsg for TokenMsgData{
         let info = issue.get_issue_info();
         println!("{file_name}:{line}:{col}: {error}: {info} ");
         println!(
-            "{:>5}|   {left_correct_part}{wrong_part}{right_correct_part}", line
+            "{:>5}|   {left_correct_part}{wrong_part}{right_correct_part}",
+            line
         );
         println!("{:>5}|   {space}{yellow_notices}", " ");
     }
 }
 
-impl IssueInfo for LexerIssue{
-    fn get_issue_info(&self) -> String
-    {
+impl IssueInfo for LexerIssue {
+    fn get_issue_info(&self) -> String {
         match self {
-            LexerIssue::IllegalToken =>{
-                 "illegal token: ".to_string()
-            }
+            LexerIssue::IllegalToken => "illegal token: ".to_string(),
         }
     }
 }
-impl IssueInfo for Issue{
-    fn get_issue_info(&self) -> String
-    {
+impl IssueInfo for Issue {
+    fn get_issue_info(&self) -> String {
         match self {
             Issue::Par(p) => p.get_issue_info(),
-            Issue::Fn(f)=> f.get_issue_info(),
-            Issue::Sc(s)  => s.get_issue_info(),
-            Issue::Ty(t)   => t.get_issue_info(),
-            Issue::St(st) => st.get_issue_info()
+            Issue::Fn(f) => f.get_issue_info(),
+            Issue::Sc(s) => s.get_issue_info(),
+            Issue::Ty(t) => t.get_issue_info(),
+            Issue::St(st) => st.get_issue_info(),
         }
     }
 }
 
 impl IssueInfo for ParserIssue {
-    fn get_issue_info(&self) -> String
-    {
-        match self{
+    fn get_issue_info(&self) -> String {
+        match self {
             ParserIssue::UnExpectedToken {
                 wrong_string,
                 correct_string,
             } => {
                 format!("expected {:?}, find {:?}", correct_string, wrong_string)
             }
-            ParserIssue::UnclosedDelimiter => {
-                "unclosed delimiter".to_string()
-            },
+            ParserIssue::UnclosedDelimiter => "unclosed delimiter".to_string(),
             ParserIssue::UnExpectedExpr { wrong_string } => {
                 format!("expected expression, find {:?}", wrong_string)
-            },
+            }
             ParserIssue::ComparisonOpChained => {
                 "comparison operators cannot be chained".to_string()
             }
@@ -157,51 +150,56 @@ impl IssueInfo for ParserIssue {
     }
 }
 
-
 impl IssueInfo for FunctionIssue {
-    fn get_issue_info(&self) -> String
-    {
-        match self{
+    fn get_issue_info(&self) -> String {
+        match self {
             FunctionIssue::DuplicateFunctionName { fn_name: fn_string } => {
                 format!("the name {fn_string} is defined multiple times")
-            },
+            }
             FunctionIssue::RetVoidButFindExpr { expr_type } => {
                 format!("expected return type void, found type {expr_type}")
-            },
+            }
             FunctionIssue::RetNotVoidButNoExpr { ret_type } => {
                 format!("expected return type {ret_type}, found type void")
-            },
-            FunctionIssue::WrongArgcNumber {corr_number, found_number} => {
-                format!("this function takes {corr_number} arguments but {found_number} argument was supplied")
+            }
+            FunctionIssue::WrongArgcNumber {
+                corr_number,
+                found_number,
+            } => {
+                format!(
+                    "this function takes {corr_number} arguments but {found_number} argument was supplied"
+                )
             }
         }
     }
 }
 
-impl IssueInfo for ScopeIssue{
-    fn get_issue_info(&self) -> String
-    {
-        match self{
-            ScopeIssue::VariableNotInScope { var_name: var_string } => {
+impl IssueInfo for ScopeIssue {
+    fn get_issue_info(&self) -> String {
+        match self {
+            ScopeIssue::VariableNotInScope {
+                var_name: var_string,
+            } => {
                 format!("cannot find value '{var_string}' in this scope")
             }
             ScopeIssue::OutOfLoop { kw } => {
                 format!("'{kw}' outside of a loop")
             }
-            ScopeIssue::FunctionNotFound { fn_name: unknown_fn_string } => {
+            ScopeIssue::FunctionNotFound {
+                fn_name: unknown_fn_string,
+            } => {
                 format!("cannot find function '{unknown_fn_string}'")
-            },
-            ScopeIssue::SpecialTypeNotFound {name} => {
+            }
+            ScopeIssue::SpecialTypeNotFound { name } => {
                 format!("cannot find struct type '{name}'")
             }
         }
     }
 }
 
-impl IssueInfo for TypeIssue{
-    fn get_issue_info(&self) -> String
-    {
-        match self{
+impl IssueInfo for TypeIssue {
+    fn get_issue_info(&self) -> String {
+        match self {
             TypeIssue::WrongLiteralCombine {
                 op_string,
                 correct_literal_type,
@@ -221,17 +219,18 @@ impl IssueInfo for TypeIssue{
                 }
                 ">" | ">=" | "<" | "<=" | "==" => {
                     format!("cannot compare {correct_literal_type} with {error_literal_type}")
-                },
+                }
                 "and" => {
                     format!("cannot logic and {correct_literal_type} with {error_literal_type}")
-                },
-                "or"  => {
+                }
+                "or" => {
                     format!("cannot logic or {correct_literal_type} with {error_literal_type}")
                 }
                 _ => {
                     unreachable!()
-                },
-            }.to_string(),
+                }
+            }
+            .to_string(),
             TypeIssue::LiteralOutOfRange {
                 expected_type_string,
             } => {
@@ -260,23 +259,24 @@ impl IssueInfo for TypeIssue{
     }
 }
 
-impl IssueInfo for StructIssue{
-    fn get_issue_info(&self) -> String
-    {
-        match self{
-            StructIssue::FieldNotFound {struct_name, field_name} => {
+impl IssueInfo for StructIssue {
+    fn get_issue_info(&self) -> String {
+        match self {
+            StructIssue::FieldNotFound {
+                struct_name,
+                field_name,
+            } => {
                 format!("struct '{struct_name}' has no field named `{field_name}`")
-            },
-            StructIssue::FieldDuplicateSpecified {field_name} => {
+            }
+            StructIssue::FieldDuplicateSpecified { field_name } => {
                 format!("field '{field_name}' specified more than once")
-            },
-            StructIssue::MissingField {struct_name, field_name} => {
+            }
+            StructIssue::MissingField {
+                struct_name,
+                field_name,
+            } => {
                 format!("missing field '{field_name}' in initializer of '{struct_name}'")
             }
         }
     }
 }
-
-
-
-

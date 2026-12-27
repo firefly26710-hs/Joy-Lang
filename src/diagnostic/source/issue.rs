@@ -1,14 +1,11 @@
-
 #[derive(Debug, Clone, PartialEq)]
-pub enum Issue{
+pub enum Issue {
     Par(ParserIssue),
     Fn(FunctionIssue),
     Sc(ScopeIssue),
     Ty(TypeIssue),
-    St(StructIssue)
+    St(StructIssue),
 }
-
-
 
 #[derive(Debug, Clone, PartialEq)]
 pub enum LexerIssue {
@@ -29,10 +26,19 @@ pub enum ParserIssue {
 }
 #[derive(Debug, Clone, PartialEq)]
 pub enum FunctionIssue {
-    RetVoidButFindExpr { expr_type: String },
-    RetNotVoidButNoExpr { ret_type: String },
-    DuplicateFunctionName { fn_name: String },
-    WrongArgcNumber{corr_number : String, found_number : String},
+    RetVoidButFindExpr {
+        expr_type: String,
+    },
+    RetNotVoidButNoExpr {
+        ret_type: String,
+    },
+    DuplicateFunctionName {
+        fn_name: String,
+    },
+    WrongArgcNumber {
+        corr_number: String,
+        found_number: String,
+    },
 }
 
 #[derive(Debug, Clone, PartialEq)]
@@ -40,7 +46,7 @@ pub enum ScopeIssue {
     VariableNotInScope { var_name: String },
     FunctionNotFound { fn_name: String },
     OutOfLoop { kw: String },
-    SpecialTypeNotFound{name : String}
+    SpecialTypeNotFound { name: String },
 }
 
 #[derive(Debug, Clone, PartialEq)]
@@ -67,8 +73,16 @@ pub enum TypeIssue {
 }
 
 #[derive(Debug, Clone, PartialEq)]
-pub enum StructIssue{
-    FieldNotFound {struct_name : String, field_name : String},
-    FieldDuplicateSpecified{field_name : String},
-    MissingField{struct_name : String, field_name : String}
+pub enum StructIssue {
+    FieldNotFound {
+        struct_name: String,
+        field_name: String,
+    },
+    FieldDuplicateSpecified {
+        field_name: String,
+    },
+    MissingField {
+        struct_name: String,
+        field_name: String,
+    },
 }

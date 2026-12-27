@@ -17,7 +17,7 @@ impl StructSymbol {
             range: Vec::with_capacity(64),
             m_names: Vec::with_capacity(192),
             m_types: Vec::with_capacity(192),
-            is_used: Vec::with_capacity(192)
+            is_used: Vec::with_capacity(192),
         }
     }
 }

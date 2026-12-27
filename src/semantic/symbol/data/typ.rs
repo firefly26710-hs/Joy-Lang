@@ -16,8 +16,8 @@ pub enum Type {
     phi,
 }
 
-impl Type{
-    pub fn as_st_type(self) -> StType{
+impl Type {
+    pub fn as_st_type(self) -> StType {
         StType::BType(self)
     }
 }

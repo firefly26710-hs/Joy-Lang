@@ -10,249 +10,260 @@ impl Semantic {
         &mut self,
         state_a: &TypeState,
         state_b: &TypeState,
-        op_key : Key,
-        lhs    : usize,
-        rhs    : usize
+        op_key: Key,
+        lhs: usize,
+        rhs: usize,
     ) -> TypeState {
         match (state_a, state_b) {
             (TypeState::UndefInt(l_key, l_is_neg), r_typestate) => {
                 let l_ty = self.parse_int_type(*l_key, *l_is_neg);
                 match r_typestate {
-                    TypeState::UndefInt(_, _) => {
-                        TypeState::Bool(op_key)
-                    },
+                    TypeState::UndefInt(_, _) => TypeState::Bool(op_key),
                     TypeState::UndefFlt(r_key) => {
                         let r_ty = self.parse_flt_type(*r_key);
                         self.error_literal_combine(
-                            op_key as usize, l_ty.as_st_type(), r_ty.as_st_type()
+                            op_key as usize,
+                            l_ty.as_st_type(),
+                            r_ty.as_st_type(),
                         );
                         TypeState::Bool(op_key)
-                    },
+                    }
                     TypeState::Bool(_) => {
                         let r_ty = Type::bool;
                         self.error_literal_combine(
-                            op_key as usize, l_ty.as_st_type(), r_ty.as_st_type()
+                            op_key as usize,
+                            l_ty.as_st_type(),
+                            r_ty.as_st_type(),
                         );
                         TypeState::Bool(op_key)
-                    },
+                    }
                     TypeState::DefType(r_ty) => {
                         if !is_in_same_set(&l_ty, r_ty) {
                             self.error_literal_combine(
-                                op_key as usize, l_ty.as_st_type(), r_ty.as_st_type()
+                                op_key as usize,
+                                l_ty.as_st_type(),
+                                r_ty.as_st_type(),
                             );
                             return TypeState::Bool(op_key);
                         }
 
                         if mem_size(&l_ty) > mem_size(r_ty) {
-                            self.error_literal_out_of_range(
-                                lhs, &r_ty.as_st_type()
-                            );
+                            self.error_literal_out_of_range(lhs, &r_ty.as_st_type());
                             return TypeState::Bool(op_key);
                         }
 
                         TypeState::Bool(op_key)
-                    },
+                    }
                     TypeState::SpcType(key) => {
                         let r_ty = TypeState::SpcType(*key);
                         self.error_literal_combine(
-                            op_key as usize, l_ty.as_st_type(), r_ty.as_st_type()
+                            op_key as usize,
+                            l_ty.as_st_type(),
+                            r_ty.as_st_type(),
                         );
                         TypeState::Bool(op_key)
-                    },
-                    TypeState::Phi(_) => TypeState::Bool(op_key)
+                    }
+                    TypeState::Phi(_) => TypeState::Bool(op_key),
                 }
             }
             (TypeState::UndefFlt(l_key), r_typestate) => {
                 let l_ty = self.parse_flt_type(*l_key);
-                match r_typestate{
+                match r_typestate {
                     TypeState::UndefInt(r_key, r_is_neg) => {
                         let r_ty = self.parse_int_type(*r_key, *r_is_neg);
                         self.error_literal_combine(
-                            op_key as usize, l_ty.as_st_type(), r_ty.as_st_type()
+                            op_key as usize,
+                            l_ty.as_st_type(),
+                            r_ty.as_st_type(),
                         );
                         TypeState::Bool(op_key)
-                    },
-                    TypeState::UndefFlt(_) => {
-                        TypeState::Bool(op_key)
-                    },
+                    }
+                    TypeState::UndefFlt(_) => TypeState::Bool(op_key),
                     TypeState::Bool(_) => {
                         let r_ty = Type::bool;
                         self.error_literal_combine(
-                            op_key as usize, l_ty.as_st_type(), r_ty.as_st_type()
+                            op_key as usize,
+                            l_ty.as_st_type(),
+                            r_ty.as_st_type(),
                         );
                         TypeState::Bool(op_key)
-                    },
+                    }
                     TypeState::DefType(r_ty) => {
                         if !is_in_same_set(&l_ty, r_ty) {
                             self.error_literal_combine(
-                                op_key as usize, l_ty.as_st_type(), r_ty.as_st_type()
+                                op_key as usize,
+                                l_ty.as_st_type(),
+                                r_ty.as_st_type(),
                             );
                             return TypeState::Bool(op_key);
                         }
 
                         if mem_size(&l_ty) > mem_size(r_ty) {
-                            self.error_literal_out_of_range(
-                                lhs, &r_ty.as_st_type()
-                            );
+                            self.error_literal_out_of_range(lhs, &r_ty.as_st_type());
                             return TypeState::Bool(op_key);
                         }
 
                         TypeState::Bool(op_key)
-                    },
+                    }
                     TypeState::SpcType(key) => {
                         let r_ty = TypeState::SpcType(*key);
                         self.error_literal_combine(
-                            op_key as usize, l_ty.as_st_type(), r_ty.as_st_type()
+                            op_key as usize,
+                            l_ty.as_st_type(),
+                            r_ty.as_st_type(),
                         );
                         TypeState::Bool(op_key)
-                    },
-                    TypeState::Phi(_) => TypeState::Bool(op_key)
+                    }
+                    TypeState::Phi(_) => TypeState::Bool(op_key),
                 }
             }
             (TypeState::Bool(_), r_typestate) => {
                 let l_ty = Type::bool;
-                match r_typestate{
+                match r_typestate {
                     TypeState::UndefInt(r_key, r_is_neg) => {
                         let r_ty = self.parse_int_type(*r_key, *r_is_neg);
                         self.error_literal_combine(
-                            op_key as usize, l_ty.as_st_type(), r_ty.as_st_type());
+                            op_key as usize,
+                            l_ty.as_st_type(),
+                            r_ty.as_st_type(),
+                        );
                         TypeState::Bool(op_key)
-                    },
+                    }
                     TypeState::UndefFlt(r_key) => {
                         let r_ty = self.parse_flt_type(*r_key);
                         self.error_literal_combine(
-                            op_key as usize, l_ty.as_st_type(), r_ty.as_st_type()
+                            op_key as usize,
+                            l_ty.as_st_type(),
+                            r_ty.as_st_type(),
                         );
                         TypeState::Bool(op_key)
-                    },
-                    TypeState::Bool(_) => {
-                        TypeState::Bool(op_key)
-                    },
+                    }
+                    TypeState::Bool(_) => TypeState::Bool(op_key),
                     TypeState::DefType(r_ty) => {
                         if is_in_same_set(&l_ty, r_ty) {
                             self.error_literal_combine(
-                                op_key as usize, l_ty.as_st_type(), r_ty.as_st_type()
+                                op_key as usize,
+                                l_ty.as_st_type(),
+                                r_ty.as_st_type(),
                             );
                             return TypeState::Bool(op_key);
                         }
 
                         self.error_literal_combine(
-                            op_key as usize, l_ty.as_st_type(), r_ty.as_st_type()
+                            op_key as usize,
+                            l_ty.as_st_type(),
+                            r_ty.as_st_type(),
                         );
                         TypeState::Bool(op_key)
-                    },
+                    }
                     TypeState::SpcType(key) => {
                         let r_ty = TypeState::SpcType(*key);
                         self.error_literal_combine(
-                            op_key as usize, l_ty.as_st_type(), r_ty.as_st_type()
+                            op_key as usize,
+                            l_ty.as_st_type(),
+                            r_ty.as_st_type(),
                         );
                         TypeState::Bool(op_key)
-                    },
-                    TypeState::Phi(_) => TypeState::Bool(op_key)
+                    }
+                    TypeState::Phi(_) => TypeState::Bool(op_key),
                 }
             }
-            (TypeState::DefType(l_ty), r_typestate ) => {
-                match r_typestate{
-                    TypeState::UndefInt(r_key, r_is_neg) => {
-                        let r_ty = &self.parse_int_type(*r_key, *r_is_neg);
-                        if !is_in_same_set(l_ty, r_ty) {
-                            self.error_literal_combine(
-                                op_key as usize, l_ty.as_st_type(), r_ty.as_st_type()
-                            );
-                            return TypeState::Bool(op_key);
-                        }
-
-                        if mem_size(l_ty) < mem_size(r_ty){
-                            self.error_literal_out_of_range(
-                                rhs, &l_ty.as_st_type()
-                            )
-                        }
-                        TypeState::Bool(op_key)
-                    },
-                    TypeState::UndefFlt(r_key) => {
-                        let r_ty = &self.parse_flt_type(*r_key);
-                        if !is_in_same_set(l_ty, r_ty) {
-                            self.error_literal_combine(
-                                op_key as usize, l_ty.as_st_type(), r_ty.as_st_type()
-                            );
-                            return TypeState::Bool(op_key);
-                        }
-
-                        if mem_size(l_ty) < mem_size(r_ty){
-                            self.error_literal_out_of_range(
-                                rhs, &l_ty.as_st_type()
-                            )
-                        }
-                        TypeState::Bool(op_key)
-                    },
-                    TypeState::Bool(_) => {
-                        let r_ty = &Type::bool;
-
-                        if is_in_same_set(l_ty, r_ty) {
-                            self.error_literal_combine(
-                                op_key as usize, l_ty.as_st_type(), r_ty.as_st_type()
-                            );
-                            return TypeState::Bool(op_key);
-                        }
-
+            (TypeState::DefType(l_ty), r_typestate) => match r_typestate {
+                TypeState::UndefInt(r_key, r_is_neg) => {
+                    let r_ty = &self.parse_int_type(*r_key, *r_is_neg);
+                    if !is_in_same_set(l_ty, r_ty) {
                         self.error_literal_combine(
-                            op_key as usize, l_ty.as_st_type(), r_ty.as_st_type()
+                            op_key as usize,
+                            l_ty.as_st_type(),
+                            r_ty.as_st_type(),
                         );
-                        TypeState::Bool(op_key)
-                    },
-                    TypeState::DefType(r_ty) => {
-                        if matches!(l_ty, Type::bool) && matches!(r_ty, Type::bool) {
-                            self.error_literal_combine(
-                                op_key as usize,l_ty.as_st_type() , r_ty.as_st_type()
-                            );
-                            return TypeState::Bool(op_key);
-                        }
+                        return TypeState::Bool(op_key);
+                    }
 
-                        if mem_size(l_ty) < mem_size(r_ty) {
-                           self.error_literal_out_of_range(
-                                rhs, &l_ty.as_st_type()
-                            );
-                            return TypeState::Bool(op_key);
-                        }
-
-                        TypeState::Bool(op_key)
-                    },
-                    TypeState::SpcType(key) => {
-                        let r_ty = TypeState::SpcType(*key);
-                        self.error_literal_combine(
-                            op_key as usize, l_ty.as_st_type(), r_ty.as_st_type()
-                        );
-                        TypeState::Bool(op_key)
-                    },
-                    TypeState::Phi(_) => TypeState::Bool(op_key)
+                    if mem_size(l_ty) < mem_size(r_ty) {
+                        self.error_literal_out_of_range(rhs, &l_ty.as_st_type())
+                    }
+                    TypeState::Bool(op_key)
                 }
+                TypeState::UndefFlt(r_key) => {
+                    let r_ty = &self.parse_flt_type(*r_key);
+                    if !is_in_same_set(l_ty, r_ty) {
+                        self.error_literal_combine(
+                            op_key as usize,
+                            l_ty.as_st_type(),
+                            r_ty.as_st_type(),
+                        );
+                        return TypeState::Bool(op_key);
+                    }
+
+                    if mem_size(l_ty) < mem_size(r_ty) {
+                        self.error_literal_out_of_range(rhs, &l_ty.as_st_type())
+                    }
+                    TypeState::Bool(op_key)
+                }
+                TypeState::Bool(_) => {
+                    let r_ty = &Type::bool;
+
+                    if is_in_same_set(l_ty, r_ty) {
+                        self.error_literal_combine(
+                            op_key as usize,
+                            l_ty.as_st_type(),
+                            r_ty.as_st_type(),
+                        );
+                        return TypeState::Bool(op_key);
+                    }
+
+                    self.error_literal_combine(
+                        op_key as usize,
+                        l_ty.as_st_type(),
+                        r_ty.as_st_type(),
+                    );
+                    TypeState::Bool(op_key)
+                }
+                TypeState::DefType(r_ty) => {
+                    if matches!(l_ty, Type::bool) && matches!(r_ty, Type::bool) {
+                        self.error_literal_combine(
+                            op_key as usize,
+                            l_ty.as_st_type(),
+                            r_ty.as_st_type(),
+                        );
+                        return TypeState::Bool(op_key);
+                    }
+
+                    if mem_size(l_ty) < mem_size(r_ty) {
+                        self.error_literal_out_of_range(rhs, &l_ty.as_st_type());
+                        return TypeState::Bool(op_key);
+                    }
+
+                    TypeState::Bool(op_key)
+                }
+                TypeState::SpcType(key) => {
+                    let r_ty = TypeState::SpcType(*key);
+                    self.error_literal_combine(
+                        op_key as usize,
+                        l_ty.as_st_type(),
+                        r_ty.as_st_type(),
+                    );
+                    TypeState::Bool(op_key)
+                }
+                TypeState::Phi(_) => TypeState::Bool(op_key),
             },
             (TypeState::SpcType(l_key), r_typestate) => {
                 let l_ty = StType::SType(*l_key);
-                let r_ty = match r_typestate{
-                    TypeState::UndefInt(r_key, r_is_neg ) => {
+                let r_ty = match r_typestate {
+                    TypeState::UndefInt(r_key, r_is_neg) => {
                         StType::BType(self.parse_int_type(*r_key, *r_is_neg))
-                    },
-                    TypeState::UndefFlt(r_key) => {
-                        StType::BType(self.parse_flt_type(*r_key))
-                    },
-                    TypeState::Bool(_) => {
-                        StType::BType(Type::bool)
-                    },
-                    TypeState::DefType(ty) => {
-                        StType::BType(*ty)
-                    },
-                    TypeState::SpcType(key) => {
-                        StType::SType(*key)
-                    },
-                    TypeState::Phi(_) => return TypeState::Bool(op_key)
+                    }
+                    TypeState::UndefFlt(r_key) => StType::BType(self.parse_flt_type(*r_key)),
+                    TypeState::Bool(_) => StType::BType(Type::bool),
+                    TypeState::DefType(ty) => StType::BType(*ty),
+                    TypeState::SpcType(key) => StType::SType(*key),
+                    TypeState::Phi(_) => return TypeState::Bool(op_key),
                 };
 
-                self.error_literal_combine(
-                    op_key as usize, l_ty, r_ty
-                );
+                self.error_literal_combine(op_key as usize, l_ty, r_ty);
                 TypeState::Bool(op_key)
-            },
+            }
             (TypeState::Phi(_), _) => TypeState::Bool(op_key),
         }
     }

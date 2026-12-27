@@ -1,8 +1,8 @@
+pub mod diagnostic;
 pub mod lexer;
 pub mod llvm;
 pub mod parser;
 pub mod semantic;
-pub mod diagnostic;
 
 use crate::lexer::center::lex::Lexer;
 use crate::llvm::codegen::Codegen;
@@ -61,9 +61,9 @@ fn diag_test() {
         y : i32,
     }
     fn main() = void{
-       var x = A{x : 1, y : 3 };
-       var y = x.x;
-       print(i32, y);
+       var y = 3.5;
+       var x = 1 + y;
+       //print(i32, y);
     }
     "
     .to_string();

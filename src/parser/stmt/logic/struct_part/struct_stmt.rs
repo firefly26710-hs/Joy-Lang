@@ -37,7 +37,6 @@ impl Parser {
             self.stmt.special_recorder.push(type_idx);
         }
 
-
         if self.unclosed_delimiter() {
             return NONE;
         }
